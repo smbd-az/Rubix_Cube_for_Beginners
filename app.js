@@ -13,7 +13,9 @@ const rotate = (v,a,d) => {
 };
 const base = s => `translate3d(${s.p.map((x,j) => (x + s.n[j]*.5)*S + "px")}) ${FACE[s.n]}`;
 
+let under = false;
 function build(whiteTop) {
+  under = !!whiteTop;
   cube.innerHTML = ""; stickers = [];
   const white = "#f4f5f2", yellow = "#f7c81b", red = "#cf2f38", orange = "#f07d16";
   const colors = { "0,-1,0": whiteTop ? white : yellow, "0,1,0": whiteTop ? yellow : white,
@@ -35,7 +37,7 @@ function draw() {
   $("#moves").innerHTML = moves.map((x,j) => `<span class="m${j===i?" on":""}" style="--face:${COLOR[x[0]]}">${x}</span>`).join("");
   $("#play").textContent = playing ? "Pause" : "Play";
   // Tilt the view so the turning face can be seen; blue stays in front.
-  cube.style.transform = `rotateX(${m && m[0]==="D" ? 28 : -28}deg) rotateY(${m && m[0]==="L" ? 35 : -35}deg)`;
+  cube.style.transform = `rotateX(${under || (m && m[0]==="D") ? 28 : -28}deg) rotateY(${m && m[0]==="L" ? 35 : -35}deg)`;
   arrow.hidden = !m;
   if (!m) { $("#now").textContent = "Sequence complete"; return; }
   const { a, deg } = info(m), sign = Math.sign(deg), whole = m[0]==="y";

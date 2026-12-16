@@ -2,7 +2,7 @@
 [data-theme="midnight"]{--bg:#0f1526;--card:#1a2238;--ink:#eaeefa;--accent:#f0bd4f}
 [data-theme="forest"]{--bg:#10261f;--card:#18362c;--ink:#edf5ef;--accent:#8ed6ac}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.85 "Plus Jakarta Sans",system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.85 "Plus Jakarta Sans","Hind Siliguri",system-ui,sans-serif}
 header,main{max-width:1160px;margin:auto;padding:24px}
 header{display:flex;justify-content:space-between;align-items:center;gap:16px}
 h1{margin:0;letter-spacing:-.02em}
@@ -47,3 +47,77 @@ h3{margin-top:56px;font-size:1.3rem}
 .jump button{font-size:.8rem;padding:4px 10px}
 #close{display:none}
 @media(max-width:820px){main{grid-template-columns:minmax(0,1fr);padding:16px}.stage{display:none;position:fixed;inset:auto 0 0;z-index:20;max-height:85vh;padding:12px;border-radius:22px 22px 0 0;box-shadow:0 -8px 30px #0007}.stage.open{display:block}.scene{height:230px;transform:scale(.75);margin:-14px 0}#close{display:inline-block}.hint{display:none}}
+header{flex-wrap:wrap}
+.switch{display:flex;flex-wrap:wrap;gap:8px}
+.switch [aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+.bn{display:none;font-size:1.08em;line-height:2.1;word-spacing:.08em}
+[data-font="serif"]{font-family:"Source Serif 4","Noto Serif Bengali",Georgia,serif}
+[data-font="serif"] .bn{font-size:1em}
+[data-lang="bn"]{line-height:2.05}
+[data-lang="bn"] .has-bn>.en{display:none}
+[data-lang="bn"] .bn,[data-lang="both"] .bn{display:block}
+[data-lang="both"] .has-bn>.bn{margin-top:8px}
+[data-lang="bn"] .fix.has-bn::before{content:"সংশোধন বা সংযোজন। "}
+body{padding-bottom:96px}
+.ui>.bn{display:none}
+[data-lang="bn"] .ui>.bn{display:inline}
+[data-lang="both"] .ui>.bn{display:none}
+.marks{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 24px}
+.marks button{font-size:.85rem;padding:2px 14px;border-width:1px;border-radius:99px}
+.marks [aria-pressed="true"]{color:#fff;border-color:transparent}
+.marks [data-m="learned"][aria-pressed="true"]{background:#18794e}
+.marks [data-m="practice"][aria-pressed="true"]{background:#9a5500}
+.marks [data-m="easy"][aria-pressed="true"]{background:#0f6e8c}
+.marks [data-m="hard"][aria-pressed="true"]{background:#b4232f}
+.dock,.runbar{position:fixed;left:10px;z-index:12;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dock{bottom:10px}
+.runbar{bottom:76px;max-width:min(640px,calc(100vw - 20px));padding:14px;background:var(--card);border:2px solid var(--accent);border-radius:16px;box-shadow:0 8px 30px #0005}
+.runbar strong{width:100%}
+.clock{font-weight:800;font-variant-numeric:tabular-nums;margin-right:8px}
+button.main{background:var(--accent);color:var(--bg)}
+button.bad{border-color:#d63f45}
+.veil{position:fixed;inset:0;z-index:30;display:flex;justify-content:flex-end;background:#0008}
+.sheet{width:min(600px,100%);overflow:auto;padding:24px;background:var(--bg)}
+.sheet .x{float:right}
+.field{display:block;margin:22px 0}
+.field select,.field textarea{display:block;width:100%;margin-top:8px;padding:10px;font:inherit;color:inherit;background:var(--card);border:2px solid var(--accent);border-radius:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stats div,.row{padding:16px;margin-bottom:14px;background:var(--card);border-radius:12px}
+.stats b{display:block;font-size:1.6rem}
+.dots i{display:inline-block;width:32px;margin:0 6px 6px 0;text-align:center;font-style:normal;color:#fff;background:#18794e;border-radius:8px}
+.dots i.no{background:#b4232f}
+.meter{height:8px;margin-top:8px;background:var(--accent);border-radius:99px}
+.sheet .wide{display:block;width:100%;text-align:left;margin-bottom:12px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+@media(max-width:820px){.runbar{top:8px;bottom:auto;right:10px;max-height:40vh;overflow:auto;padding:10px;font-size:.9rem}}
+:root{--logo:#17233b}
+[data-theme="sand"]{--bg:#f4ecdf;--card:#fffaf1;--ink:#35291f;--accent:#9c4221;--logo:#35291f}
+[data-theme="ocean"]{--bg:#e6f4f3;--card:#fff;--ink:#0f2f36;--accent:#00737a;--logo:#0f2f36}
+[data-theme="midnight"]{--logo:#44527a}
+[data-theme="forest"]{--logo:#3f6b58}
+[data-theme="plum"]{--bg:#21142b;--card:#2f1e3d;--ink:#f6eefa;--accent:#ff9e8a;--logo:#6b4a80}
+[data-theme="graphite"]{--bg:#0c0d0f;--card:#17191d;--ink:#f2f4f5;--accent:#4fd6e0;--logo:#4a5058}
+#theme{display:none}
+header{justify-content:flex-start}
+.switch{margin-left:auto;align-items:center}
+.logo svg{display:block;width:52px;height:52px}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.swatches button{width:30px;height:30px;padding:0;border-radius:50%;border-width:1px}
+.swatches [aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px}
+.hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:48px;max-width:1160px;margin:0 auto 32px;padding:24px}
+.hero-scene{display:flex;align-items:center;justify-content:center;width:260px;height:260px;perspective:900px;cursor:pointer}
+.hero-cube{position:relative;width:0;height:0;transform-style:preserve-3d;animation:spin 22s linear infinite}
+.hero-cube i{position:absolute;width:46px;height:46px;margin:-23px;border:3px solid #16181d;border-radius:8px;backface-visibility:hidden}
+@keyframes spin{from{transform:rotateX(-28deg) rotateY(-35deg)}to{transform:rotateX(-28deg) rotateY(325deg)}}
+.hero h2{max-width:14em;margin:0;padding:0;border:0;font-size:clamp(1.6rem,4vw,2.5rem)}
+#s4,#s5{--step:#8b93a3}
+#s6{--step:#159a55}
+#s7,#s8,#s9{--step:#d9a900}
+#s10{--step:#cf2f38}
+#guide h2{border-left-color:var(--step,var(--accent))}
+.inl{margin:0 .2em;padding:.12em .45em;font-weight:800;word-spacing:.4em;background:var(--card);border-bottom:3px solid var(--accent);border-radius:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.cheat{position:fixed;inset:0 auto 0 0;z-index:22;width:min(430px,100%);overflow:auto;padding:20px 20px 100px;background:var(--bg);box-shadow:8px 0 30px #0006}
+.cheat button{display:block;width:100%;margin-bottom:14px;text-align:left}
+.cheat small{display:block;margin-top:6px}
+.turns{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media(prefers-reduced-motion:reduce){.hero-cube{animation:none;transform:rotateX(-28deg) rotateY(-35deg)}}
