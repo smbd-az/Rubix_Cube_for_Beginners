@@ -1,7 +1,7 @@
 // Guide text. ## section, ### case, - point, ! caution, + correction, = formula (=w white on top, | demo setup)
 const GUIDE = `
 ## Start here
-The complete step-by-step walkthrough with the shortcuts placed in the exact steps where they apply, keeping every scenario, caution, handling habit and "impossible cube" check.
+The complete step-by-step walkthrough with the shortcuts placed in the exact steps where they apply, keeping every scenario, caution and handling habit.
 - Solve a 3x3 Rubik's Cube in **7 steps**, grouped into bottom and middle layers, the yellow cross, and three final-layer stages.
 - Use **five core move sequences**: R U R' U' (paired with L' U' L U), F (R U R' U') F', R U R' U R U2 R', and U R U' L' U R' U' L.
 - Add **two shortcuts**: U R U' R' twice in place of R U R' U' four times, and F U R U' R' F' to jump from the L-shape straight to the yellow cross.

@@ -33,26 +33,39 @@ let step;
   if (!/^###? /.test(line)) return;
   const en = line.slice(line.indexOf(" ") + 1), bn = BN[k] ? BN[k].slice(BN[k].indexOf(" ") + 1) : en, top = line.startsWith("## ");
   if (top) { step = { title:en, bn, box:el.parentNode, cases:[] }; if (en.startsWith("Step ")) steps.push(step); }
-  if (!/^(Step|Notation)/.test(step.title)) return;
-  const item = { key: top ? en : `${step.title} / ${en}`, en, bn, el, row: make("div", "marks", "") };
+  if (!/^(Step|Notation|Piece)/.test(step.title)) return;
+  const item = { key: top ? en : `${step.title} / ${en}`, en, bn, el };
   if (top) step.item = item; else step.cases.push(item);
   items.push(item);
-  el.after(item.row);
-  Object.entries(MARKS).forEach(([id, label]) => {
-    btn(item.row, T(...label), () => {
-      const group = id === "easy" || id === "hard" ? "level" : "status", m = db.marks[item.key] ||= {};
-      m[group] = m[group] === id ? undefined : id;
-      save(); paint();
-    }).dataset.m = id;
+});
+// One lesson check at the END of each lesson, after studying and trying it
+const RATE = { learned:["I know it","পারি"], practice:["Still learning","শিখছি"], cannot:["I can’t yet","এখনো পারি না"] };
+const lessons = items.filter(i => i.key === i.en);
+lessons.forEach(l => {
+  const box = make("div", "check", `<strong>${T("Lesson check: try it on your own cube first","পাঠ যাচাই: আগে নিজের cube-এ চেষ্টা করুন")}</strong>`, l.el.parentNode);
+  items.filter(c => c !== l && c.key.startsWith(l.en + " / ")).forEach(c => {
+    c.tick = make("input", "", "", make("label", "", "", box)); c.tick.type = "checkbox";
+    c.tick.parentNode.insertAdjacentHTML("beforeend", T(c.en, c.bn));
+    c.tick.onchange = () => { db.marks[c.key] = { status: c.tick.checked ? "learned" : undefined }; save(); paint(); };
   });
+  make("p", "", T("How did this lesson go?","পাঠটি কেমন হলো?"), box);
+  l.row = make("div", "marks", "", box);
+  Object.entries(RATE).forEach(([id, label]) => { btn(l.row, T(...label), () => { db.marks[l.key] = { status:id }; save(); paint(); }).dataset.m = id; });
 });
 function paint() {
-  items.forEach(it => { const m = db.marks[it.key] || {}; [...it.row.children].forEach(b => b.setAttribute("aria-pressed", m.status === b.dataset.m || m.level === b.dataset.m)); });
+  items.forEach(it => {
+    const st = db.marks[it.key]?.status;
+    if (it.tick) it.tick.checked = st === "learned";
+    if (!it.row) return;
+    [...it.row.children].forEach(b => b.setAttribute("aria-pressed", st === b.dataset.m));
+    const tab = toc.querySelector(`a[href="#${it.el.parentNode.id}"]`);
+    if (tab) tab.dataset.s = st || "";
+  });
 }
 
 // Practice solve bar: one run through all seven steps
 const runBar = make("div", "runbar", "");
-const go = el => el.scrollIntoView?.({ behavior:"smooth" });
+const go = el => { window.showTab?.(el.closest("section")); el.scrollIntoView?.({ behavior:"smooth" }); };
 function start() {
   db.current = { n:0, begun:Date.now(), last:Date.now(), splits:[] };
   save(); stage.classList.remove("open"); renderRun(); go(steps[0].box);
@@ -144,12 +157,12 @@ function report() {
   const per = steps.map((s, k) => {
     const marks = [s.item, ...s.cases].map(x => db.marks[x.key] || {});
     return { s, time: avg(runs.map(r => r.splits?.[k]).filter(Number.isFinite)), fails: bad.slice(-20).filter(r => r.step === k).length,
-      weak: marks.filter(m => m.status === "practice").length, hard: marks.filter(m => m.level === "hard").length };
+      weak: marks.filter(m => /practice|cannot/.test(m.status)).length, hard: marks.filter(m => m.level === "hard").length };
   });
   const slow = Math.max(...per.map(p => p.time));
   per.forEach(p => p.score = p.fails * 3 + p.weak * 2 + p.hard + (slow && p.time === slow ? 1 : 0));
-  const why = p => T(`Mistakes: ${p.fails} · Needs practice: ${p.weak} · Hard: ${p.hard} · Average: ${p.time ? clock(p.time) : "–"}`,
-                     `ভুল: ${p.fails} · অনুশীলন দরকার: ${p.weak} · কঠিন: ${p.hard} · গড় সময়: ${p.time ? clock(p.time) : "–"}`);
+  const why = p => T(`Mistakes: ${p.fails} · Needs practice: ${p.weak} · Average: ${p.time ? clock(p.time) : "–"}`,
+                     `ভুল: ${p.fails} · অনুশীলন দরকার: ${p.weak} · গড় সময়: ${p.time ? clock(p.time) : "–"}`);
 
   make("h3", "", T("Practise these next","এরপর এগুলো অনুশীলন করুন"), sheet);
   const next3 = per.filter(p => p.score).sort((a, b) => b.score - a.score).slice(0, 3);
@@ -164,7 +177,7 @@ function report() {
   make("h3", "", T("Step by step","ধাপভিত্তিক বিশ্লেষণ"), sheet);
   per.forEach(p => make("div", "row", `<strong>${T(p.s.title, p.s.bn)}</strong><br>${why(p)}<div class="meter" style="width:${slow ? p.time * 100 / slow : 0}%"></div>`, sheet));
 
-  const marked = items.filter(i => db.marks[i.key]?.status === "practice" || db.marks[i.key]?.level === "hard");
+  const marked = items.filter(i => /practice|cannot/.test(db.marks[i.key]?.status) || db.marks[i.key]?.level === "hard");
   if (marked.length) make("h3", "", T("Your weak or hard cases","আপনার দুর্বল বা কঠিন ক্ষেত্র"), sheet);
   marked.forEach(i => btn(sheet, T(i.en, i.bn), () => { close(); go(i.el); }, "wide"));
 

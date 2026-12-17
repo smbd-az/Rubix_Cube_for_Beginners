@@ -164,3 +164,31 @@ main .stage.open{display:flex;flex-direction:column}
 .looks{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0}
 .formula.bad{border:2px dashed #d63f45}
 #bad{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 170px sans-serif;color:#e0262f;text-shadow:0 0 14px #fff;pointer-events:none}
+header{position:sticky;top:0;z-index:15;gap:8px;padding:8px 12px;background:var(--bg);border-bottom:1px solid #8884}
+h1{flex:1;min-width:150px;font-size:clamp(1rem,2.6vw,1.5rem)}
+.logo svg{width:34px;height:34px}
+.switch{margin-left:0;gap:4px}
+.switch button{padding:2px 10px;font-size:.85rem;border-width:1px}
+header .dock{position:static;gap:4px;flex-wrap:nowrap}
+header .dock button{display:flex;flex-direction:column;align-items:center;min-width:52px;padding:2px 6px;line-height:1.3;color:var(--ink);background:var(--card);border-width:1px}
+.dock i{font-style:normal;font-size:1.05rem}
+.dock small{font-size:.62rem}
+.settings{position:absolute;right:12px;top:100%;display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--card);border:1px solid var(--accent);border-radius:14px;box-shadow:0 8px 30px #0005}
+#toc{flex-wrap:nowrap;overflow-x:auto;padding:12px 16px;gap:8px}
+#toc a{flex:none;font-size:.85rem;border:1px solid transparent}
+#toc a[aria-current="true"]{background:var(--accent);color:var(--bg)}
+#toc a[data-s="learned"]{border-color:#18794e;border-bottom-width:5px}
+#toc a[data-s="practice"]{border-color:#d9a900;border-bottom-width:5px}
+#toc a[data-s="cannot"]{border-color:#d63f45;border-bottom-width:5px}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:24px 0}
+.pager button:disabled{opacity:.3}
+.check{margin:40px 0 0;padding:22px;border:2px solid var(--accent);border-radius:16px}
+.check label{display:flex;gap:12px;align-items:center;margin:14px 0}
+.check input{width:20px;height:20px;flex:none}
+.check .marks button{font-size:1rem;padding:6px 18px}
+.marks [data-m="cannot"][aria-pressed="true"]{background:#b4232f}
+.adv{margin-top:64px;opacity:.75;font-size:.85rem}
+.adv summary{cursor:pointer}
+.cheat{inset:0 0 0 auto;width:340px;box-shadow:-6px 0 24px #0004}
+body.cheat-open{padding-right:340px}
+@media(max-width:820px){.cheat{inset:auto 0 0 0;width:100%;height:42vh;padding-bottom:20px}body.cheat-open{padding-right:0;padding-bottom:44vh}.runbar{top:auto;bottom:8px}}

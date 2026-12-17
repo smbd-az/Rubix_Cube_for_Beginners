@@ -57,7 +57,8 @@ function refresh() {
   draw();
 }
 const store = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
-bar.addEventListener("click", e => {
+document.addEventListener("click", e => {
+  if (!e.target.closest(".switch, .settings")) return;
   const l = e.target.dataset.l;
   if (l) { lang = l; store("cube-lang", l); }
   else if (e.target.id === "font") { serif = !serif; store("cube-font", serif ? "serif" : "sans"); }
