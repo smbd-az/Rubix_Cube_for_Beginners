@@ -61,54 +61,54 @@ A standard 3x3 has **26 physical pieces** of three types. Every step depends on 
 - **Step 6:** check whether each of the 4 top corners sits between its 3 matching centres, ignoring which way yellow faces.
 - **Step 7:** twist corners one by one in the bottom-front-right slot until each yellow sticker faces down.
 ## Step 1: White cross
-Match the 4 white edges to the white centre and align their side stickers with the 4 side centres (red, blue, orange, green). This step is intuitive: no algorithm is required.
+Your goal is to place the 4 white edges around the white centre. The side colour of each edge must also match the centre next to it (red, blue, orange or green). There is no formula to memorise here. Work on one edge at a time.
 ### 1A. White edge in the top or middle layer
-Move it above or beside its target slot, match its side colour with that side centre, then turn that face 180° (or 90°) so white lands on the white centre.
+Bring the edge above or beside the place where it belongs, and match its side colour with that centre. From the top layer, turn that face twice (180°). From the middle layer, turn it once (90°), in the direction that sends the white sticker down to the white centre.
 ### 1B. Right spot but flipped
-The white sticker is on the side and the side colour is underneath. Turn that face twice (F2) to bring the edge to the top, then do U' R' F R to slot it in the right way.
+The edge is in the correct place, but white is on the side and the other colour is underneath. Turn that face twice (F2) to bring the edge to the top, then do U' R' F R to put it back the right way round.
 = F2 U' R' F R
 ### Extra case: top edge with white facing sideways
-Hold the edge above its home slot. If a white edge is in a wrong bottom slot, turn that face twice first, then solve it from the top.
+Hold the edge directly above its home. If a white edge is sitting in the wrong place at the bottom, first turn that face twice to bring it up, then solve it from the top.
 = U' R' F R
-! Always match pieces to the **centres**, which never move. Never align to movable corners or edges.
+! Always match pieces to the **centres**, because centres never move. Never match them to corners or edges, which can still move.
 ## Step 2: White corners
-Keep white on the bottom. Solve each of the 4 white corners so white faces down and both side stickers match the side centres.
+Keep white on the bottom. Now place the 4 white corners, one at a time, so that white faces down and both side colours match their centres. This completes your first layer.
 ### 2A. Corner in the top layer
-Place it directly above the slot where its three colours belong, then look at the white sticker.
-**White faces Right:** once.
+First, turn U until the corner sits directly above the place where its three colours belong. Then check which way its white sticker faces.
+**White faces Right:** do this once.
 = R U R' U'
-**White faces Front:** once.
+**White faces Front:** do this once.
 = U R U' R'
-**White faces Top:** three times.
+**White faces Top:** do this three times.
 = R U R' U' x3
-Repeating R U R' U' (1 to 5 cycles) until the corner drops in with white straight down also always works.
-How many times to do R U R' U': Right 1, Top 3, Front 5 (or U R U' R' once).
+Not sure which case you have? Repeat R U R' U' (1 to 5 times) until the corner drops in with white facing straight down. This always works.
+How many times to do R U R' U': Right = 1, Top = 3, Front = 5 (or simply do U R U' R' once).
 ### 2B. Corner stuck in the bottom layer (wrong spot or twisted)
-Hold it in the front-right slot and run R U R' U' once to pop it into the top layer. If that single run already puts it home with white down, stop. Otherwise move it over its slot and finish with 2A.
-After one run the corner is in the top layer, so continue with 2A.
+Hold that corner at the front-right and do R U R' U' once. This lifts it into the top layer. Then turn U to bring it above its correct place, and finish with 2A.
+Read the three colours of the corner before you move it. They tell you exactly where it belongs.
 = R U R' U' | U R U' R' x2
-! **Complete full 4-move cycles.** Do not stop halfway when you first see white, with either the trigger or the shortcut.
+! **Finish all 4 moves every time.** Do not stop halfway just because you can already see white. This applies to the shortcut too.
 ## Step 3: Middle layer edges
 - Keep white on the bottom.
-- Look only at the 4 top edges (ignore corners) and pick one with **no yellow** on either sticker.
-- Turn U until its front sticker matches the front centre, forming an upside-down "T".
-- Check whether its top sticker matches the right or the left centre.
+- Look only at the 4 edges in the top layer (ignore the corners). Pick one that has **no yellow** on either sticker.
+- Turn U until the front colour of the edge matches the front centre. You will see an upside-down "T" on the front.
+- Now look at its top colour. Does it match the right centre or the left centre?
 ### 3A. Target slot is on the right
-Push the piece away (U, top left), do the right trigger, rotate the cube so the right face comes to the front (y), then do the left trigger.
+First, move the edge away from where it needs to go (U, top to the left). Do the right trigger. Turn the whole cube so the right face comes to the front (y). Then do the left trigger.
 = U R U R' U' y L' U' L U
 ### 3B. Target slot is on the left
-Push the piece away (U', top right), do the left trigger, rotate so the left face comes to the front (y'), then do the right trigger.
+First, move the edge away from where it needs to go (U', top to the right). Do the left trigger. Turn the whole cube so the left face comes to the front (y'). Then do the right trigger.
 = U' L' U' L U y' R U R' U'
-**Memory rule:** push away, do that side's trigger, rotate toward that side, finish with the other hand's trigger.
+**Memory rule:** move it away, use the trigger on that side, turn the cube towards that side, then use the trigger of the other hand.
 ### 3C. Stuck: right middle slot but flipped
-Use this when all top edges have yellow. Keep the edge front-right and run 3A using any yellow edge on top. When it pops up, turn U until its front matches the centre, then insert with 3A or 3B.
+Use this when every top edge has yellow on it. Keep the flipped edge at the front-right and do 3A with any yellow edge on top. Your edge comes up to the top layer. Turn U until its front colour matches the centre, then insert it with 3A or 3B.
 = U R U R' U' y L' U' L U
 ### 3D. Stuck: wrong middle slot
-Put that slot front-right and run 3A with any top edge to pop the piece out. Turn U until its front matches its centre, then insert with 3A or 3B.
+Hold the wrong slot at the front-right and do 3A with any top edge. The trapped edge comes out. Turn U until its front colour matches the centre, then insert it with 3A or 3B.
 = U R U R' U' y L' U' L U
 ### 3E. Two middle edges need to swap
-Pop one out with 3A, insert it into its true home (this kicks the second into the top layer), then insert the second into its home.
-! Only pick top edges with **zero yellow**. Never try to swap two middle edges directly in one move; always kick one out first.
+Take one out with 3A and insert it where it belongs. This pushes the second edge up to the top. Now insert the second edge into its own place.
+! Pick only top edges with **no yellow at all**. You cannot swap two middle edges in one go: always take one out first.
 ## Step 4: Yellow cross
 White on the bottom, yellow on top. Look straight down. **Ignore all 4 corners** and look only at the yellow centre and its 4 edges. You will see one of four shapes.
 ### Shape 1: Dot (no yellow edges up)
