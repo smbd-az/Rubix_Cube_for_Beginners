@@ -121,3 +121,46 @@ header{justify-content:flex-start}
 .cheat small{display:block;margin-top:6px}
 .turns{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 @media(prefers-reduced-motion:reduce){.hero-cube{animation:none;transform:rotateX(-28deg) rotateY(-35deg)}}
+main{grid-template-columns:minmax(0,1fr);max-width:860px}
+main .stage{display:none;position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:40;width:min(470px,96vw);height:min(670px,96vh);height:min(670px,96dvh);max-height:none;margin:0;padding:12px;overflow:hidden;border-radius:20px;box-shadow:0 0 0 200vmax #000b}
+main .stage.open{display:flex;flex-direction:column}
+.stage .scene{position:relative;flex:1;min-height:0;height:auto;margin:0;transform:none}
+#cube{transition:none}
+#cube b{display:none}
+#arrows{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:none;stroke:#101216;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+#arrows .halo{stroke:#fff;stroke-width:11}
+#hold{font-size:.9rem;font-weight:800;line-height:1.5}
+#under{position:absolute;right:0;bottom:0;font-size:.7rem;line-height:1.5}
+#under div{display:grid;grid-template-columns:repeat(3,15px);justify-content:center;gap:2px;padding:3px;background:#16181d;border-radius:5px}
+#under i{width:15px;height:15px;border-radius:3px}
+.stage #now{min-height:3em;margin:4px 0;font-size:1rem;line-height:1.5}
+.stage #moves{display:block;margin:0 0 8px}
+.group{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.stage .m{min-width:0;padding:0 9px;font-size:1.1rem;border-bottom-width:4px}
+.m em{display:block;font-size:.6rem;font-style:normal;line-height:1.2}
+.rounds{margin-bottom:6px;font-size:.85rem}
+.rounds u{display:inline-block;width:26px;margin:0 2px;text-decoration:none;line-height:1.5;border:2px solid var(--accent);border-radius:99px}
+.rounds u.on{color:var(--bg);background:var(--accent)}
+.rounds u.done{opacity:.45}
+.stage .controls{gap:6px}
+.stage .controls button,.stage label{padding:4px 9px;font-size:.9rem}
+.stage #speed{width:64px}
+.stage .hint{display:none}
+.stage.static .controls>:not(#close),.stage.static #moves,.stage.static #hold{display:none}
+#close{display:inline-block}
+.jump button{width:34px;height:34px;padding:0;font-size:1rem;border-radius:50%}
+.inl{margin:0 .55em;padding:.2em .65em;word-spacing:.6em;line-height:2.7}
+.luck,.card{margin:28px 0;padding:20px;border-radius:14px;background:var(--card)}
+.luck>div{margin-top:12px;padding:8px 14px;border-left:8px solid #18794e}
+.luck>div:nth-of-type(2),.luck>.l1{border-left-color:#d9a900}
+.luck>div:nth-of-type(3),.luck>.l2{border-left-color:#d63f45}
+.card .luck{margin:8px 0;padding:0}
+.figs{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;margin:28px 0}
+.figs figure{width:170px;margin:0;text-align:center;font-size:.9rem}
+.figs svg{width:100%}
+.figs text{fill:var(--ink);font:800 9px sans-serif;text-anchor:middle}
+.figs circle{fill:var(--card);stroke:var(--accent);stroke-width:3}
+.figs path{fill:none;stroke:var(--accent);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.looks{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0}
+.formula.bad{border:2px dashed #d63f45}
+#bad{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 170px sans-serif;color:#e0262f;text-shadow:0 0 14px #fff;pointer-events:none}

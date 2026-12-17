@@ -13,9 +13,8 @@ guide.querySelectorAll("section > *").forEach((el, k) => {
 guide.querySelectorAll(".go").forEach(el => say(el, "কিউবে দেখুন"));
 ["সেন্টার দেখান", "এজ দেখান", "কর্নার দেখান"].forEach((t, k) => say(guide.querySelectorAll(".grid")[1].children[k], t));
 
-const UI = [["h1", "নতুনদের জন্য রুবিক্স কিউব সমাধান"], ["#theme", "থিম বদলান"], ["#reset", "আবার শুরু"], ["#prev", "আগের চাল"], ["#next", "পরের চাল"], ["#close", "কিউব বন্ধ করুন"],
-  [".hint", "নীল পাশ সামনে রাখুন। প্রতিটি সূত্র তার ক্ষেত্র থেকে শুরু হয়ে সমাধানে গিয়ে শেষ হয়। কিবোর্ড: বাম ও ডান তীর দিয়ে চাল, স্পেস দিয়ে চালু।"],
-  [".jump button:first-child", "উপরে"], [".jump button:last-child", "নিচে"]];
+const UI = [["h1", "নতুনদের জন্য রুবিক্স কিউব সমাধান"], ["#theme", "থিম বদলান"], ["#reset", "আবার শুরু"], ["#prev", "আগের চাল"], ["#next", "পরের চাল"], 
+  [".hint", "নীল পাশ সামনে রাখুন। প্রতিটি সূত্র তার ক্ষেত্র থেকে শুরু হয়ে সমাধানে গিয়ে শেষ হয়। কিবোর্ড: বাম ও ডান তীর দিয়ে চাল, স্পেস দিয়ে চালু।"]];
 UI.forEach(u => u.push($(u[0]).textContent));
 const speed = $("#speed").parentNode.firstChild, speedEn = speed.textContent;
 
@@ -31,10 +30,8 @@ const bnCaption = t => t
   .replace("Sequence complete", "সব চাল শেষ")
   .replace(/(Centres|Edges|Corners) are shown in colour/, (_, n) => `${PIECE[n]} পিসগুলো রঙিন দেখানো হচ্ছে`);
 
-let lang = "en", serif = false, caption = $("#now").textContent;
+let lang = "en", serif = true, caption = $("#now").textContent;
 function localize() {
-  $("#now").textContent = lang === "bn" ? bnCaption(caption) : caption;
-  if (lang === "bn") $("#play").textContent = playing ? "থামান" : "চালু করুন";
 }
 const drawEn = draw, highlightEn = highlight;
 draw = () => { drawEn(); caption = $("#now").textContent; localize(); };
@@ -57,7 +54,7 @@ function refresh() {
   document.title = $("h1").textContent;
   bar.querySelectorAll("[data-l]").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === lang));
   $("#play").textContent = playing ? "Pause" : "Play";
-  localize();
+  draw();
 }
 const store = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 bar.addEventListener("click", e => {
@@ -67,5 +64,5 @@ bar.addEventListener("click", e => {
   else return;
   refresh();
 });
-try { lang = localStorage.getItem("cube-lang") || "en"; serif = localStorage.getItem("cube-font") === "serif"; } catch {}
+try { lang = localStorage.getItem("cube-lang") || "en"; serif = localStorage.getItem("cube-font") !== "sans"; } catch {}
 refresh();

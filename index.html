@@ -32,15 +32,17 @@
   </section>
 </main>
 <div class="jump">
-  <button onclick="scrollTo({top:0,behavior:'smooth'})">Top</button>
-  <button onclick="scrollTo({top:document.body.scrollHeight,behavior:'smooth'})">Bottom</button>
+  <button aria-label="Top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+  <button aria-label="Bottom" onclick="window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})">↓</button>
 </div>
 <script src="data.js"></script>
 <script src="data-bn1.js"></script>
 <script src="data-bn2.js"></script>
 <script src="app.js"></script>
+<script src="player.js"></script>
 <script src="lang.js"></script>
 <script src="progress.js"></script>
 <script src="extras.js"></script>
+<script src="lessons.js"></script>
 </body>
 </html>

@@ -14,18 +14,16 @@ Every letter means turning that face **90° clockwise, as if looking directly at
 - **L (Left):** clockwise looking at the left face (toward you, down).
 - **U (Up):** clockwise looking at the top face. The top-front edge moves to the left.
 - **D (Down):** clockwise looking at the bottom face. The bottom-front edge moves to the right.
-+ Your file's text said "left" for D. The correct direction is right, as its diagram shows.
 - **F (Front):** clockwise looking at the front face, like turning a steering wheel to the right.
 - **B (Back):** clockwise looking at the back face. Seen from the front, the top-back edge moves left.
 - **Prime ('):** turn 90° counter-clockwise, the opposite way. R' goes down, U' goes right, F' turns left.
 - **Number 2:** turn that face twice (180°), in either direction, such as R2, U2, F2.
-**Memory aid: R rises, L lowers.** A prime reverses it.
+**Memory aids: R rises, L lowers. U goes left, D goes right. F follows the clock, B goes against it (as seen from the front).** A prime reverses each one.
 Tap any turn to see it on the cube.
 @turns
 ### Whole-cube rotations
 - **y:** rotate the whole cube clockwise looking from the top. The right face moves to the front, and the front moves to the left.
 - **y':** the reverse. The left face moves to the front, and the front moves to the right.
-+ Your file had the face movements of y and y' swapped.
 ### Right-hand trigger
 Right up, top left, right down, top right.
 = R U R' U'
@@ -43,7 +41,7 @@ Top left, right up, top right, left up, top left, right down, top right, left do
 = U R U' L' U R' U' L
 ### Shortcut: four triggers in eight moves
 When a white or yellow corner needs R U R' U' four times, do U R U' R' twice instead: top left, right up, top right, right down. That is 8 moves instead of 16.
-+ Your file linked this to a sticker facing Right. In Step 7 it is the case with yellow facing Front.
+Use it in Step 7 when yellow faces Front.
 = U R U' R' x2
 ### Shortcut: yellow cross from the L-shape
 With the L in the back-left, run this once instead of the cross sandwich twice.
@@ -70,7 +68,7 @@ Move it above or beside its target slot, match its side colour with that side ce
 The white sticker is on the side and the side colour is underneath. Turn that face twice (F2) to bring the edge to the top, then do U' R' F R to slot it in the right way.
 = F2 U' R' F R
 ### Extra case: top edge with white facing sideways
-+ This case was not in your file. Hold the edge above its home slot. For a white edge in a wrong bottom slot, turn that face twice first, then solve it from the top.
+Hold the edge above its home slot. If a white edge is in a wrong bottom slot, turn that face twice first, then solve it from the top.
 = U' R' F R
 ! Always match pieces to the **centres**, which never move. Never align to movable corners or edges.
 ## Step 2: White corners
@@ -84,10 +82,10 @@ Place it directly above the slot where its three colours belong, then look at th
 **White faces Top:** three times.
 = R U R' U' x3
 Repeating R U R' U' (1 to 5 cycles) until the corner drops in with white straight down also always works.
-+ Your file said Front 1, Top 3, Right 4. The correct counts of R U R' U' are Right 1, Top 3, Front 5 (or U R U' R' once).
+How many times to do R U R' U': Right 1, Top 3, Front 5 (or U R U' R' once).
 ### 2B. Corner stuck in the bottom layer (wrong spot or twisted)
 Hold it in the front-right slot and run R U R' U' once to pop it into the top layer. If that single run already puts it home with white down, stop. Otherwise move it over its slot and finish with 2A.
-+ After one run the corner is in the top layer, so continue with 2A.
+After one run the corner is in the top layer, so continue with 2A.
 = R U R' U' | U R U' R' x2
 ! **Complete full 4-move cycles.** Do not stop halfway when you first see white, with either the trigger or the shortcut.
 ## Step 3: Middle layer edges
@@ -167,7 +165,7 @@ Run R U R' U' in full 4-move cycles until yellow faces down (2 or 4 cycles). Che
 =w R U R' U' x2
 **Yellow faces Front, shortcut:** U R U' R' twice, instead of R U R' U' four times.
 =w U R U' R' x2
-+ Your file gave the shortcut for yellow facing Right. U R U' R' is faster only when yellow faces **Front**. With it, finish the final R' before turning D.
+With the shortcut, always finish the final R' before turning D.
 ### 3. Next corner
 Turn **only D** to bring the next unsolved corner to the front-right. Repeat for all remaining twisted corners (2, 3 or 4).
 ### 4. Final alignment
@@ -188,8 +186,8 @@ After the last corner, the upper layers restore automatically. Turn D once more 
 - Do not force or physically twist corners during normal turns.
 ### Impossible cube fixes (physical piece errors)
 - **1 yellow edge flipped in Step 4:** pop that edge out, flip it and reinsert it.
-- **2 edges swapped in Step 5:** your file said to pop them out and swap them.
-+ Do not do this. Two swapped edges are normal here and Sune solves them (5B). The real sign of a swapped pair is exactly 2 corners home in Step 6 while all edges are aligned.
+- **2 edges swapped in Step 5:** this is normal. Sune solves it (case 5B).
+! The real warning sign is exactly 2 corners home in Step 6 while all edges are aligned.
 - **1 corner twisted in Step 7:** gently twist it by hand until yellow faces down.
 ! **Careful!** Use physical fixes only after following every step carefully and the cube still cannot be solved. 99% of the time an "impossible" state is just a missed U turn or a corner or edge in the wrong spot.
 `;
