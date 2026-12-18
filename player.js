@@ -1,6 +1,9 @@
 // Show-on-cube window: fixed camera, arrows always on top, one goal per step, repeat rounds, two-part double turns.
 (() => {
-const scene = $(".scene"), GREY = "#565b66";
+const scene = $(".scene");
+let cam = [-30, -20], focusOnly = false;
+try { focusOnly = localStorage.getItem("cube-focus") === "1"; } catch {}
+const NOTE = { "R U R' U'":2, "L' U' L U":2, "F R U R' U' F'":4, "R U R' U R U2 R'":5, "U R U' L' U R' U' L":6, "U R U' R' x2":2, "F U R U' R' F'":4 };
 const svg = scene.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "svg")); svg.id = "arrows";
 const inset = scene.appendChild(document.createElement("div")); inset.id = "under";
 const hold = stage.insertBefore(document.createElement("div"), scene); hold.id = "hold";
@@ -11,13 +14,14 @@ const badMark = scene.appendChild(document.createElement("div")); badMark.id = "
 
 // Colour only what the current step cares about, so the cube never looks finished too early.
 function mask(alg) {
-  const target = level === 1 ? "0,1,1" : level === 2 ? "1,1,1" : level === 3 ? (alg.includes("y'") ? "-1,0,1" : "1,0,1") : "";
+  const target = level === 1 ? "0,1,1" : level === 2 ? (alg.startsWith("L'") ? "-1,1,1" : "1,1,1") : level === 3 ? (alg.includes("y'") ? "-1,0,1" : "1,0,1") : "";
   if (level <= 5) stickers.forEach(s => {
     const y = s.p[1], edge = size(s.p) === 2;
     const show = size(s.p) === 1 || String(s.p) === target || (level === 2 && y === 1 && edge) || (level === 3 && y === 1) ||
       (level === 4 && (y >= 0 || (edge && s.n[1] === -1))) || (level === 5 && (y >= 0 || edge));
-    if (!show) s.el.style.background = GREY;
+    if (!show) s.dim = true;
   });
+  stickers.forEach(s => { s.ring = !!target && String(s.p) === target; });
   if (level === 6) ["-1,-1,1", "1,-1,-1"].forEach((pos, k) => { // corners end in place but still twisted
     const c = stickers.filter(s => String(s.p) === pos), colours = c.map(s => s.el.style.background);
     c.forEach((s, j) => s.el.style.background = colours[(j + k + 1) % 3]);
@@ -26,10 +30,10 @@ function mask(alg) {
 
 load = function (alg, setup, white, bad) {
   if (busy) return;
-  clearTimeout(timer); playing = false; pieces = 0; i = 0; current = [alg, setup, white, bad]; mistake = bad || null;
+  clearTimeout(timer); playing = false; pieces = 0; i = 0; current = [alg, setup, white, bad]; mistake = bad || null; cam = [-30, -20];
   if (last?.closest("#guide, .cheat")) {
     const id = last.closest("#guide .formula")?.closest("section")?.id;
-    level = id ? Math.max(0, +id.slice(1) - 3) : 0; last = null;
+    level = id ? Math.max(0, +id.slice(1) - 3) : 0; if (NOTE[alg] && (!id || +id.slice(1) < 4)) level = NOTE[alg]; last = null;
   }
   const [seq, n] = alg.split(/ x(?=\d)/); chips = seq.split(" "); rounds = +n || 1; steps = [];
   for (let r = 0; r < rounds; r++) chips.forEach((m, c) => {
@@ -57,7 +61,7 @@ next = function () {
 
 // Arrows are projected onto a flat layer above the cube, so a turning layer can never hide them.
 function project(p, k) {
-  const r = Math.PI / 180, cy = Math.cos(-20*r), sy = Math.sin(-20*r), cx = Math.cos(-30*r), sx = Math.sin(-30*r);
+  const r = Math.PI / 180, cy = Math.cos(cam[1]*r), sy = Math.sin(cam[1]*r), cx = Math.cos(cam[0]*r), sx = Math.sin(cam[0]*r);
   let [x, y, z] = p.map(v => v * S);
   [x, z] = [x*cy + z*sy, -x*sy + z*cy]; [y, z] = [y*cx - z*sx, y*sx + z*cx];
   const f = 1000 / (1000 - z*k);
@@ -73,7 +77,9 @@ function arrows(m, k) {
   svg.innerHTML = !m ? "" : paths(m).map(points => {
     const q = points.map(p => project(p, k)), [a, b] = q.slice(-2), t = Math.atan2(b[1]-a[1], b[0]-a[0]);
     const head = [2.6, -2.6].map(d => [b[0] + 15*Math.cos(t+d), b[1] + 15*Math.sin(t+d)]);
-    const d = `M${q.join("L")}M${head[0]}L${b}L${head[1]}`;
+    const mid = (u, v) => [(u[0]+v[0])/2, (u[1]+v[1])/2];
+    let line = `M${q[0]}`; for (let k = 1; k < q.length - 1; k++) line += `Q${q[k]} ${mid(q[k], q[k+1])}`;
+    const d = `${line}L${b}M${head[0]}L${b}L${head[1]}`;
     return `<path class="halo" d="${d}"/><path d="${d}"/>`;
   }).join("");
 }
@@ -91,9 +97,10 @@ const PIECES = [["Centre pieces: 6, one colour each","Center piece: ৬টি, �
 
 draw = function () {
   const k = Math.min(1, scene.clientHeight/330 || 1, scene.clientWidth/330 || 1);
-  cube.style.transform = `scale3d(${k},${k},${k}) rotateX(-30deg) rotateY(-20deg)`; // the camera never moves
+  dimPaint(); fb.textContent = say("Grey the rest", "বাকিটা ধূসর"); fb.setAttribute("aria-pressed", focusOnly);
+  cube.style.transform = `scale3d(${k},${k},${k}) rotateX(${cam[0]}deg) rotateY(${cam[1]}deg)`; // the camera moves only when you drag a still view
   stage.classList.toggle("static", !!pieces);
-  inset.hidden = ![1, 2, 7].includes(level); badMark.hidden = !(mistake && i >= steps.length && !pieces);
+  inset.hidden = (![1, 2, 3, 7].includes(level) && !(mistake && level === 4)) || cam[0] > 0; badMark.hidden = !(mistake && i >= steps.length && !pieces);
   inset.innerHTML = `<small>${say("Underneath", "নিচের দিক")}</small><div>${[1,0,-1].flatMap(z => [-1,0,1].map(x => `<i style="background:${stickers.find(s => s.n[1] === 1 && s.p[0] === x && s.p[2] === z)?.el.style.background}"></i>`)).join("")}</div>`;
   if (pieces) { arrows(null, k); $("#now").textContent = say(...pieces); return; }
   const s = steps[Math.min(i, steps.length-1)], done = i >= steps.length;
@@ -110,15 +117,15 @@ draw = function () {
 };
 
 highlight = function (count) {
-  clearTimeout(timer); playing = false; pieces = PIECES[count-1]; mistake = null; level = 0; i = 0; moves = []; steps = []; build();
-  stickers.forEach(s => { if (size(s.p) !== count) s.el.style.background = GREY; });
+  clearTimeout(timer); playing = false; pieces = PIECES[count-1]; mistake = null; level = 0; cam = [-30, -20]; i = 0; moves = []; steps = []; build();
+  stickers.forEach(s => { s.dim = size(s.p) !== count; });
   draw();
 };
 
 // A still cube that only shows what to look at
-window.look = (setup, show, text, stepNo, white, twist) => {
-  clearTimeout(timer); playing = false; pieces = text; mistake = null; level = stepNo; i = 0; moves = []; steps = []; build(white);
-  stickers.forEach(s => { if (size(s.p) !== 1 && !show(s)) s.el.style.background = GREY; });
+window.look = (setup, show, text, stepNo, white, twist, view) => {
+  clearTimeout(timer); playing = false; pieces = text; mistake = null; level = stepNo; i = 0; moves = []; steps = []; build(white); cam = view || [-30, -20];
+  stickers.forEach(s => { s.dim = size(s.p) !== 1 && !show(s); });
   if (twist) {
     const c = stickers.filter(s => String(s.p) === twist[0]), colours = c.map(s => s.el.style.background);
     c.forEach((s, j) => s.el.style.background = colours[(j + twist[1]) % 3]);
@@ -126,6 +133,24 @@ window.look = (setup, show, text, stepNo, white, twist) => {
   if (setup) expand(setup).reverse().forEach(m => apply(m, -info(m).deg));
   draw();
 };
+function dimPaint() {
+  stickers.forEach(s => {
+    s.el.style.opacity = s.dim && !focusOnly ? .38 : 1;
+    s.el.style.filter = s.dim && focusOnly ? "grayscale(1) brightness(.7)" : "";
+    s.el.classList.toggle("ring", !!s.ring);
+  });
+}
+const fb = document.createElement("button"); fb.id = "focusbtn"; fb.type = "button"; $(".stage .controls").append(fb);
+fb.onclick = () => { focusOnly = !focusOnly; try { localStorage.setItem("cube-focus", focusOnly ? "1" : "0"); } catch {} draw(); };
+// Still views can be turned by dragging, so every side can be seen
+let drag = null;
+scene.addEventListener("pointerdown", e => { if (pieces) { drag = [e.clientX, e.clientY]; scene.setPointerCapture?.(e.pointerId); } });
+scene.addEventListener("pointermove", e => {
+  if (!drag) return;
+  cam = [Math.max(-80, Math.min(80, cam[0] - (e.clientY - drag[1]) * .5)), cam[1] + (e.clientX - drag[0]) * .5];
+  drag = [e.clientX, e.clientY]; draw();
+});
+scene.addEventListener("pointerup", () => drag = null);
 const shut = () => { stage.classList.remove("open"); pause(); };
 document.addEventListener("click", e => {
   last = e.target;

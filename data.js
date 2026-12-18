@@ -2,9 +2,30 @@
 const GUIDE = `
 ## Start here
 This is a complete step-by-step guide to solving the 3x3 Rubik's Cube. The shortcuts are placed inside the exact steps where you use them, and every case, caution and handling tip is included.
-- You will solve the cube in **7 steps**: the bottom and middle layers, the yellow cross, and three final-layer steps.
-- You need only **five core move sequences**: R U R' U' (paired with L' U' L U), F (R U R' U') F', R U R' U R U2 R', and U R U' L' U R' U' L.
-- There are also **two shortcuts**: U R U' R' twice instead of R U R' U' four times, and F U R U' R' F' to go from an L-shape straight to the yellow cross.
+- You will solve the cube in **7 steps**:
+- **Step 1:** Make the white cross
+- **Step 2:** Place the white corners
+- **Step 3:** Place the middle-layer edges
+- **Step 4:** Make the yellow cross
+- **Step 5:** Align the yellow edges
+- **Step 6:** Place the yellow corners
+- **Step 7:** Twist the last corners
+- You need only **five core move sequences**. Each name is explained in the Notation lesson:
+- **Right-hand trigger**
+= R U R' U'
+- **Left-hand trigger**
+= L' U' L U
+- **Cross sandwich**
+= F R U R' U' F'
+- **Sune**
+= R U R' U R U2 R'
+- **Niklas**
+= U R U' L' U R' U' L
+- There are also **two shortcuts**. Use them only in the situations explained inside Steps 2, 4 and 7:
+- **Four triggers in eight moves**
+= U R U' R' x2
+- **L-shape straight to the cross**
+= F U R U' R' F'
 - Always **anchor on the centre pieces**. Do not turn the whole cube when turning U or D is enough. Never skip the final U' of R U R' U' when twisting corners.
 - If the cube refuses to solve, check for pieces that are physically twisted or flipped.
 ! Do this physical flipped-piece check only when the cube cannot be solved by these rules **even though you made no mistake**.
@@ -18,26 +39,29 @@ Each letter means turning that face **90° clockwise, as if you are looking stra
 - **B (Back):** turn the back face clockwise as you look at it from behind. Seen from the front, the top-back edge moves to the left.
 - **Prime ('):** turn the face 90° anti-clockwise, the opposite way. R' goes down, U' goes right and F' turns left.
 - **Number 2:** turn the face twice (180°), in either direction, for example R2, U2 or F2.
-**Memory aids: R rises, L lowers. U goes left, D goes right. F follows the clock, B goes against it (as seen from the front).** A prime reverses each one.
+**Memory aids** (a prime reverses each one):
+- **R** rises and **L** lowers.
+- **U** goes left and **D** goes right.
+- **F** follows the clock, and **B** goes against it (as seen from the front).
 Tap any turn to see it on the cube.
 @turns
 ### Whole-cube rotations
 - **y:** turn the whole cube clockwise as seen from above. The right face comes to the front and the front moves to the left.
 - **y':** the opposite. The left face comes to the front and the front moves to the right.
 ### Right-hand trigger
-Right up, top left, right down, top right.
+A trigger is a short move that you repeat quickly with one hand, like pulling a trigger. This one is done with the right hand: right up, top left, right down, top right.
 = R U R' U'
 ### Left-hand trigger
-Left up, top right, left down, top left.
+The mirror image of the right-hand trigger, done with the left hand: left up, top right, left down, top left.
 = L' U' L U
 ### Cross sandwich
-Front clockwise, right-hand trigger, front anti-clockwise.
+The right-hand trigger sits between F and F', like a filling between two slices of bread. That is why it is called a sandwich. You use it to make the yellow cross: front clockwise, right-hand trigger, front anti-clockwise.
 = F R U R' U' F'
 ### Sune (edge cycle)
-Right up, top left, right down, top left, right up, top twice, right down.
+Sune is a traditional nickname from the cubing community, like a person's name. It describes nothing, so simply learn it as a label. You use it to align the yellow edges: right up, top left, right down, top left, right up, top twice, right down.
 = R U R' U R U2 R'
 ### Niklas (corner cycle)
-Top left, right up, top right, left up, top left, right down, top right, left down.
+Niklas is another traditional cubing nickname, learned as a label in the same way. You use it to place the yellow corners: top left, right up, top right, left up, top left, right down, top right, left down.
 = U R U' L' U R' U' L
 ### Shortcut: four triggers in eight moves
 When a white or yellow corner needs R U R' U' four times, do U R U' R' twice instead: top left, right up, top right, right down. That is 8 moves instead of 16.
@@ -82,7 +106,7 @@ First, turn U until the corner sits directly above the place where its three col
 **White faces Top:** do this three times.
 = R U R' U' x3
 Not sure which case you have? Repeat R U R' U' (1 to 5 times) until the corner drops in with white facing straight down. This always works.
-How many times to do R U R' U': Right = 1, Top = 3, Front = 5 (or simply do U R U' R' once).
+Why the counts differ: each round of R U R' U' turns the corner a little, so the number of rounds depends on where its white sticker starts. Right needs 1 round, Top needs 3 rounds and Front needs 5 rounds. For Front there is a faster way: do U R U' R' once. It does the same work in the opposite direction.
 ### 2B. Corner stuck in the bottom layer (wrong spot or twisted)
 Hold that corner at the front-right and do R U R' U' once. This lifts it into the top layer. Then turn U to bring it above its correct place, and finish with 2A.
 Read the three colours of the corner before you move it. They tell you exactly where it belongs.
@@ -93,10 +117,10 @@ Read the three colours of the corner before you move it. They tell you exactly w
 - Look only at the 4 edges in the top layer (ignore the corners). Pick one that has **no yellow** on either sticker.
 - Turn U until the front colour of the edge matches the front centre. You will see an upside-down "T" on the front.
 - Now look at its top colour. Does it match the right centre or the left centre?
-### 3A. Target slot is on the right
+### 3A. The edge piece must go to the RIGHT
 First, move the edge away from where it needs to go (U, top to the left). Do the right trigger. Turn the whole cube so the right face comes to the front (y). Then do the left trigger.
 = U R U R' U' y L' U' L U
-### 3B. Target slot is on the left
+### 3B. The edge piece must go to the LEFT
 First, move the edge away from where it needs to go (U', top to the right). Do the left trigger. Turn the whole cube so the left face comes to the front (y'). Then do the right trigger.
 = U' L' U' L U y' R U R' U'
 **Memory rule:** move it away, use the trigger on that side, turn the cube towards that side, then use the trigger of the other hand.

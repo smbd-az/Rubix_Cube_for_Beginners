@@ -162,7 +162,7 @@ GUIDE.trim().split("\n").forEach(line => {
     toc.insertAdjacentHTML("beforeend", `<a href="#${box.id}">${rest}</a>`);
   } else if (line === "@turns") {
     const row = add("div", "grid", "");
-    "U U' D D' R R' L L' F F' B B' y y' U2 R2 F2".split(" ").forEach(m => action(row, "", chip(m), () => load(m)));
+    "U U' D D' R R' L L' F F' B B' U2 R2 F2".split(" ").forEach(m => action(row, "", chip(m), () => load(m)));
   } else if (line === "@pieces") {
     const row = add("div", "grid", "");
     [[1,"Centres"],[2,"Edges"],[3,"Corners"]].forEach(([n,name]) => action(row, "", `Show ${name.toLowerCase()}`, () => highlight(n, name)));

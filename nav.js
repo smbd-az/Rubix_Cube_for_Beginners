@@ -37,11 +37,18 @@ const header = $("header"), bar = $(".switch"), dock = $(".dock"), icons = ["▶
 header.append(dock);
 const night = make("button", "", "<i>🌓</i><small>" + T("Day / Night","দিন / রাত") + "</small>", dock);
 night.onclick = () => $(`.swatches [title="${["midnight","forest","plum","graphite"].includes(document.body.dataset.theme) ? "Ivory" : "Midnight"}"]`).click();
-const panel = make("div", "settings", `<strong>${T("Font and colour theme","ফন্ট ও রঙের থিম")}</strong>`, header); panel.hidden = true;
-panel.append($("#font"), $(".swatches"));
+const panel = make("div", "settings", "", header); panel.hidden = true;
+const group = (title, ...els) => make("div", "row2", "", make("div", "", `<small>${title}</small>`, panel)).append(...els);
+group(T("Language", "ভাষা"), ...bar.querySelectorAll("[data-l]"));
+group(T("Font", "ফন্ট"), $("#font"));
+group(T("Colour theme", "রঙের থিম"), $(".swatches"));
+bar.hidden = true;
 make("button", "", "<i>⚙</i><small>" + T("Settings","সেটিংস") + "</small>", dock).onclick = () => panel.hidden = !panel.hidden;
 
 // The cheatsheet sits beside the lesson instead of covering it
 const cheat = $(".cheat");
 new MutationObserver(() => document.body.classList.toggle("cheat-open", !cheat.hidden)).observe(cheat, { attributes:true });
+document.addEventListener("click", e => { if (!cheat.hidden && !e.target.closest(".cheat, .dock, .stage")) cheat.hidden = true; });
+let lastY = 0;
+addEventListener("scroll", () => { header.classList.toggle("tuck", scrollY > lastY && scrollY > 140 && panel.hidden); lastY = scrollY; }, { passive:true });
 })();

@@ -11,7 +11,10 @@ const size = s => s.p.reduce((t, v) => t + Math.abs(v), 0), at = (s, p) => Strin
 // Clock pictures
 const svg = body => `<svg viewBox="0 0 100 100">${body}</svg>`;
 const figure = (row, picture, label) => make("figure", "", picture + `<figcaption>${label}</figcaption>`, row);
-const clock = flip => svg(`<circle cx="50" cy="50" r="46"/><text x="50" y="15">12</text><text x="87" y="53">3</text><text x="50" y="92">6</text><text x="13" y="53">9</text><g ${flip ? 'transform="matrix(-1 0 0 1 100 0)"' : ""}><path d="M28 37A26 26 0 1 1 72 63M72 63V49M72 63L59 59"/></g>`);
+const clock = flip => svg(`<circle cx="50" cy="50" r="45" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/>` +
+  Array.from({ length: 12 }, (_, k) => { const a = k * Math.PI / 6, r = k % 3 ? 38 : 34; return `<line x1="${50 + Math.sin(a)*r}" y1="${50 - Math.cos(a)*r}" x2="${50 + Math.sin(a)*42}" y2="${50 - Math.cos(a)*42}"/>`; }).join("") +
+  `<text x="50" y="30">12</text><text x="72" y="54">3</text><text x="50" y="79">6</text><text x="28" y="54">9</text><path class="hands" d="M50 50V34M50 50L63 57"/><circle cx="50" cy="50" r="3" fill="var(--ink)"/>` +
+  `<g ${flip ? 'transform="matrix(-1 0 0 1 100 0)"' : ""}><path d="M16 38A36 36 0 0 1 84 38M85.8 28.2L84 38L76.4 31.5"/></g>`);
 const topView = on => svg([0,1,2,3,4,5,6,7,8].map(k => `<rect x="${23 + (k%3)*19}" y="${23 + (k/3|0)*19}" width="17" height="17" rx="3" fill="${k === 4 || on.includes(k) ? "#f7c81b" : "#666c78"}"/>`).join("") +
   `<text x="50" y="14">12 Back</text><text x="50" y="94">6 Front</text><text x="11" y="53">9 L</text><text x="90" y="53">3 R</text>`);
 let row = make("div", "figs"); top("s2", row);
@@ -41,11 +44,11 @@ Object.entries(WORK).forEach(([id, list]) => top(id, make("div", "luck", `<stron
 // Look-here cubes
 function looks(id, list) {
   const box = make("div", "looks", "");
-  list.forEach(([label, text, setup, show, white, twist]) => button(box, "", "👁 " + T(...label), () => look(setup, show, text, +id.slice(1) - 3, white, twist)));
+  list.forEach(([label, text, setup, show, white, twist, view]) => button(box, "cta", "👁 " + T(...label), () => look(setup, show, text, +id.slice(1) - 3, white, twist, view)));
   sec(id).querySelector(".luck").after(box);
 }
 const RIGHT = "U R U' R' U' F' U F", LEFT = "U' L' U L U F U' F'", low = s => s.p[1] >= 0 || size(s) === 2, frontRow = s => s.n[2] === 1 && s.p[2] === 1 && s.p[1] === 1;
-looks("s4", [[["Show the goal", "লক্ষ্য দেখুন"], ["The goal: a white cross on the bottom, and each edge's side colour matches its centre.", "লক্ষ্য: নিচে white cross, আর প্রতিটি edge-এর পাশের রং তার center-এর সঙ্গে মেলে।"], "", s => s.p[1] === 1 && size(s) === 2]]);
+looks("s4", [[["Show the white cross", "White cross দেখুন"], ["The goal: a white cross on the bottom, and each edge's side colour matches its centre.", "লক্ষ্য: নিচে white cross, আর প্রতিটি edge-এর পাশের রং তার center-এর সঙ্গে মেলে।"], "", s => s.p[1] === 1 && size(s) === 2, false, null, [34, -20]]]);
 looks("s6", [
   [["Which edge do I pick?", "কোন edge নেব?"], ["Only the front top edge has no yellow. Pick this one. The other top edges all have yellow.", "শুধু সামনের উপরের edge-এ yellow নেই। এটিই নিন। অন্য উপরের edge-গুলোতে yellow আছে।"], RIGHT, low],
   [["The upside-down T", "উল্টো T"], ["The front stickers form an upside-down T.", "সামনের sticker-গুলো মিলে একটি উল্টো T বানিয়েছে।"], RIGHT, s => frontRow(s) || (at(s, "1,0,1") && s.n[2] === 1)],
@@ -65,8 +68,9 @@ const count = alg => { const [m, n] = alg.split(" x"); return m.split(" ").lengt
 });
 // The older general shortcut notes are replaced by these cards
 const old = [...sec("s2").children], from = old.findIndex(e => e.tagName === "H3" && /Shortcut/.test(e.textContent));
-if (from >= 0) old.slice(from).forEach(e => e.hidden = true);
+if (from >= 0) old.slice(from).filter(e => !e.classList.contains("check")).forEach(e => e.hidden = true);
 make("p", "card", T("Shortcuts are explained inside Step 2, Step 4 and Step 7, exactly where you use them.", "Shortcut-গুলো ধাপ ২, ৪ ও ৭-এ, যেখানে লাগে ঠিক সেখানেই বোঝানো আছে।"), sec("s2"));
+sec("s2").append(sec("s2").querySelector(".check"));
 
 // What not to do: plays the mistake, then shows a cross
 [["s5", "R U R' U' R", "R U R' U' x3", "Stopping as soon as you see white leaves the job half done. Finish every cycle.", "White দেখেই থেমে গেলে কাজ অর্ধেক থেকে যায়। প্রতিটি cycle শেষ করুন।"],
@@ -85,4 +89,10 @@ const plan = make("div", "card", `<strong>${T("Practise one step at a time", "�
  ["Usual solve", "সাধারণত", "L-shape → Sune once → 1 corner home → 3 twisted corners", "L-shape → Sune একবার → ১টি corner ঘরে → ৩টি corner মোচড়ানো"],
  ["Hard solve", "কঠিন হলে", "Dot → Sune twice → no corner home → 4 twisted corners", "Dot → Sune দুইবার → কোনো corner ঘরে নেই → ৪টি corner মোচড়ানো"]].forEach(([en, bn, path, pathBn], k) => make("div", "luck", `<div class="l${k}"><b>${T(en, bn)}</b><br>${T(path, pathBn)}</div>`, plan));
 top("s11", plan);
+const yLine = [...sec("s2").querySelectorAll(".li")].find(e => /y':/.test(e.textContent));
+const yRow = make("div", "grid", ""); yLine.after(yRow);
+["y", "y'"].forEach(m => button(yRow, "", chip(m), () => load(m)));
+const pieceRow = sec("s3").querySelector(".grid");
+pieceRow.querySelectorAll("button").forEach(b => b.classList.add("cta"));
+pieceRow.after(make("p", "tip", T("Tap a button, then drag the cube with your finger or mouse to see every side.", "একটি button চাপুন, তারপর আঙুল বা mouse দিয়ে cube টেনে সব পাশ দেখুন।")));
 })();
