@@ -61,6 +61,12 @@ function paint() {
     const tab = toc.querySelector(`a[href="#${it.el.parentNode.id}"]`);
     if (tab) tab.dataset.s = st || "";
   });
+  if (lessons.length && lessons.every(l => db.marks[l.key]?.status === "learned") && !db.done) { db.done = true; save(); celebrate(); }
+}
+function celebrate() {
+  open(T("Congratulations", "অভিনন্দন"));
+  make("p", "", T("You have completed every lesson, from the basics to the last twisted corner. You now know the whole method. Keep practising: accuracy first, speed later.", "আপনি মূল ধারণা থেকে শেষ corner মোচড়ানো পর্যন্ত প্রতিটি পাঠ শেষ করেছেন। এখন পুরো পদ্ধতিটি আপনার জানা। অনুশীলন চালিয়ে যান: আগে accuracy, পরে speed।"), sheet);
+  btn(make("div", "actions", "", sheet), T("Start a practice solve", "অনুশীলন সমাধান শুরু করুন"), () => { close(); start(); }, "main");
 }
 
 // Practice solve bar: one run through all seven steps
