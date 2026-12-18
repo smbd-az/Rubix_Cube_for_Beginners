@@ -1,29 +1,29 @@
 // Guide text. ## section, ### case, - point, ! caution, + correction, = formula (=w white on top, | demo setup)
 const GUIDE = `
 ## Start here
-The complete step-by-step walkthrough with the shortcuts placed in the exact steps where they apply, keeping every scenario, caution and handling habit.
-- Solve a 3x3 Rubik's Cube in **7 steps**, grouped into bottom and middle layers, the yellow cross, and three final-layer stages.
-- Use **five core move sequences**: R U R' U' (paired with L' U' L U), F (R U R' U') F', R U R' U R U2 R', and U R U' L' U R' U' L.
-- Add **two shortcuts**: U R U' R' twice in place of R U R' U' four times, and F U R U' R' F' to jump from the L-shape straight to the yellow cross.
-- Always **anchor on centre pieces**. Avoid rotating the whole cube when D or U is enough. Never skip the final U' in R U R' U' while twisting corners.
-- Check for physically twisted or flipped pieces if a cube refuses to solve.
-! Do the physical flipped-piece check only when it is impossible to solve the cube by these rules **without making any mistake**.
+This is a complete step-by-step guide to solving the 3x3 Rubik's Cube. The shortcuts are placed inside the exact steps where you use them, and every case, caution and handling tip is included.
+- You will solve the cube in **7 steps**: the bottom and middle layers, the yellow cross, and three final-layer steps.
+- You need only **five core move sequences**: R U R' U' (paired with L' U' L U), F (R U R' U') F', R U R' U R U2 R', and U R U' L' U R' U' L.
+- There are also **two shortcuts**: U R U' R' twice instead of R U R' U' four times, and F U R U' R' F' to go from an L-shape straight to the yellow cross.
+- Always **anchor on the centre pieces**. Do not turn the whole cube when turning U or D is enough. Never skip the final U' of R U R' U' when twisting corners.
+- If the cube refuses to solve, check for pieces that are physically twisted or flipped.
+! Do this physical flipped-piece check only when the cube cannot be solved by these rules **even though you made no mistake**.
 ## Notation
-Every letter means turning that face **90° clockwise, as if looking directly at that face**.
-- **R (Right):** clockwise looking at the right face (away from you, up).
-- **L (Left):** clockwise looking at the left face (toward you, down).
-- **U (Up):** clockwise looking at the top face. The top-front edge moves to the left.
-- **D (Down):** clockwise looking at the bottom face. The bottom-front edge moves to the right.
-- **F (Front):** clockwise looking at the front face, like turning a steering wheel to the right.
-- **B (Back):** clockwise looking at the back face. Seen from the front, the top-back edge moves left.
-- **Prime ('):** turn 90° counter-clockwise, the opposite way. R' goes down, U' goes right, F' turns left.
-- **Number 2:** turn that face twice (180°), in either direction, such as R2, U2, F2.
+Each letter means turning that face **90° clockwise, as if you are looking straight at that face**.
+- **R (Right):** turn the right face clockwise as you look at it (it moves away from you, up).
+- **L (Left):** turn the left face clockwise as you look at it (it moves towards you, down).
+- **U (Up):** turn the top face clockwise as you look at it from above. The top-front edge moves to the left.
+- **D (Down):** turn the bottom face clockwise as you look at it from below. The bottom-front edge moves to the right.
+- **F (Front):** turn the front face clockwise, like turning a steering wheel to the right.
+- **B (Back):** turn the back face clockwise as you look at it from behind. Seen from the front, the top-back edge moves to the left.
+- **Prime ('):** turn the face 90° anti-clockwise, the opposite way. R' goes down, U' goes right and F' turns left.
+- **Number 2:** turn the face twice (180°), in either direction, for example R2, U2 or F2.
 **Memory aids: R rises, L lowers. U goes left, D goes right. F follows the clock, B goes against it (as seen from the front).** A prime reverses each one.
 Tap any turn to see it on the cube.
 @turns
 ### Whole-cube rotations
-- **y:** rotate the whole cube clockwise looking from the top. The right face moves to the front, and the front moves to the left.
-- **y':** the reverse. The left face moves to the front, and the front moves to the right.
+- **y:** turn the whole cube clockwise as seen from above. The right face comes to the front and the front moves to the left.
+- **y':** the opposite. The left face comes to the front and the front moves to the right.
 ### Right-hand trigger
 Right up, top left, right down, top right.
 = R U R' U'
@@ -31,7 +31,7 @@ Right up, top left, right down, top right.
 Left up, top right, left down, top left.
 = L' U' L U
 ### Cross sandwich
-Front clockwise, right trigger, front counter-clockwise.
+Front clockwise, right-hand trigger, front anti-clockwise.
 = F R U R' U' F'
 ### Sune (edge cycle)
 Right up, top left, right down, top left, right up, top twice, right down.
@@ -47,19 +47,19 @@ Use it in Step 7 when yellow faces Front.
 With the L in the back-left, run this once instead of the cross sandwich twice.
 = F U R U' R' F'
 ## Piece names
-A standard 3x3 has **26 physical pieces** of three types. Every step depends on knowing which type you are looking at. Recognise each by where it sits and how many stickers it carries.
+A standard 3x3 cube has **26 physical pieces** of three types. Every step depends on knowing which type you are looking at. You can recognise each type by where it sits and by how many coloured stickers it has.
 @pieces
-- **Centres (6, one sticker each):** dead centre of each face (Up, Down, Left, Right, Front, Back). They **never move** relative to each other, so a centre tells you the colour of that whole face. Standard colours: white is opposite yellow, red opposite orange, blue opposite green.
-- **Edges (12, two stickers each):** in the middle of each of the 12 edges, between two adjacent centres, never touching a corner. An edge belongs between the two centres that match its stickers: a red-blue edge goes between the red and blue centres.
-- **Corners (8, three stickers each):** on the 8 outer corners, where three faces meet. A corner belongs where its three matching centres meet: a white-red-blue corner goes where those centres meet.
+- **Centres (6, one sticker each):** exactly in the middle of each face (Up, Down, Left, Right, Front and Back). Centres **never move** relative to each other, so a centre tells you the colour of its whole face. In the standard colour scheme, white is opposite yellow, red is opposite orange and blue is opposite green.
+- **Edges (12, two stickers each):** in the middle of each of the 12 edges, between two neighbouring centres. An edge never touches a corner. It belongs between the two centres that match its stickers: a red-blue edge goes between the red centre and the blue centre.
+- **Corners (8, three stickers each):** at the 8 outer corners, where three faces meet. A corner belongs where its three matching centres meet: a white-red-blue corner goes where the white, red and blue centres meet.
 ### Why piece type matters in every step
-- **Step 1:** move white edges (2 stickers) to match the white centre and each side centre.
-- **Step 2:** move white corners (3 stickers) into the slots between their 3 matching centres.
-- **Step 3:** take top-layer edges with no yellow and place them into the middle-layer slot between the two matching side centres.
-- **Step 4:** ignore all 8 corners (especially the 4 top ones). Look only at the yellow centre and the 4 top edges touching it.
-- **Step 5:** still ignore the top corners. Check only the side sticker of each yellow edge against the centre below it.
-- **Step 6:** check whether each of the 4 top corners sits between its 3 matching centres, ignoring which way yellow faces.
-- **Step 7:** twist corners one by one in the bottom-front-right slot until each yellow sticker faces down.
+- **Step 1:** you move white edges (2 stickers) next to the white centre and the matching side centres.
+- **Step 2:** you move white corners (3 stickers) into the slots between their 3 matching centres.
+- **Step 3:** you take edges from the top layer that have no yellow and place them in the middle layer, between the two matching side centres.
+- **Step 4:** you ignore all 8 corners (especially the 4 top ones). You look only at the yellow centre and the 4 top edges around it.
+- **Step 5:** you still ignore the top corners. You check only the side colour of each yellow edge against the centre below it.
+- **Step 6:** you check whether each of the 4 top corners sits between its 3 matching centres (yellow plus two side centres), no matter which way its yellow sticker faces.
+- **Step 7:** you twist the corners one at a time in the bottom-front-right slot until every yellow sticker faces down.
 ## Step 1: White cross
 Your goal is to place the 4 white edges around the white centre. The side colour of each edge must also match the centre next to it (red, blue, orange or green). There is no formula to memorise here. Work on one edge at a time.
 ### 1A. White edge in the top or middle layer
@@ -110,84 +110,84 @@ Hold the wrong slot at the front-right and do 3A with any top edge. The trapped 
 Take one out with 3A and insert it where it belongs. This pushes the second edge up to the top. Now insert the second edge into its own place.
 ! Pick only top edges with **no yellow at all**. You cannot swap two middle edges in one go: always take one out first.
 ## Step 4: Yellow cross
-White on the bottom, yellow on top. Look straight down. **Ignore all 4 corners** and look only at the yellow centre and its 4 edges. You will see one of four shapes.
+White stays on the bottom and yellow is on top. Look straight down and **ignore all 4 corners**. Look only at the yellow centre and the 4 edges around it. You will see one of four shapes. If you see anything else, check Steps 1 to 3 again.
 ### Shape 1: Dot (no yellow edges up)
-Hold any side in front and run the cross sandwich. This turns the Dot into an L-shape.
+Hold any side in front and do the cross sandwich. This turns the Dot into an L-shape. Then turn U until the L-shape sits at 9 and 12 o'clock, and continue with Shape 2.
 = F R U R' U' F' | F R U R' U' F' U2 F R U R' U' F' F R U R' U' F'
 ### Shape 2: L-shape (2 adjacent edges)
-Turn U until the two yellow edges sit at 9 and 12 o'clock (pointing left and back, not front-right). Then choose a path.
-**Shortcut, straight to the cross:**
+Turn U until the two yellow edges sit at 9 and 12 o'clock (pointing left and back, not front-right). Then choose one of two paths.
+**Shortcut, straight to the cross:** do this once.
 = F U R U' R' F'
-**Standard path:** run the sandwich once to get the line, turn U so it runs from 9 to 3 o'clock, then run it again.
+**Standard path:** do the cross sandwich once. This gives you a line from 9 to 3 o'clock (if it is not horizontal, turn U until it is). Then do the cross sandwich once more.
 = F R U R' U' F' | F R U R' U' F' x2
 ### Shape 3: Line (2 opposite edges)
-Turn U until the line runs left to right (9 to 3 o'clock), then run the sandwich.
+Turn U until the line runs from left to right (9 to 3 o'clock), then do the cross sandwich once.
 = F R U R' U' F'
 ### Shape 4: Cross (all 4 edges up)
 This step is complete. Go to Step 5.
-! **Wrong L angle:** if the L is front-right instead of back-left, either formula will not set up the cross cleanly and can bounce you back to the Dot.
-! **Vertical line:** if the line runs front to back (12 to 6 o'clock), the sandwich will not make the cross. Turn U once first.
-! **Forgetting F':** stopping after U' leaves the white layer broken. Always finish with F'.
-! **1 or 3 yellow edges:** impossible on a standard cube, which shows 0, 2 or 4. One edge was physically flipped: pop it out, flip it right side up and snap it back.
+! **Wrong L-shape angle:** if the L-shape is at the front-right instead of the back-left, neither formula will make the cross cleanly, and you can end up back at the Dot. Turn U first.
+! **Vertical line:** if the line runs from front to back (12 to 6 o'clock), the cross sandwich will not make the cross. Turn U once first.
+! **Forgetting F':** if you stop after the last U', the front face stays turned and the white layer is broken. Always finish with F'.
+! **1 or 3 yellow edges:** this is impossible on a standard cube, which always shows 0, 2 or 4. One edge was flipped by hand: take it out, flip it the right way and put it back.
 ## Step 5: Align yellow edges
-Yellow on top. Ignore the top corners and match only the side stickers of the 4 yellow edges to the centres below. Turn U one click at a time and count matches. At least two will match.
+Keep yellow on top and ignore the 4 top corners. Match only the side colour of each yellow edge with the centre below it. Turn U one click at a time and count the matches. At least two edges will always match.
 ### 5A. All 4 match
 Do nothing. Go to Step 6.
 ### 5B. 2 adjacent edges match
-Put one matching edge at the back and the other on the right (non-matching at front and left). Run Sune, then turn U, U' or U2 until all 4 match.
+Hold the cube so one matching edge is at the back and the other is on the right (the two that do not match are at the front and left). Do Sune, then turn U, U' or U2 until all 4 edges match.
 = R U R' U R U2 R' | R U R' U R U2 R' U
 ### 5C. 2 opposite edges match
-Put one match at the front and one at the back. Run Sune once to get 2 adjacent matches, place them back and right, run Sune again, then turn U until all match. The demo shows the second, adjacent case.
+Hold the cube so one matching edge is at the front and the other at the back. Do Sune once. This gives you 2 matching edges next to each other. Hold them at the back and right, do Sune again, then turn U until all 4 match. The demo shows this second, adjacent case.
 = R U R' U R U2 R' | R U R' U R U2 R' U
-! Do not worry about corner colours here. Corners shift as edges cycle.
-! Do not rotate the whole cube mid-formula. Lock your starting angle, finish, then adjust with U.
-! Sune cycles 3 edges at a time and shifts corners. So for opposite edges, run it, reposition to back and right, and run it again.
+! Do not worry about the corner colours here. The corners will move while the edges cycle.
+! Do not turn the whole cube in the middle of a formula. Fix your starting position, finish the formula, then adjust with U.
+! Sune moves 3 edges at a time and shifts the corners as well. That is why opposite edges need two rounds: first make them adjacent, then place them at the back and right and do it again.
 ## Step 6: Position yellow corners
-Keep yellow on top and the 4 yellow edges aligned. A corner is **home** when its three colours match the three centres around it (yellow plus two sides), even if yellow faces sideways.
+Keep yellow on top and keep the 4 yellow edges aligned. A corner is **home** when its three colours match the three centres around it (yellow plus two side colours), even if its yellow sticker faces sideways. You will find 4, 1 or 0 corners home. If you count exactly 2, turn U and check that all 4 edges are still aligned.
 ### 6A. All 4 corners are home
 Do nothing. Go to Step 7.
 ### 6B. 1 corner is home
-Hold it at front-right-top and run Niklas. If the other 3 are still wrong (they need to cycle the other way), keep the same corner there and run it once more.
+Hold the cube so that corner is at the front-right-top and do Niklas. If the other 3 corners are still not home (they need to cycle the other way), keep the same corner there and do Niklas once more.
 = U R U' L' U R' U' L
 ### 6C. 0 corners are home
-Hold any side in front and run Niklas once. At least 1 corner will now be home. Move it to front-right-top and follow 6B. The demo shows the 6B case.
+Hold any side in front and do Niklas once. After this, at least 1 corner will be home. Move that corner to the front-right-top and follow 6B. The demo shows the 6B case.
 = U R U' L' U R' U' L
-! ⚠️ Do not leave U turned after hunting for matches; it breaks the aligned edges from Step 5.
-! Do not physically twist corners with your fingers during normal solving.
-! Niklas moves 3 corners and can also twist them. Leave the yellow-side-down twisting for Step 7.
+! ⚠️ Do not leave U turned after you look for matching corners. A turned U breaks the edges you aligned in Step 5.
+! Never twist corners with your fingers while solving.
+! Niklas moves 3 corners and can also twist them. That is fine. Twisting the yellow stickers down is the job of Step 7.
 ## Step 7: Twist the final corners
-Flip the cube so **white is on top and yellow on the bottom**. Pick one front colour (for example blue) and **keep it facing you** until the cube is finished. Look only at the bottom-front-right corner.
+Turn the cube over so **white is on top and yellow is on the bottom**. Choose one front colour (for example blue) and **keep it facing you** until the cube is finished. Look only at the corner at the bottom-front-right.
 ### 1. Set up
-If that corner's yellow already faces down, turn only D until an unsolved corner sits there.
+If the yellow sticker of that corner already faces down, turn only D until a corner that is not yet solved sits there.
 ### 2. Twist the corner
-Run R U R' U' in full 4-move cycles until yellow faces down (2 or 4 cycles). Check underneath after each completed U'. If counting feels tricky, just do this.
-**Yellow faces Right:** two cycles.
+Do R U R' U' in full 4-move cycles until the yellow sticker faces down (it takes 2 or 4 cycles). Look underneath after each full cycle. If you lose count, simply keep doing full cycles and stop as soon as yellow faces straight down after the last U'.
+**Yellow faces Right:** do 2 cycles.
 =w R U R' U' x2
-**Yellow faces Front, shortcut:** U R U' R' twice, instead of R U R' U' four times.
+**Yellow faces Front, shortcut:** do U R U' R' twice, instead of R U R' U' four times.
 =w U R U' R' x2
-With the shortcut, always finish the final R' before turning D.
+With the shortcut, always finish the last R' of each cycle before you turn D.
 ### 3. Next corner
-Turn **only D** to bring the next unsolved corner to the front-right. Repeat for all remaining twisted corners (2, 3 or 4).
+Turn **only D** to bring the next unsolved corner to the front-right. Repeat for every remaining twisted corner (2, 3 or 4 corners in total).
 ### 4. Final alignment
-After the last corner, the upper layers restore automatically. Turn D once more if needed so all colours line up.
-! **Trap 1, skipping the final U':** even if yellow faces down right after R', do the 4th move (U') before turning D, or the cube will scramble.
-! **Trap 2, rotating the cube:** never rotate it in your hands between corners. Keep the front locked and use D.
-! **Trap 3, temporary scramble:** top and middle layers look scrambled after the first corner. Ignore them; they resolve when all twisted corners are done.
-! **Trap 4, only 1 twisted corner at the very end:** no move sequence can fix it. That corner was physically twisted. Gently twist it by hand until yellow faces down.
+When the last corner is done, the upper layers fall back into place by themselves. Turn D once more if needed so all the colours line up.
+! **Trap 1, skipping the final U':** even if yellow already faces down right after R', do the 4th move (U') before you turn D. If you skip it, the cube will scramble.
+! **Trap 2, rotating the cube:** never turn the whole cube in your hands between corners. Keep the front colour locked and use D.
+! **Trap 3, temporary scramble:** the top and middle layers look scrambled after the first corner. Ignore them. They come back together when all the twisted corners are done.
+! **Trap 4, only 1 twisted corner at the very end:** no formula can fix this. That corner was physically twisted. Gently twist it by hand until yellow faces down.
 ## Quick reference
 ### Handling habits
-- Always anchor on centre pieces, never movable corners or edges.
-- Use finger tricks rather than whole-hand grabs when possible: left thumb on front centre, left middle or ring finger on back centre, right index flicks U, left index flicks U'.
+- Always anchor on the centre pieces, never on corners or edges, which can move.
+- Use finger tricks instead of gripping the whole cube when you can: left thumb on the front centre, left middle or ring finger on the back centre, right index finger flicks U and left index finger flicks U'.
 ### Never do
-- Do not stop R U R' U' after 3 moves (at R') in Step 7; always finish U'.
-- Do not rotate the whole cube between corners in Step 7; turn only D.
-- Do not leave U displaced in Step 6 after checking corner positions.
-- Do not confuse clockwise turns with prime turns, especially L going down and L' going up.
-- Do not force or physically twist corners during normal turns.
+- Do not stop R U R' U' after 3 moves (at R') in Step 7. Always finish the U'.
+- Do not rotate the whole cube between corners in Step 7. Turn only D.
+- Do not leave U turned in Step 6 after you check the corner positions.
+- Do not mix up clockwise turns and prime turns, especially L going down and L' going up.
+- Do not force the cube or twist corners with your fingers during normal turns.
 ### Impossible cube fixes (physical piece errors)
-- **1 yellow edge flipped in Step 4:** pop that edge out, flip it and reinsert it.
-- **2 edges swapped in Step 5:** this is normal. Sune solves it (case 5B).
-! The real warning sign is exactly 2 corners home in Step 6 while all edges are aligned.
+- **1 yellow edge flipped in Step 4:** take that edge out, flip it and put it back.
+- **2 edges swapped in Step 5:** this is normal, so do not take anything apart. Sune solves it (case 5B).
+! The real warning sign of two pieces swapped by hand is exactly 2 corners home in Step 6 while all 4 edges are aligned.
 - **1 corner twisted in Step 7:** gently twist it by hand until yellow faces down.
-! **Careful!** Use physical fixes only after following every step carefully and the cube still cannot be solved. 99% of the time an "impossible" state is just a missed U turn or a corner or edge in the wrong spot.
+! **Careful!** Use these physical fixes only after you have followed every step carefully and the cube still cannot be solved. In 99% of cases an "impossible" state is just a missed U turn, or a corner or edge in the wrong place.
 `;
