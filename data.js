@@ -99,11 +99,11 @@ Hold the edge directly above its home. If a white edge is sitting in the wrong p
 Keep white on the bottom. Now place the 4 white corners, one at a time, so that white faces down and both side colours match their centres. This completes your first layer.
 ### 2A. Corner in the top layer
 First, turn U until the corner sits directly above the place where its three colours belong. Then check which way its white sticker faces.
-**White faces Right:** do this once.
+**If the white sticker faces Right:** do this once.
 = R U R' U'
-**White faces Front:** do this once.
+**If the white sticker faces Front:** do this once.
 = U R U' R'
-**White faces Top:** do this three times.
+**If the white sticker faces Top:** do this three times.
 = R U R' U' x3
 Not sure which case you have? Repeat R U R' U' (1 to 5 times) until the corner drops in with white facing straight down. This always works.
 Why the counts differ: each round of R U R' U' turns the corner a little, so the number of rounds depends on where its white sticker starts. Right needs 1 round, Top needs 3 rounds and Front needs 5 rounds. For Front there is a faster way: do U R U' R' once. It does the same work in the opposite direction.
@@ -140,9 +140,9 @@ Hold any side in front and do the cross sandwich. This turns the Dot into an L-s
 = F R U R' U' F' | F R U R' U' F' U2 F R U R' U' F' F R U R' U' F'
 ### Shape 2: L-shape (2 adjacent edges)
 Turn U until the two yellow edges sit at 9 and 12 o'clock (pointing left and back, not front-right). Then choose one of two paths.
-**Shortcut, straight to the cross:** do this once.
+**To use the shortcut and go straight to the cross:** do this once.
 = F U R U' R' F'
-**Standard path:** do the cross sandwich once. This gives you a line from 9 to 3 o'clock (if it is not horizontal, turn U until it is). Then do the cross sandwich once more.
+**If you do not use the shortcut, take the standard path:** do the cross sandwich once. This gives you a line from 9 to 3 o'clock (if it is not horizontal, turn U until it is). Then do the cross sandwich once more.
 = F R U R' U' F' | F R U R' U' F' x2
 ### Shape 3: Line (2 opposite edges)
 Turn U until the line runs from left to right (9 to 3 o'clock), then do the cross sandwich once.
@@ -155,27 +155,27 @@ This step is complete. Go to Step 5.
 ! **1 or 3 yellow edges:** this is impossible on a standard cube, which always shows 0, 2 or 4. One edge was flipped by hand: take it out, flip it the right way and put it back.
 ## Step 5: Align yellow edges
 Keep yellow on top and ignore the 4 top corners. Match only the side colour of each yellow edge with the centre below it. Turn U one click at a time and count the matches. At least two edges will always match.
-### 5A. All 4 match
-Do nothing. Go to Step 6.
+### 5A. 2 opposite edges match
+Hold the cube so one matching edge is at the front and the other at the back. Do Sune once. This gives you 2 matching edges next to each other. Hold them at the back and right, do Sune again, then turn U until all 4 match. The demo shows this second, adjacent case.
+= R U R' U R U2 R' | R U R' U R U2 R' U
 ### 5B. 2 adjacent edges match
 Hold the cube so one matching edge is at the back and the other is on the right (the two that do not match are at the front and left). Do Sune, then turn U, U' or U2 until all 4 edges match.
 = R U R' U R U2 R' | R U R' U R U2 R' U
-### 5C. 2 opposite edges match
-Hold the cube so one matching edge is at the front and the other at the back. Do Sune once. This gives you 2 matching edges next to each other. Hold them at the back and right, do Sune again, then turn U until all 4 match. The demo shows this second, adjacent case.
-= R U R' U R U2 R' | R U R' U R U2 R' U
+### 5C. All 4 match
+Do nothing. Go to Step 6.
 ! Do not worry about the corner colours here. The corners will move while the edges cycle.
 ! Do not turn the whole cube in the middle of a formula. Fix your starting position, finish the formula, then adjust with U.
 ! Sune moves 3 edges at a time and shifts the corners as well. That is why opposite edges need two rounds: first make them adjacent, then place them at the back and right and do it again.
 ## Step 6: Position yellow corners
 Keep yellow on top and keep the 4 yellow edges aligned. A corner is **home** when its three colours match the three centres around it (yellow plus two side colours), even if its yellow sticker faces sideways. You will find 4, 1 or 0 corners home. If you count exactly 2, turn U and check that all 4 edges are still aligned.
-### 6A. All 4 corners are home
-Do nothing. Go to Step 7.
+### 6A. 0 corners are home
+Hold any side in front and do Niklas once. After this, at least 1 corner will be home. Move that corner to the front-right-top and follow 6B. The demo shows the 6B case.
+= U R U' L' U R' U' L
 ### 6B. 1 corner is home
 Hold the cube so that corner is at the front-right-top and do Niklas. If the other 3 corners are still not home (they need to cycle the other way), keep the same corner there and do Niklas once more.
 = U R U' L' U R' U' L
-### 6C. 0 corners are home
-Hold any side in front and do Niklas once. After this, at least 1 corner will be home. Move that corner to the front-right-top and follow 6B. The demo shows the 6B case.
-= U R U' L' U R' U' L
+### 6C. All 4 corners are home
+Do nothing. Go to Step 7.
 ! ⚠️ Do not leave U turned after you look for matching corners. A turned U breaks the edges you aligned in Step 5.
 ! Never twist corners with your fingers while solving.
 ! Niklas moves 3 corners and can also twist them. That is fine. Twisting the yellow stickers down is the job of Step 7.
@@ -185,9 +185,9 @@ Turn the cube over so **white is on top and yellow is on the bottom**. Choose on
 If the yellow sticker of that corner already faces down, turn only D until a corner that is not yet solved sits there.
 ### 2. Twist the corner
 Do R U R' U' in full 4-move cycles until the yellow sticker faces down (it takes 2 or 4 cycles). Look underneath after each full cycle. If you lose count, simply keep doing full cycles and stop as soon as yellow faces straight down after the last U'.
-**Yellow faces Right:** do 2 cycles.
+**If yellow faces Right:** do this for 2 cycles.
 =w R U R' U' x2
-**Yellow faces Front, shortcut:** do U R U' R' twice, instead of R U R' U' four times.
+**If yellow faces Front, use this shortcut:** do U R U' R' twice, instead of R U R' U' four times.
 =w U R U' R' x2
 With the shortcut, always finish the last R' of each cycle before you turn D.
 ### 3. Next corner

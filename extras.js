@@ -81,7 +81,7 @@ const MOVES = /(?<![A-Za-z0-9'-])[RLUDFBy][2']?(?: +\(?[RLUDFBy][2']?\)?)*(?![A-
 const walker = document.createTreeWalker($("#guide"), 4), texts = [];
 while (walker.nextNode()) if (!walker.currentNode.parentElement.closest("button,h2")) texts.push(walker.currentNode);
 texts.forEach(node => {
-  const html = node.data.replace(/[&<>]/g, c => `&#${c.charCodeAt(0)};`).replace(MOVES, (m, at, all) => m === "L" && !/^ (\(|going|নিচে)/.test(all.slice(at + 1)) ? m : `<span class="inl">${m}</span>`);
+  const html = node.data.replace(/[&<>]/g, c => `&#${c.charCodeAt(0)};`).replace(MOVES, (m, at, all) => m === "L" && /^-/.test(all.slice(at + 1)) ? m : `<span class="inl">${m}</span>`);
   if (!html.includes('class="inl"')) return;
   const t = document.createElement("template"); t.innerHTML = html; node.replaceWith(t.content);
 });

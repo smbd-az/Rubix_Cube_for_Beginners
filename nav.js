@@ -21,6 +21,7 @@ function show(k, jump = true) {
   $(".hero").hidden = cur !== 0;
   back.disabled = !cur; next.disabled = cur === sections.length - 1;
   count.textContent = `${cur + 1} / ${sections.length}`;
+  const t = tabs[cur]; toc.scrollTo?.({ left: t.offsetLeft - (toc.clientWidth - t.clientWidth) / 2, behavior: "smooth" }); // keep the current tab in view
   try { localStorage.setItem("cube-tab", cur); } catch {}
   if (jump) window.scrollTo(0, 0);
 }
@@ -28,6 +29,7 @@ window.showTab = s => show(sections.indexOf(s), false);
 tabs.forEach((a, j) => a.onclick = e => { e.preventDefault(); show(j); });
 back.onclick = () => show(cur - 1); next.onclick = () => show(cur + 1);
 $(".hero .main").onclick = () => show(1);
+[$(".logo"), $("h1")].forEach(el => { el.style.cursor = "pointer"; el.onclick = () => show(0); });
 let saved = 0; try { saved = +localStorage.getItem("cube-tab") || 0; } catch {}
 show(saved, false);
 
@@ -49,6 +51,10 @@ make("button", "", "<i>⚙</i><small>" + T("Settings","সেটিংস") + "<
 const cheat = $(".cheat");
 new MutationObserver(() => document.body.classList.toggle("cheat-open", !cheat.hidden)).observe(cheat, { attributes:true });
 document.addEventListener("click", e => { if (!cheat.hidden && !e.target.closest(".cheat, .dock, .stage")) cheat.hidden = true; });
+document.addEventListener("click", e => {
+  if (!panel.hidden && !e.target.closest(".settings, .dock")) panel.hidden = true;
+  if (adv.open && !e.target.closest(".adv")) adv.open = false;
+});
 let lastY = 0;
 addEventListener("scroll", () => { header.classList.toggle("tuck", scrollY > lastY && scrollY > 140 && panel.hidden); lastY = scrollY; }, { passive:true });
 })();

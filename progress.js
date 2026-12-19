@@ -21,7 +21,7 @@ const WHY = {
   case: ["Picked the wrong case", "ভুল ক্ষেত্র বেছেছি", "Open that step and tap each case to compare them.", "ধাপটি খুলে প্রতিটি ক্ষেত্র চেপে তুলনা করুন।"],
   forgot: ["Forgot the formula", "সূত্র ভুলে গেছি", "Repeat that one formula ten times with the demo.", "ডেমোর সঙ্গে ওই সূত্রটি দশবার করুন।"],
   lost: ["Lost my place mid-formula", "সূত্রের মাঝে খেই হারিয়েছি", "Use Back and Next to go one move at a time.", "আগের চাল ও পরের চাল দিয়ে একটি একটি করে করুন।"],
-  piece: ["A piece was twisted or flipped by hand", "কোনো পিস হাতে মোচড়ানো বা উল্টানো ছিল", "Read the impossible-cube fixes in Quick reference.", "দ্রুত রেফারেন্সে অসম্ভব কিউবের সমাধান পড়ুন।"],
+  piece: ["A piece was twisted or flipped by hand", "কোনো পিস হাতে ভুলভাবে ঘোরানো বা উল্টানো ছিল", "Read the impossible-cube fixes in Quick reference.", "দ্রুত রেফারেন্সে অসম্ভব কিউবের সমাধান পড়ুন।"],
   unsure: ["Not sure", "নিশ্চিত নই", "Go slowly and check the cube after every formula.", "ধীরে করুন, প্রতিটি সূত্রের পরে কিউব মিলিয়ে দেখুন।"]
 };
 
@@ -65,7 +65,7 @@ function paint() {
 }
 function celebrate() {
   open(T("Congratulations", "অভিনন্দন"));
-  make("p", "", T("You have completed every lesson, from the basics to the last twisted corner. You now know the whole method. Keep practising: accuracy first, speed later.", "আপনি মূল ধারণা থেকে শেষ corner মোচড়ানো পর্যন্ত প্রতিটি পাঠ শেষ করেছেন। এখন পুরো পদ্ধতিটি আপনার জানা। অনুশীলন চালিয়ে যান: আগে accuracy, পরে speed।"), sheet);
+  make("p", "", T("You have completed every lesson, from the basics to the last twisted corner. You now know the whole method. Keep practising: accuracy first, speed later.", "আপনি মূল ধারণা থেকে শেষ corner সঠিকভাবে বসানো পর্যন্ত প্রতিটি পাঠ শেষ করেছেন। এখন পুরো পদ্ধতিটি আপনার জানা। অনুশীলন চালিয়ে যান: আগে accuracy, পরে speed।"), sheet);
   btn(make("div", "actions", "", sheet), T("Start a practice solve", "অনুশীলন সমাধান শুরু করুন"), () => { close(); start(); }, "main");
 }
 
