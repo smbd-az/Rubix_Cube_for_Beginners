@@ -41,26 +41,49 @@ const WORK = {
 };
 const LEVEL = [["Hardest", "সবচেয়ে কঠিন"], ["Easier", "তুলনামূলক সহজ"], ["Easiest", "সবচেয়ে সহজ"]];
 const CASE = { s8: ["5A", "5B", "5C"], s9: ["6A", "6B", "6C"] };
-Object.entries(WORK).forEach(([id, list]) => top(id, make("div", "luck work", `<strong>${T("Which situation makes solving easier or harder right now?", "আপাতত কোন্ অবস্থাটা কিউব মেলাতে সবচেয়ে সুবিধাজনক বা অসুবিধাজনক সেসব বুঝুন এখনই")}</strong><p>${T("Compare your cube with the cases below. The hardest case comes first and the easiest last, so you can see how much work is ahead. You will do only the one case that matches your cube.", "নিচের অবস্থাগুলোর সঙ্গে আপনার cube মিলিয়ে দেখুন। সবচেয়ে কঠিনটি আগে আর সবচেয়ে সহজটি শেষে, যাতে বুঝতে পারেন সামনে কতটা কাজ। আপনার cube যেটার সঙ্গে মেলে, শুধু সেই একটি অবস্থার কাজই করবেন।")}</p>` + list.slice().reverse().map((t, k) => `<div><b>${T(...LEVEL[k])}</b>: ${CASE[id] ? T("Case " + CASE[id][k] + ": ", "Case " + CASE[id][k] + ": ") : ""}${T(...t)}</div>`).join(""))));
+Object.entries(WORK).forEach(([id, list]) => top(id, make("div", "luck work", `<strong>${T("Which situation is easiest or hardest to solve right now?", "আপাতত কোন্ অবস্থাটা কিউব মেলাতে সবচেয়ে সুবিধাজনক বা অসুবিধাজনক?")}</strong><p>${T("Compare your cube with the cases below. The hardest case comes first and the easiest last, so you can see how much work is ahead. You will do only the one case that matches your cube. After that, if it tells you to do another task here, do that. Otherwise, go on to the next step.", "নিচের অবস্থাগুলোর সঙ্গে আপনার cube মিলিয়ে দেখুন। সবচেয়ে কঠিনটি আগে আর সবচেয়ে সহজটি শেষে, যাতে বুঝতে পারেন সামনে কতটা কাজ। আপনার cube যেটার সঙ্গে মেলে, শুধু সেই একটি অবস্থার কাজই করবেন। এরপর সেটা যদি এখানের অন্য কোনো কাজ করতে বলে সেটা করবেন। নয়তো পরের ধাপে চলে যাবেন।")}</p>` + list.slice().reverse().map((t, k) => `<div><b>${T(...LEVEL[k])}</b>: ${CASE[id] ? T("Case " + CASE[id][k] + ": ", "Case " + CASE[id][k] + ": ") : ""}${T(...t)}</div>`).join(""))));
 
 // Look-here cubes
 function looks(id, list) {
   const box = make("div", "looks", "");
-  list.forEach(([label, text, setup, show, white, twist, view, moved]) => button(box, "cta", "👁 " + T(...label), () => look(setup, show, text, +id.slice(1) - 3, white, twist, view, moved)));
+  list.forEach(([label, text, setup, show, white, twist, view, moved, extra]) => button(box, "cta", "👁 " + T(...label), () => look(setup, show, text, +id.slice(1) - 3, white, twist, view, moved, extra)));
   sec(id).querySelector(".luck").after(box);
 }
 const RIGHT = "U R U' R' U' F' U F", LEFT = "U' L' U L U F U' F'", low = s => s.p[1] >= 0 || size(s) === 2, frontRow = s => s.n[2] === 1 && s.p[2] === 1 && s.p[1] === 1;
-looks("s4", [[["Show the white cross", "White cross দেখুন"], ["The goal: a white cross on the bottom, and each edge's side colour matches its centre.", "লক্ষ্য: নিচে white cross, আর প্রতিটি edge-এর পাশের রং তার center-এর সঙ্গে মেলে।"], "", s => s.p[1] === 1 && size(s) === 2, false, null, [34, -20]]]);
-looks("s6", [
-  [["Which edge do I pick?", "কোন edge নেব?"], ["Only the front top edge has no yellow. Pick this one. The other top edges all have yellow.", "শুধু সামনের উপরের edge-এ yellow নেই। এটিই নিন। অন্য উপরের edge-গুলোতে yellow আছে।"], RIGHT, low],
-  [["The upside-down T", "উল্টো T"], ["The front stickers form an upside-down T.", "সামনের sticker-গুলো মিলে একটি উল্টো T বানিয়েছে।"], RIGHT, s => frontRow(s) || (at(s, "1,0,1") && s.n[2] === 1)],
-  [["Matches the RIGHT centre", "ডান center-এর সঙ্গে মেলে"], ["The top sticker has the colour of the right centre: use 3A.", "উপরের sticker-টি ডান center-এর রঙের: 3A করুন।"], RIGHT, s => frontRow(s) || at(s, "1,0,1")],
-  [["Matches the LEFT centre", "বাম center-এর সঙ্গে মেলে"], ["The top sticker has the colour of the left centre: use 3B.", "উপরের sticker-টি বাম center-এর রঙের: 3B করুন।"], LEFT, s => frontRow(s) || at(s, "-1,0,1")]]);
-looks("s8", [[["Which edges match?", "কোন edge মিলেছে?"], ["Here the back and right edges match their centres. Keep them in these places and do Sune.", "এখানে পেছনের আর ডানের edge নিজেদের center-এর সঙ্গে মিলেছে। এগুলো এই জায়গায় রেখে Sune করুন।"], "R U R' U R U2 R' U", low]]);
-looks("s9", [[["What does 'home' look like?", "‘নিজের ঘরে’ থাকা কেমন দেখায়?"], ["This corner is home. Its three colours belong to these three centres, even though yellow faces sideways.", "এই corner নিজের ঘরে আছে। এর তিনটি রং এই তিন center-এর, yellow পাশমুখী হলেও।"], "", s => at(s, "1,-1,1"), false, ["1,-1,1", 1]],
+const ALL = { force: true }, OK = { mark: "ok" }, NO = { mark: "no" };
+const goal = (en, bn, text, show, view, white) => [[en, bn], text, "", show, white, null, view, false, ALL];
+const BELOW = [34, -20];
+looks("s4", [goal("Show the goal", "লক্ষ্য দেখুন", ["The goal: a white cross on the bottom, and each edge's side colour matches its centre.", "লক্ষ্য: নিচে white cross, আর প্রতিটি edge-এর পাশের রং তার center-এর সঙ্গে মেলে।"], s => s.p[1] === 1 && size(s) === 2, BELOW)]);
+looks("s5", [goal("Show the goal", "লক্ষ্য দেখুন", ["The goal: the whole white layer is finished: the cross and all 4 white corners, with white facing down.", "লক্ষ্য: পুরো white layer শেষ: cross আর ৪ (চার)টি white corner, সবগুলোতে white নিচমুখী।"], s => s.p[1] === 1 && size(s) >= 2, BELOW)]);
+looks("s6", [goal("Show the goal", "লক্ষ্য দেখুন", ["The goal: the first two layers are complete: the white layer and all 4 middle edges.", "লক্ষ্য: প্রথম দুই layer সম্পূর্ণ: white layer আর মাঝের ৪ (চার)টি edge।"], s => s.p[1] >= 0 && size(s) >= 2),
+  [["Which edge do I pick?", "কোন্ edge নেব?"], ["Pick this edge: neither of its stickers is yellow.", "এই edge-টি নিন: এর কোনো sticker-ই yellow নয়।"], RIGHT, s => at(s, "1,0,1"), false, null, null, false, OK],
+  [["Which edges do I NOT pick?", "কোন্ edge নেব না?"], ["Do not pick these: every one of them has a yellow sticker.", "এগুলো নেবেন না: প্রতিটিতেই yellow sticker আছে।"], RIGHT, s => s.p[1] === -1 && size(s) === 2, false, null, null, false, NO],
+  [["The upside-down T", "উল্টো T"], ["The front stickers, including the front centre, form an upside-down T.", "সামনের sticker-গুলো, মাঝের center সহ, মিলে একটি উল্টো T বানিয়েছে।"], RIGHT, s => frontRow(s) || (at(s, "1,0,1") && s.n[2] === 1) || at(s, "0,0,1"), false, null, null, false, OK],
+  [["Matches the RIGHT centre", "ডান center-এর সঙ্গে মেলে"], ["The top sticker has the colour of the right centre: use 3A.", "উপরের sticker-টি ডান center-এর রঙের: 3A করুন।"], RIGHT, s => at(s, "1,0,1") || at(s, "0,0,1") || at(s, "1,0,0"), false, null, null, false, OK],
+  [["Matches the LEFT centre", "বাম center-এর সঙ্গে মেলে"], ["The top sticker has the colour of the left centre: use 3B.", "উপরের sticker-টি বাম center-এর রঙের: 3B করুন।"], LEFT, s => at(s, "-1,0,1") || at(s, "0,0,1") || at(s, "-1,0,0"), false, null, null, false, OK]]);
+looks("s7", [goal("Show the goal", "লক্ষ্য দেখুন", ["The goal: the 4 yellow edges and the yellow centre make a cross on top.", "লক্ষ্য: উপরে yellow center আর ৪ (চার)টি yellow edge মিলে একটি cross।"], s => s.p[1] === -1 && s.n[1] === -1 && size(s) === 2)]);
+looks("s8", [goal("Show the goal", "লক্ষ্য দেখুন", ["The goal: every yellow edge has its side colour matching the centre below it.", "লক্ষ্য: প্রতিটি yellow edge-এর পাশের রং তার নিচের center-এর সঙ্গে মেলে।"], s => s.p[1] === -1 && size(s) === 2),
+  [["Which edges match?", "কোন edge মিলেছে?"], ["Here the back and right edges match their centres. Keep them in these places and do Sune.", "এখানে পেছনের আর ডানের edge নিজেদের center-এর সঙ্গে মিলেছে। এগুলো এই জায়গায় রেখে Sune করুন।"], "R U R' U R U2 R' U", low]]);
+looks("s9", [goal("Show the goal", "লক্ষ্য দেখুন", ["The goal: all 4 yellow corners sit in their own homes, even if a yellow sticker faces sideways.", "লক্ষ্য: ৪ (চার)টি yellow corner-ই নিজের ঘরে, yellow sticker পাশমুখী হলেও।"], s => s.p[1] === -1 && size(s) === 3),
+  [["What does ‘home’ look like?", "‘নিজের ঘরে’ থাকা কেমন দেখায়?"], ["This corner is home. Its three colours belong to these three centres, even though yellow faces sideways.", "এই corner নিজের ঘরে আছে। এর তিনটি রং এই তিন center-এর, yellow পাশমুখী হলেও।"], "", s => at(s, "1,-1,1"), false, ["1,-1,1", 1]],
   [["What does NOT look ‘home’? (1)", "কেমন দেখালে ‘নিজের ঘরে’ নেই? (১)"], ["These three corners are not home. Each one sits between centres that are not its own colours.", "এই তিনটি corner নিজের ঘরে নেই। প্রতিটি এমন center-এর মাঝে বসে আছে যেগুলো তার নিজের রঙের নয়।"], "U R U' L' U R' U' L", s => true, false, null, null, true],
   [["What does NOT look ‘home’? (2)", "কেমন দেখালে ‘নিজের ঘরে’ নেই? (২)"], ["Another example: a different set of three corners is out of place.", "আরেকটি উদাহরণ: অন্য তিনটি corner নিজের জায়গায় নেই।"], "U R U' L' U R' U' L U R U' L' U R' U' L", s => true, false, null, null, true]]);
-looks("s10", [["Yellow faces Front", "Yellow সামনে", 2], ["Yellow faces Right", "Yellow ডানে", 1]].map(([en, bn, k]) => [[en, bn], ["Look only at the corner at the bottom-front-right.", "শুধু নিচে-সামনে-ডানের corner-টি দেখুন।"], "", s => at(s, "1,1,1"), true, ["1,1,1", k]]));
+looks("s10", [goal("Show the goal", "লক্ষ্য দেখুন", ["The goal: every corner has its yellow sticker facing down. Then the whole cube is solved.", "লক্ষ্য: প্রতিটি corner-এর yellow sticker নিচমুখী। তখন পুরো cube সমাধান হয়ে যায়।"], s => s.p[1] === 1 && size(s) === 3 && s.n[1] === 1, BELOW, true),
+  ...[["Yellow faces Front", "Yellow সামনে", 2], ["Yellow faces Right", "Yellow ডানে", 1]].map(([en, bn, k]) => [[en, bn], ["Look only at the corner at the bottom-front-right.", "শুধু নিচে-সামনে-ডানের corner-টি দেখুন।"], "", s => at(s, "1,1,1"), true, ["1,1,1", k]])]);
+
+// Step 3 stuck cases: the same 3A formula, started from the real situation
+const F3A = "U R U R' U' y L' U' L U";
+const stuck = (re, ops, ring, done) => {
+  const h = [...sec("s6").querySelectorAll("h3")].find(e => re.test(e.textContent)); if (!h) return;
+  let b = h.nextElementSibling;
+  while (b && b.tagName !== "H3" && !(b.classList.contains("formula") && !b.classList.contains("bad"))) b = b.nextElementSibling;
+  if (!b || b.tagName === "H3") { b = make("button", "formula", ""); b.type = "button"; h.nextElementSibling.after(b); }
+  b.innerHTML = `<span class="seq">${F3A.split(" ").map(chip).join("")}</span><span class="go">${T("Show on cube", "Cube-এ দেখুন")}</span>`;
+  b.onclick = () => { if (busy) return; document.querySelectorAll("#guide button.on").forEach(x => x.classList.remove("on")); b.classList.add("on"); customStart({ ops, ring, done, level: 3 }); load(F3A); stage.classList.add("open"); };
+};
+stuck(/^3C/, [{ flip: "1,0,1" }], "1,0,1", ["The flipped edge popped up into the top layer. Now insert it with 3A or 3B.", "উল্টে থাকা edge-টি উপরের layer-এ উঠে এসেছে। এখন 3A বা 3B দিয়ে বসান।"]);
+stuck(/^3D/, [{ cycle: ["1,0,1", "-1,0,1", "-1,0,-1"] }], "1,0,1", ["The wrong edge popped out of its slot. Now insert it with 3A or 3B.", "ভুল জায়গার edge-টি বেরিয়ে এসেছে। এখন 3A বা 3B দিয়ে বসান।"]);
+stuck(/^3E/, [{ cycle: ["1,0,1", "-1,0,1"] }], "1,0,1", ["One of the two wrong edges is out. Insert it, then insert the second.", "ভুল জায়গার দুটি edge-এর একটি বেরিয়ে এসেছে। এটি বসান, তারপর দ্বিতীয়টি বসান।"]);
 
 // Shortcut cards: replace the long way only in this one situation
 const count = alg => { const [m, n] = alg.split(" x"); return m.split(" ").length * (+n || 1); };
@@ -109,4 +132,11 @@ after("s7", /^Shape 2/, [[[1,3], "L-shape at 9 and 12 o'clock", "L-shape ৯ট�
 after("s7", /^Shape 3/, [[[3,5], "Line from 9 to 3 o'clock", "৯টা থেকে ৩টা বরাবর line"]]);
 after("s8", /^5A/, [[[1,7], "Opposite matches: 12 and 6 o'clock", "বিপরীত মিল: ১২টা ও ৬টা"]]);
 after("s8", /^5B/, [[[1,5], "Adjacent matches: hold them at 12 and 3 o'clock", "পাশাপাশি মিল: ১২টা ও ৩টায় ধরুন"]]);
+const ex1 = make("div", "card", `<strong>${T("Three quick examples", "তিনটি দ্রুত উদাহরণ")}</strong><p>${T("Tap each one and watch the glowing white edge travel to its place.", "প্রতিটি চাপুন আর দেখুন glow করা white edge-টি কীভাবে নিজের জায়গায় যায়।")}</p>`);
+[["White sticker on top, directly above its place: turn the front face twice.", "White sticker উপরে, ঠিক নিজের জায়গার উপরে: সামনের পাশটি দুইবার ঘোরান।", "F2"],
+ ["White edge in the middle layer, white facing right: turn the front face once.", "White edge মাঝের layer-এ, white ডান দিকে মুখ করে: সামনের পাশটি একবার ঘোরান।", "F"],
+ ["White edge in the bottom layer but under the wrong centre: turn D until it sits under its own centre.", "White edge নিচের layer-এ, কিন্তু ভুল center-এর নিচে: D ঘোরান যতক্ষণ না সেটি নিজের center-এর নিচে আসে।", "D'"]].forEach(([en, bn, f]) => {
+  make("p", "", T(en, bn), ex1); button(ex1, "formula", seq(f) + `<span class="go">${T("Show on cube", "Cube-এ দেখুন")}</span>`, () => load(f));
+});
+sec("s4").querySelector(":scope > p").after(ex1);
 })();

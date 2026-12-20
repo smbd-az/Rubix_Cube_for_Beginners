@@ -232,9 +232,16 @@ header.tuck{transform:translateY(-100%)}
 #verdict{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:96px;opacity:0;pointer-events:none}
 #verdict.show{animation:verdict 2.4s ease both}
 @keyframes verdict{0%{opacity:0;transform:scale(.5)}15%{opacity:1;transform:scale(1.15)}30%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.25)}}
-#cube i.win{box-shadow:0 0 0 3px #18c76f,0 0 18px 6px #3ddc84;animation:win .5s ease-in-out 6 alternate}
+#cube i.win{box-shadow:0 0 0 3px #18c76f,0 0 18px 6px #3ddc84;animation:win .5s ease-in-out 12 alternate}
 @keyframes win{to{box-shadow:0 0 0 4px #18c76f,0 0 30px 12px #3ddc84}}
 .m.x{outline:2px solid #d63f45;background:color-mix(in srgb,#d63f45 18%,var(--card))}
 .scene{touch-action:none;cursor:grab}
 .luck.work>div:nth-of-type(1){border-left-color:#d63f45}
 .luck.work>div:nth-of-type(3){border-left-color:#18794e}
+
+:root{color-scheme:light dark}
+#cube i,.hero-cube i,#under i{forced-color-adjust:none}
+.hero-scene,.hero-cube{-webkit-tap-highlight-color:transparent;user-select:none;outline:none}
+#verdict{inset:auto;top:4px;right:4px;width:84px;height:84px;font-size:60px}
+#cube i.ok{box-shadow:0 0 0 3px #18c76f,0 0 16px 5px #3ddc84;outline:3px solid #fff;outline-offset:-3px;animation:ring 1.1s ease-in-out infinite alternate}
+#cube i.no{box-shadow:0 0 0 3px #e0262f,0 0 16px 5px #ff5a5f;outline:3px dashed #fff;outline-offset:-3px;animation:ring 1.1s ease-in-out infinite alternate}

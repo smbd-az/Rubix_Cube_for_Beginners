@@ -125,13 +125,13 @@ First, move the edge away from where it needs to go (U', top to the right). Do t
 = U' L' U' L U y' R U R' U'
 **Memory rule:** move it away, use the trigger on that side, turn the cube towards that side, then use the trigger of the other hand.
 ### 3C. Stuck: right middle slot but flipped
-Use this when every top edge has yellow on it. Keep the flipped edge at the front-right and do 3A with any yellow edge on top. Your edge comes up to the top layer. Turn U until its front colour matches the centre, then insert it with 3A or 3B.
+This case uses the very same formula as 3A. The edge sits in the right slot, but it is flipped (its colours are the wrong way round). Hold that slot at the front-right and do the 3A formula with any yellow edge on top. Your edge pops up into the top layer. Then turn U until its front colour matches the centre, and insert it with 3A or 3B.
 = U R U R' U' y L' U' L U
 ### 3D. Stuck: wrong middle slot
-Hold the wrong slot at the front-right and do 3A with any top edge. The trapped edge comes out. Turn U until its front colour matches the centre, then insert it with 3A or 3B.
+This case also uses the same formula as 3A. The edge belongs to a different slot, so its colours do not match the two centres beside it. Hold that slot at the front-right and do the 3A formula with any top edge. The wrong edge comes out. Then turn U until its front colour matches the centre, and insert it with 3A or 3B.
 = U R U R' U' y L' U' L U
 ### 3E. Two middle edges need to swap
-Take one out with 3A and insert it where it belongs. This pushes the second edge up to the top. Now insert the second edge into its own place.
+Use the same 3A formula again. First take one of the two wrong edges out. Insert it where it belongs (this pushes the second edge up to the top). Then insert the second edge into its own place.
 ! Pick only top edges with **no yellow at all**. You cannot swap two middle edges in one go: always take one out first.
 ## Step 4: Yellow cross
 White stays on the bottom and yellow is on top. Look straight down and **ignore all 4 corners**. Look only at the yellow centre and the 4 edges around it. You will see one of four shapes. If you see anything else, check Steps 1 to 3 again.
@@ -159,7 +159,7 @@ Keep yellow on top and ignore the 4 top corners. Match only the side colour of e
 Hold the cube so one matching edge is at the front and the other at the back. Do Sune once. This gives you 2 matching edges next to each other. Hold them at the back and right, do Sune again, then turn U until all 4 match. The demo shows this second, adjacent case.
 = R U R' U R U2 R' | R U R' U R U2 R' U
 ### 5B. 2 adjacent edges match
-Hold the cube so one matching edge is at the back and the other is on the right (the two that do not match are at the front and left). Do Sune, then turn U, U' or U2 until all 4 edges match.
+Hold the cube so one matching edge is at the back and the other is on the right (the two that do not match are at the front and left). **Do Sune, then turn U, U' or U2 until all 4 edges match.**
 = R U R' U R U2 R' | R U R' U R U2 R' U
 ### 5C. All 4 match
 Do nothing. Go to Step 6.

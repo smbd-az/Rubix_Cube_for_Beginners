@@ -1,7 +1,7 @@
 // Show-on-cube window: fixed camera, arrows always on top, one goal per step, repeat rounds, two-part double turns.
 (() => {
 const scene = $(".scene");
-let cam = [-30, -20], focusOnly = false, settling = false, shown = false, winTimer;
+let cam = [-30, -20], focusOnly = false, settling = false, shown = false, played = false, pending = null, doneText = null, winTimer;
 try { focusOnly = localStorage.getItem("cube-focus") === "1"; } catch {}
 const NOTE = { "R U R' U'":2, "L' U' L U":2, "F R U R' U' F'":4, "R U R' U R U2 R'":5, "U R U' L' U R' U' L":6, "U R U' R' x2":2, "F U R U' R' F'":4 };
 // What the rest of the cube looks like at this stage, so a demo never ends on a solved cube
@@ -19,7 +19,7 @@ const badMark = scene.appendChild(document.createElement("div")); badMark.id = "
 
 // Colour only what the current step cares about, so the cube never looks finished too early.
 function mask(alg) {
-  const target = level === 1 ? "0,1,1" : level === 2 ? (alg.startsWith("L'") ? "-1,1,1" : "1,1,1") : level === 3 ? (alg.includes("y'") ? "-1,0,1" : "1,0,1") : "";
+  const target = level === 1 ? "0,1,1" : level === 2 ? (alg.startsWith("L'") ? "-1,1,1" : "1,1,1") : level === 3 ? (alg.includes("y'") ? "-1,0,1" : "1,0,1") : level === 6 ? "1,-1,1" : "";
   if (level <= 5) stickers.forEach(s => {
     const y = s.p[1], edge = size(s.p) === 2;
     const show = size(s.p) === 1 || String(s.p) === target || (level === 2 && y === 1 && edge) || (level === 3 && y === 1) ||
@@ -39,7 +39,7 @@ function mask(alg) {
 
 load = function (alg, setup, white, bad) {
   if (busy) return;
-  clearTimeout(timer); playing = false; pieces = 0; i = 0; current = [alg, setup, white, bad]; mistake = bad || null; cam = [-30, -20]; shown = false; settling = false;
+  clearTimeout(timer); playing = false; pieces = 0; i = 0; current = [alg, setup, white, bad]; mistake = bad || null; cam = [-30, -20]; shown = false; settling = false; played = false; doneText = null;
   if (last?.closest("#guide, .cheat")) {
     const id = last.closest("#guide .formula")?.closest("section")?.id;
     level = id ? Math.max(0, +id.slice(1) - 3) : 0; if (NOTE[alg] && (!id || +id.slice(1) < 4)) level = NOTE[alg]; last = null;
@@ -50,7 +50,8 @@ load = function (alg, setup, white, bad) {
     else steps.push({ m, c, r });
   });
   moves = steps.map(s => s.m); build(white);
-  if (level) {
+  if (pending) custom();
+  else if (level) {
     mask(alg);
     const undo = expand(setup || alg), pre = level === 2 ? (alg.startsWith("L'") ? "R U R' U' B U B' U'" : "L' U' L U B' U' B U") : PRE[level];
     if (pre) pre.split(" ").forEach(m => apply(m, info(m).deg));
@@ -67,6 +68,7 @@ next = function () {
     setTimeout(() => { cube.style.transition = ""; settling = false; draw(); next(); }, 480);
     return;
   }
+  played = true;
   turn(moves[i], false, () => {
     i++; if (i >= moves.length) playing = false;
     draw();
@@ -120,20 +122,21 @@ draw = function () {
   if (pieces) { arrows(null, k); $("#now").textContent = say(...pieces); return; }
   const s = steps[Math.min(i, steps.length-1)], done = i >= steps.length;
   if (!s) return;
-  arrows(done || settling ? null : s.m, k);
+  arrows(done || settling || cam[0] !== -30 || cam[1] !== -20 ? null : s.m, k);
   const pills = rounds < 2 ? "" : `<div class="rounds">${say(`Same formula, ${rounds} times`, `একই formula, ${rounds} বার`)} ${Array.from({ length: rounds }, (_, r) => `<u class="${done || r < s.r ? "done" : r === s.r ? "on" : ""}">${r+1}</u>`).join("")}</div>`;
   const ex = mistake && current[1] ? expand(current[1]) : [], bad = new Set();
   if (mistake) { chips.forEach((m, c) => { if (ex[c] !== m) bad.add(c); }); if (chips.length < ex.length) bad.add(chips.length - 1); }
   $("#moves").innerHTML = pills + `<div class="group">${chips.map((m, c) => `<span class="m${!done && c === s.c ? " on" : ""}${bad.has(c) ? " x" : ""}" style="--face:${COLOR[m[0]]}">${m}${m.includes("2") ? `<em>${!done && c === s.c ? s.half : 2}/2</em>` : ""}</span>`).join("")}</div>`;
   const t = TEXT[s.m[0]], way = s.m.includes("'") ? 2 : 0;
   $("#now").textContent = done
-    ? mistake ? "❌ " + say(...mistake) : (DONE[level] ? say(...DONE[level]) : say("Done", "হয়ে গেছে"))
+    ? mistake ? "❌ " + say(...mistake) : ((doneText || DONE[level]) ? say(...(doneText || DONE[level])) + remind() : say("Done", "হয়ে গেছে"))
     : `${s.m}${s.half ? ` (${s.half}/2)` : ""}: ${say(t[way], t[way+1])}${s.half ? say(". Two turns for now: accuracy before speed.", "। আপাতত দুইটি আলাদা চাল: আগে নির্ভুলতা, পরে গতি।") : ""}`;
   hold.textContent = current[2] ? say("Hold: WHITE on top, blue in front", "এভাবে ধরুন: সাদা উপরে, নীল সামনে") : say("Hold: YELLOW on top, blue in front", "এভাবে ধরুন: হলুদ উপরে, নীল সামনে");
+  hold.hidden = level >= 5;
   $("#play").textContent = playing ? say("Pause", "থামান") : say("Play", "চালিয়ে দেখুন");
-  if (done && steps.length > 1 && !shown) {
+  if (done && steps.length > 1 && !shown && played) {
     shown = true; flash(!mistake);
-    if (!mistake) { stickers.forEach(s => s.el.classList.toggle("win", !!s.win)); clearTimeout(winTimer); winTimer = setTimeout(() => stickers.forEach(s => s.el.classList.remove("win")), 3200); }
+    if (!mistake) { stickers.forEach(s => s.el.classList.toggle("win", !!s.win)); clearTimeout(winTimer); winTimer = setTimeout(() => stickers.forEach(s => s.el.classList.remove("win")), 6200); }
   }
 };
 
@@ -144,19 +147,32 @@ highlight = function (count) {
 };
 
 // A still cube that only shows what to look at
-window.look = (setup, show, text, stepNo, white, twist, view, moved) => {
+window.look = (setup, show, text, stepNo, white, twist, view, moved, extra) => {
   clearTimeout(timer); playing = false; pieces = text; mistake = null; level = stepNo; i = 0; moves = []; steps = []; build(white); cam = view || [-30, -20];
+  const ex = extra || {}, mk = ex.mark || "";
   stickers.forEach(s => { s.home = s.p; s.dim = size(s.p) !== 1 && !show(s); });
-  const focus = stickers.filter(s => size(s.p) !== 1 && show(s)).length <= 12;
-  stickers.forEach(s => { s.ring = focus && size(s.p) !== 1 && show(s); });
+  const focus = ex.force || stickers.filter(s => size(s.p) !== 1 && show(s)).length <= 12;
+  stickers.forEach(s => { const on = focus && show(s); s.ring = on && !mk; s.ok = on && mk === "ok"; s.no = on && mk === "no"; });
   if (twist) {
     const c = stickers.filter(s => String(s.p) === twist[0]), colours = c.map(s => s.el.style.background);
-    c.forEach((s, j) => s.el.style.background = colours[(j + twist[1]) % 3]);
+    c.forEach((s, j) => s.el.style.background = colours[(j + twist[1]) % colours.length]);
   }
   if (setup) expand(setup).reverse().forEach(m => apply(m, -info(m).deg));
-  if (moved) stickers.forEach(s => { s.ring = size(s.p) === 3 && String(s.p) !== String(s.home); });
+  if (moved) stickers.forEach(s => { s.ring = size(s.p) === 3 && String(s.p) !== String(s.home); s.dim = size(s.p) !== 1 && !s.ring; });
   draw();
 };
+const remind = () => level === 5 && / U$/.test(current[1] || "") ? say(" Now turn U, U' or U2 until all 4 edges match.", " এখন U, U' বা U2 ঘুরিয়ে ৪ (চার)টি edge-ই মেলান।") : "";
+window.customStart = p => { pending = p; };
+function custom() { // a hand-made starting position: flipped, wrong-slot or swapped middle edges
+  const p = pending; pending = null; level = p.level || level;
+  const at = pos => stickers.filter(s => String(s.p) === pos);
+  p.ops.forEach(op => {
+    if (op.flip) { const c = at(op.flip), col = c.map(s => s.el.style.background); c.forEach((s, j) => s.el.style.background = col[(j + 1) % col.length]); }
+    if (op.cycle) { const col = op.cycle.map(pos => at(pos).map(s => s.el.style.background)); op.cycle.forEach((pos, k) => at(pos).forEach((s, j) => s.el.style.background = col[(k + col.length - 1) % col.length][j])); }
+  });
+  stickers.forEach(s => { s.ring = String(s.p) === p.ring; s.win = s.ring; });
+  doneText = p.done;
+}
 const verdict = scene.appendChild(document.createElement("div")); verdict.id = "verdict";
 function flash(good) { verdict.textContent = good ? "✅" : "👎"; verdict.className = ""; void verdict.offsetWidth; verdict.className = "show"; }
 const gridHtml = list => `<small>${say("Underneath", "নিচের দিক")}</small><div>${[1,0,-1].flatMap(z => [-1,0,1].map(x => `<i style="background:${list.find(q => q.n[1] === 1 && q.p[0] === x && q.p[2] === z)?.el.style.background}"></i>`)).join("")}</div>`;
@@ -171,7 +187,7 @@ function dimPaint() {
   stickers.forEach(s => {
     s.el.style.opacity = 1;
     s.el.style.filter = s.dim && focusOnly ? "grayscale(1) brightness(.7)" : "";
-    s.el.classList.toggle("ring", !!s.ring);
+    s.el.classList.toggle("ring", !!s.ring); s.el.classList.toggle("ok", !!s.ok); s.el.classList.toggle("no", !!s.no);
   });
 }
 const fb = document.createElement("button"); fb.id = "focusbtn"; fb.type = "button"; $(".stage .controls").append(fb);
