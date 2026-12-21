@@ -1,0 +1,104 @@
+// Photo tab: reads the colours of six faces, lets you fix them, checks them, and shows the cube in 3D.
+// Photos are never stored or sent: only the average colour of each sticker is kept, in memory.
+(() => {
+const T = (en, bn) => `<span class="ui has-bn"><span class="en">${en}</span><span class="bn">${bn}</span></span>`;
+const make = (tag, cls, html, parent) => { const el = document.createElement(tag); el.className = cls; el.innerHTML = html || ""; parent?.append(el); return el; };
+const holder = [...document.querySelectorAll("#guide p")].find(p => p.textContent.trim() === "@camera");
+if (!holder) return;
+const box = make("div", "cam"); holder.replaceWith(box);
+const section = box.closest("section"), say = (en, bn) => document.body.dataset.lang === "bn" ? bn : en;
+
+const ORDER = ["F", "R", "B", "L", "U", "D"], LABELS = "URFDLB";
+const SHOW = { U:"#f7c81b", D:"#f4f5f2", F:"#1f5fd0", B:"#159a55", R:"#cf2f38", L:"#f07d16" };
+const NAME = { F:["Front", "সামনে"], R:["Right", "ডান"], B:["Back", "পেছন"], L:["Left", "বাম"], U:["Top", "উপর"], D:["Bottom", "নিচ"] };
+const HOW = {
+  F: ["Hold the cube with the yellow centre on top and the blue centre facing the camera.", "Cube এমনভাবে ধরুন যাতে yellow center উপরে আর blue center camera-র দিকে থাকে।"],
+  R: ["Keep yellow on top. Turn the whole cube to the left, so the face that was on your right now faces the camera (red centre).", "Yellow উপরে রাখুন। পুরো cube বাঁ দিকে ঘোরান, যাতে যে পাশটি আপনার ডানে ছিল সেটি এখন camera-র দিকে থাকে (red center)।"],
+  B: ["Keep yellow on top. Turn the whole cube to the left once more (green centre).", "Yellow উপরে রাখুন। পুরো cube আরেকবার বাঁ দিকে ঘোরান (green center)।"],
+  L: ["Keep yellow on top. Turn the whole cube to the left once more (orange centre).", "Yellow উপরে রাখুন। পুরো cube আরেকবার বাঁ দিকে ঘোরান (orange center)।"],
+  U: ["Go back to blue facing the camera. Then tip the top of the cube toward the camera, so the yellow centre faces you. The blue side must be at the bottom of the picture.", "আবার blue camera-র দিকে নিন। তারপর cube-এর উপরের অংশ camera-র দিকে কাত করুন, যাতে yellow center আপনার দিকে থাকে। Blue পাশটি ছবির নিচে থাকতে হবে।"],
+  D: ["Go back to blue facing the camera. Then tip the bottom of the cube toward the camera, so the white centre faces you. The blue side must be at the top of the picture.", "আবার blue camera-র দিকে নিন। তারপর cube-এর নিচের অংশ camera-র দিকে কাত করুন, যাতে white center আপনার দিকে থাকে। Blue পাশটি ছবির উপরে থাকতে হবে।"]
+};
+// where each sticker of a photographed face sits on the cube (same coordinates as the 3D cube)
+const CELL = { F:(r,c) => [[c-1, r-1, 1], [0,0,1]], R:(r,c) => [[1, r-1, 1-c], [1,0,0]], B:(r,c) => [[1-c, r-1, -1], [0,0,-1]],
+               L:(r,c) => [[-1, r-1, c-1], [-1,0,0]], U:(r,c) => [[c-1, -1, r-1], [0,-1,0]], D:(r,c) => [[c-1, 1, 1-r], [0,1,0]] };
+let samples = {}, net = null, cur = 0, stream = null;
+
+make("p", "tip", T("Good light, no shadows and no reflections work best. Fill the square with the face. You can retake any face, and fix any sticker by tapping it.", "ভালো আলো, ছায়া আর প্রতিফলন ছাড়া হলে সবচেয়ে ভালো। Face-টি দিয়ে square ভরিয়ে নিন। যেকোনো face আবার তোলা যায়, আর ভুল sticker চাপ দিয়ে ঠিক করা যায়।"), box);
+const stepBox = make("div", "camstep", "", box), wrap = make("div", "camwrap", "<div class='camgrid'></div>", box);
+const video = make("video", "", "", wrap); video.setAttribute("playsinline", ""); video.muted = true; wrap.prepend(video);
+const msg = make("p", "tip", "", box), bar = make("div", "pgacts", "", box), strip = make("div", "camstrip", "", box), netBox = make("div", "camnet", "", box), result = make("div", "camresult", "", box);
+const btn = (html, cls, run) => { const b = make("button", cls, html, bar); b.type = "button"; b.onclick = run; return b; };
+const startB = btn(T("Start camera", "Camera চালু করুন"), "cta", start), snapB = btn(T("Take photo", "ছবি তুলুন"), "cta", snap), stopB = btn(T("Stop camera", "Camera বন্ধ করুন"), "mini", stop);
+const handB = btn(T("Enter colours by hand", "হাতে রং দিন"), "mini", () => { stop(); net = Object.fromEntries(ORDER.map(f => [f, Array.from({ length: 9 }, (_, i) => i === 4 ? f : "?")])); drawNet(); });
+snapB.hidden = stopB.hidden = true; wrap.hidden = true;
+
+function steps() {
+  const f = ORDER[Math.min(cur, 5)];
+  stepBox.innerHTML = cur > 5 ? `<strong>${T("All six faces are done", "ছয়টি face-ই হয়ে গেছে")}</strong>` : `<strong>${T(`Photo ${cur + 1} of 6: ${NAME[f][0]}`, `ছবি ${"১২৩৪৫৬"[cur]}/৬: ${NAME[f][1]}`)}</strong><p>${T(...HOW[f])}</p>`;
+}
+async function start() {
+  if (!navigator.mediaDevices?.getUserMedia) { msg.innerHTML = T("This browser cannot use the camera here. Use “Enter colours by hand”. The camera needs the https address of your site.", "এই browser-এ এখানে camera ব্যবহার করা যাচ্ছে না। “হাতে রং দিন” ব্যবহার করুন। Camera-র জন্য আপনার site-এর https ঠিকানা লাগে।"); return; }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } }, audio: false });
+    video.srcObject = stream; await video.play(); wrap.hidden = false; snapB.hidden = stopB.hidden = false; startB.hidden = true; msg.textContent = ""; samples = {}; net = null; cur = 0; steps(); drawStrip(); netBox.innerHTML = result.innerHTML = "";
+  } catch { msg.innerHTML = T("The camera was not allowed. You can allow it in your browser settings, or use “Enter colours by hand”.", "Camera-র অনুমতি দেওয়া হয়নি। Browser settings থেকে অনুমতি দিতে পারেন, অথবা “হাতে রং দিন” ব্যবহার করুন।"); }
+}
+function stop() { stream?.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; wrap.hidden = snapB.hidden = stopB.hidden = true; startB.hidden = false; }
+new MutationObserver(() => { if (section.hidden) stop(); }).observe(section, { attributes: true, attributeFilter: ["hidden"] });
+
+function snap() { // keep only the 9 average colours, then wipe the picture
+  const vw = video.videoWidth, vh = video.videoHeight; if (!vw) return;
+  const c = document.createElement("canvas"); c.width = vw; c.height = vh; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(video, 0, 0);
+  const S = Math.min(vw, vh) * .8, x0 = (vw - S) / 2, y0 = (vh - S) / 2, cell = S / 3, h = cell * .2, out = [];
+  for (let r = 0; r < 3; r++) for (let k = 0; k < 3; k++) {
+    const d = g.getImageData(x0 + k*cell + cell/2 - h, y0 + r*cell + cell/2 - h, 2*h, 2*h).data, n = d.length / 4, s = [0, 0, 0];
+    for (let q = 0; q < d.length; q += 4) { s[0] += d[q]; s[1] += d[q+1]; s[2] += d[q+2]; }
+    out.push(s.map(v => v / n));
+  }
+  c.width = c.height = 0; samples[ORDER[Math.min(cur, 5)]] = out; if (cur < 5) cur++; else { cur = 6; stop(); }
+  steps(); drawStrip(); if (ORDER.every(f => samples[f])) classify();
+}
+function drawStrip() {
+  strip.innerHTML = ORDER.map(f => `<div class="camface"><small>${T(...NAME[f])}</small><div class="cf3">${(samples[f] || Array(9).fill(null)).map(v => `<i style="background:${v ? `rgb(${v.map(Math.round)})` : "transparent"}"></i>`).join("")}</div>${samples[f] ? `<button type="button" class="mini" data-f="${f}">${T("Retake", "আবার তুলুন")}</button>` : ""}</div>`).join("");
+  strip.querySelectorAll("[data-f]").forEach(b => b.onclick = async () => { cur = ORDER.indexOf(b.dataset.f); net = null; netBox.innerHTML = result.innerHTML = ""; delete samples[b.dataset.f]; steps(); drawStrip(); if (!stream) await start(); cur = ORDER.indexOf(b.dataset.f); steps(); });
+}
+// colours are matched to the six centre stickers, so any colour scheme works
+const lab = ([r, g, b]) => { const f = v => { v /= 255; return v > .04045 ? ((v + .055) / 1.055) ** 2.4 : v / 12.92; }, [R, G, B] = [f(r), f(g), f(b)],
+  X = (R*.4124 + G*.3576 + B*.1805) / .95047, Y = R*.2126 + G*.7152 + B*.0722, Z = (R*.0193 + G*.1192 + B*.9505) / 1.08883, h = t => t > .008856 ? Math.cbrt(t) : 7.787*t + 16/116;
+  return [116*h(Y) - 16, 500*(h(X) - h(Y)), 200*(h(Y) - h(Z))]; };
+function classify(rgb = samples) {
+  const ref = Object.fromEntries(ORDER.map(f => [f, lab(rgb[f][4])]));
+  net = Object.fromEntries(ORDER.map(f => [f, rgb[f].map((v, i) => { if (i === 4) return f; const l = lab(v); return ORDER.reduce((best, k) => { const d = ref[k].reduce((t, x, j) => t + (x - l[j]) ** 2, 0); return d < best[1] ? [k, d] : best; }, ["F", 1e9])[0]; })]));
+  drawNet();
+}
+const keyOf = (f, i) => { const [p, n] = CELL[f](i / 3 | 0, i % 3); return [p.join(","), n.join(",")]; };
+const faceOfAxis = (p) => [p[0] ? (p[0] > 0 ? "R" : "L") : "", p[1] ? (p[1] > 0 ? "D" : "U") : "", p[2] ? (p[2] > 0 ? "F" : "B") : ""].join("");
+function check() {
+  const counts = Object.fromEntries(LABELS.split("").map(l => [l, 0])), pieces = {}, problems = [];
+  ORDER.forEach(f => net[f].forEach((l, i) => { if (l === "?") return; counts[l]++; const [p] = keyOf(f, i); (pieces[p] = pieces[p] || []).push([f, i, l]); }));
+  if (ORDER.some(f => net[f].includes("?"))) problems.push(T("Some stickers have no colour yet. Tap them to choose.", "কিছু sticker-এ এখনো রং দেওয়া হয়নি। চাপ দিয়ে বেছে নিন।"));
+  const wrong = LABELS.split("").filter(l => counts[l] !== 9);
+  if (wrong.length && !ORDER.some(f => net[f].includes("?"))) problems.push(T("Each colour must appear exactly 9 times. Check: " + wrong.map(l => `${l} ${counts[l]}`).join(", ") + ".", "প্রতিটি রং ঠিক 9 বার থাকতে হবে। দেখুন: " + wrong.map(l => `${l} ${counts[l]}`).join(", ") + "।"));
+  const solvedSets = new Set(Object.keys(pieces).map(p => faceOfAxis(p.split(",").map(Number)).split("").sort().join("")));
+  const seen = new Set(), bad = new Set();
+  Object.entries(pieces).forEach(([p, list]) => { const set = list.map(x => x[2]).sort().join(""); if (list.length > 1 && (!solvedSets.has(set) || seen.has(set))) list.forEach(x => bad.add(x[0] + x[1])); seen.add(set); });
+  if (bad.size) problems.push(T("Some small pieces have colour combinations that cannot exist. The marked stickers are probably wrong.", "কিছু ছোট piece-এ এমন রঙের জোড়া আছে যা বাস্তবে হয় না। দাগ দেওয়া sticker-গুলো সম্ভবত ভুল।"));
+  netBox.querySelectorAll("[data-c]").forEach(e => e.classList.toggle("bad", bad.has(e.dataset.c)));
+  result.innerHTML = problems.length ? `<div class="warn">${problems.map(p => `<p>${p}</p>`).join("")}</div>` : `<div class="card"><strong>${T("Your cube looks valid.", "আপনার cube ঠিক আছে বলে মনে হচ্ছে।")}</strong><p>${T("Compare the 3D cube with the real one. If they match, you have read it correctly.", "3D cube-টি আসল cube-এর সঙ্গে মিলিয়ে দেখুন। মিললে বোঝা যাবে সঠিকভাবে পড়া হয়েছে।")}</p></div>`;
+  if (!problems.length) { const b = make("button", "cta", T("Show my cube in 3D", "আমার cube 3D-তে দেখান"), result); b.type = "button"; b.onclick = show3D; }
+  return !problems.length;
+}
+function show3D() {
+  const map = {}; ORDER.forEach(f => net[f].forEach((l, i) => { const [p, n] = keyOf(f, i); map[p + "|" + n] = SHOW[l]; }));
+  showCube(map, ["Your cube, as you photographed it. Drag it to see every side.", "আপনার ছবি-তোলা cube। সব পাশ দেখতে টেনে ঘোরান।"]); stage.classList.add("open");
+}
+function drawNet() {
+  const pos = { U:[1, 4], L:[4, 1], F:[4, 4], R:[4, 7], B:[4, 10], D:[7, 4] };
+  netBox.innerHTML = `<small>${T("Tap any wrong sticker to change its colour.", "ভুল sticker চাপ দিয়ে রং বদলান।")}</small><div class="net">${ORDER.map(f => `<div class="nf" style="grid-row:${pos[f][0]} / span 3;grid-column:${pos[f][1]} / span 3">${net[f].map((l, i) => `<button type="button" data-c="${f}${i}" style="background:${SHOW[l] || "#9aa0aa"}">${l === "?" ? "?" : ""}</button>`).join("")}</div>`).join("")}</div>`;
+  netBox.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { const f = b.dataset.c[0], i = +b.dataset.c.slice(1); if (i === 4) return; net[f][i] = LABELS[(LABELS.indexOf(net[f][i]) + 1) % 6]; b.style.background = SHOW[net[f][i]]; b.textContent = ""; check(); });
+  check();
+}
+box.feed = rgb => { samples = rgb; classify(rgb); }; // used by the automatic tests
+steps();
+})();

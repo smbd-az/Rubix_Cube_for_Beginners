@@ -227,4 +227,7 @@ When the last corner is done, the lower layers fall back into place by themselve
 ! The real warning sign of two pieces swapped by hand is exactly 2 corners home in Step 6 while all 4 edges are aligned.
 - **1 corner twisted in Step 7:** gently twist it by hand until yellow faces up.
 ! **Careful!** Use these physical fixes only after you have followed every step carefully and the cube still cannot be solved. In 99% of cases an "impossible" state is just a missed U turn, or a corner or edge in the wrong place.
+## Try your own formula
+Not sure yet which way each notation turns? Build your own sequence here, then press the OK button. The cube will show every move for you, starting from a solved cube. Use the undo button to see how to go back.
+@playground
 `;

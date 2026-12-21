@@ -5,7 +5,7 @@ const make = (tag, cls, html, parent) => { const el = document.createElement(tag
 const sections = [...guide.querySelectorAll(":scope > section")], tabs = [...toc.children];
 
 // Physical fixes are for advanced users only: tuck them away at the very end
-const last = sections.at(-1), adv = make("details", "adv", `<summary>${T("Advanced only (not for beginners): a cube that cannot be solved","শুধু অভিজ্ঞদের জন্য: যে cube সমাধান হয় না")}</summary>`, last);
+const last = document.getElementById("s11"), adv = make("details", "adv", `<summary>${T("Advanced only (not for beginners): a cube that cannot be solved","শুধু অভিজ্ঞদের জন্য: যে cube সমাধান হয় না")}</summary>`, last);
 const kids = [...last.children], from = kids.findIndex(e => e.tagName === "H3" && /Impossible cube/.test(e.textContent));
 const hide = [...guide.querySelectorAll("section > p")].filter(e => /physically twisted or flipped|flipped-piece|1 or 3 yellow edges|Trap 4/.test(e.textContent));
 [...hide, ...(from < 0 ? [] : kids.slice(from).filter(e => e !== adv && !e.classList.contains("check")))].forEach(e => adv.append(e));

@@ -247,3 +247,14 @@ header.tuck{transform:translateY(-100%)}
 #cube i.no{box-shadow:0 0 0 3px #e0262f,0 0 16px 5px #ff5a5f;outline:3px dashed #fff;outline-offset:-3px;animation:ring 1.1s ease-in-out infinite alternate}
 .defbtns{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 22px 32px}
 .mini{padding:4px 12px;border-radius:10px;border-width:1px}
+.pg{margin:24px 0}
+.pgview,.pggroup,.pgmods,.pgacts,.pgundo{margin:22px 0}
+.pgview{padding:16px;background:var(--card);border-radius:16px;box-shadow:0 1px 4px #0002;min-height:84px}
+.pgview .seq{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pgview .mini{border:0;background:transparent;padding:0}
+.pgmods,.pgacts{display:flex;flex-wrap:wrap;gap:10px}
+.pgmods [aria-pressed="true"]{color:var(--bg);background:var(--accent)}
+.pggroup small{display:block;margin-bottom:6px;font-weight:800;opacity:.7}
+.pggroup .defbtns{margin:0}
+.pgacts .cta:disabled,.pgundo .cta:disabled{opacity:.4;cursor:not-allowed}
+.group.long .m{font-size:.8rem;padding:0 5px}
