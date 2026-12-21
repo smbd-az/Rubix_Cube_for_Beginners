@@ -3,7 +3,7 @@
 const scene = $(".scene");
 let cam = [-30, -20], focusOnly = false, settling = false, shown = false, played = false, pending = null, doneText = null, winTimer;
 try { focusOnly = localStorage.getItem("cube-focus") === "1"; } catch {}
-const NOTE = { "R U R' U'":2, "L' U' L U":2, "F R U R' U' F'":4, "R U R' U R U2 R'":5, "U R U' L' U R' U' L":6, "U R U' R' x2":2, "F U R U' R' F'":4 };
+const NOTE = { "R U R' U'":2, "L' U' L U":2, "F R U R' U' F'":4, "R U R' U R U2 R'":5, "U R U' L' U R' U' L":6, "U R U' R' x2":2, "F U R U' R' F'":4, "R' D' R D":7, "R' D' R D x2":7, "D' R' D R x2":7 };
 // What the rest of the cube looks like at this stage, so a demo never ends on a solved cube
 const PRE = { 1: "L2 B2 R2 U L2 B2 U' R2", 3: "F R U R' U' F' U R U R' U R U2 R' U2 U R U' L' U R' U' L", 4: "U R U' L' U R' U' L U", 5: "U R U' L' U R' U' L" };
 const DONE = { 1: ["The white edge is now in its place.", "White edge-টি এখন নিজের জায়গায় বসেছে।"], 2: ["The white corner is now in its place.", "White corner-টি এখন নিজের জায়গায় বসেছে।"],
@@ -19,7 +19,7 @@ const badMark = scene.appendChild(document.createElement("div")); badMark.id = "
 
 // Colour only what the current step cares about, so the cube never looks finished too early.
 function mask(alg) {
-  const target = level === 1 ? "0,1,1" : level === 2 ? (alg.startsWith("L'") ? "-1,1,1" : "1,1,1") : level === 3 ? (alg.includes("y'") ? "-1,0,1" : "1,0,1") : level === 6 ? "1,-1,1" : "";
+  const target = level === 1 ? "0,1,1" : level === 2 ? (alg.startsWith("L'") ? "-1,1,1" : "1,1,1") : level === 3 ? (alg.includes("y'") ? "-1,0,1" : "1,0,1") : level >= 6 ? "1,-1,1" : "";
   if (level <= 5) stickers.forEach(s => {
     const y = s.p[1], edge = size(s.p) === 2;
     const show = size(s.p) === 1 || String(s.p) === target || (level === 2 && y === 1 && edge) || (level === 3 && y === 1) ||
@@ -29,7 +29,7 @@ function mask(alg) {
   stickers.forEach(s => {
     const y = s.p[1], z = size(s.p);
     s.ring = !!target && String(s.p) === target;
-    s.win = (level <= 3 && s.ring) || (level === 4 && y === -1 && z === 2 && s.n[1] === -1) || (level === 5 && y === -1 && z === 2) || (level === 6 && y === -1 && z === 3) || (level === 7 && y === 1 && z === 3);
+    s.win = (level <= 3 && s.ring) || (level === 4 && y === -1 && z === 2 && s.n[1] === -1) || (level === 5 && y === -1 && z === 2) || (level === 6 && y === -1 && z === 3) || (level === 7 && y === -1 && z === 3 && s.n[1] === -1);
   });
   if (level === 6) ["-1,-1,1", "1,-1,-1"].forEach((pos, k) => { // corners end in place but still twisted
     const c = stickers.filter(s => String(s.p) === pos), colours = c.map(s => s.el.style.background);
@@ -39,7 +39,7 @@ function mask(alg) {
 
 load = function (alg, setup, white, bad) {
   if (busy) return;
-  clearTimeout(timer); playing = false; pieces = 0; i = 0; current = [alg, setup, white, bad]; mistake = bad || null; cam = [-30, -20]; shown = false; settling = false; played = false; doneText = null;
+  clearTimeout(timer); playing = false; pieces = 0; i = 0; current = [alg, setup, white, bad]; mistake = bad || null; cam = [-30, -20]; shown = false; settling = false; played = false; doneText = null; clearVerdict();
   if (last?.closest("#guide, .cheat")) {
     const id = last.closest("#guide .formula")?.closest("section")?.id;
     level = id ? Math.max(0, +id.slice(1) - 3) : 0; if (NOTE[alg] && (!id || +id.slice(1) < 4)) level = NOTE[alg]; last = null;
@@ -88,8 +88,10 @@ const H = 1.57;
 const column = x => [[x,1.3,H], [x,-1.1,H], [x,-H,1.1], [x,-H,-1]];
 const row = y => [[H,y,-1], [H,y,1.1], [1.1,y,H], [-1.3,y,H]];
 const ring = Array.from({ length: 12 }, (_, k) => { const a = (160 + k*20) * Math.PI / 180; return [1.15*Math.cos(a), 1.15*Math.sin(a), H]; });
-const paths = m => ({ R:[column(1)], L:[column(-1).reverse()], U:[row(-1)], D:[row(1).reverse()], F:[ring],
-  B:[[[1.3,-H,-1], [0,-H,-1], [-1.3,-H,-1]]], y:[row(-1), row(0), row(1)] })[m[0]].map(p => m.includes("'") ? [...p].reverse() : p);
+const BACK = [[1.3,-H,-1], [0,-H,-1], [-1.3,-H,-1]];
+const paths = m => ({ R:[column(1)], L:[column(-1).reverse()], U:[row(-1)], D:[row(1).reverse()], F:[ring], B:[BACK], y:[row(-1), row(0), row(1)],
+  x:[column(1), column(0), column(-1)], z:[ring], M:[column(0).reverse()], E:[row(0).reverse()], S:[ring],
+  r:[column(1), column(0)], l:[column(-1).reverse(), column(0).reverse()], u:[row(-1), row(0)], d:[row(1).reverse(), row(0).reverse()], f:[ring], b:[BACK] })[m[0]].map(p => m.includes("'") ? [...p].reverse() : p);
 function arrows(m, k) {
   svg.innerHTML = !m ? "" : paths(m).map(points => {
     const q = points.map(p => project(p, k)), [a, b] = q.slice(-2), t = Math.atan2(b[1]-a[1], b[0]-a[0]);
@@ -117,7 +119,7 @@ draw = function () {
   dimPaint(); fb.textContent = say("Show unneeded pieces in grey", "অপ্রয়োজনীয় পিস ধূসর দেখান"); fb.setAttribute("aria-pressed", focusOnly);
   cube.style.transform = `scale3d(${k},${k},${k}) rotateX(${cam[0]}deg) rotateY(${cam[1]}deg)`; // the camera moves only when you drag a still view
   stage.classList.toggle("static", !!pieces);
-  inset.hidden = (![1, 2, 3, 7].includes(level) && !(mistake && level === 4)) || cam[0] > 0; badMark.hidden = !(mistake && i >= steps.length && !pieces);
+  inset.hidden = (![1, 2, 3].includes(level) && !(mistake && level === 4)) || cam[0] > 0; badMark.hidden = !(mistake && i >= steps.length && !pieces);
   inset.innerHTML = gridHtml(stickers);
   if (pieces) { arrows(null, k); $("#now").textContent = say(...pieces); return; }
   const s = steps[Math.min(i, steps.length-1)], done = i >= steps.length;
@@ -127,7 +129,7 @@ draw = function () {
   const ex = mistake && current[1] ? expand(current[1]) : [], bad = new Set();
   if (mistake) { chips.forEach((m, c) => { if (ex[c] !== m) bad.add(c); }); if (chips.length < ex.length) bad.add(chips.length - 1); }
   $("#moves").innerHTML = pills + `<div class="group">${chips.map((m, c) => `<span class="m${!done && c === s.c ? " on" : ""}${bad.has(c) ? " x" : ""}" style="--face:${COLOR[m[0]]}">${m}${m.includes("2") ? `<em>${!done && c === s.c ? s.half : 2}/2</em>` : ""}</span>`).join("")}</div>`;
-  const t = TEXT[s.m[0]], way = s.m.includes("'") ? 2 : 0;
+  const t = TEXT[s.m[0]] || NEW(s.m), way = s.m.includes("'") ? 2 : 0;
   $("#now").textContent = done
     ? mistake ? "❌ " + say(...mistake) : ((doneText || DONE[level]) ? say(...(doneText || DONE[level])) + remind() : say("Done", "হয়ে গেছে"))
     : `${s.m}${s.half ? ` (${s.half}/2)` : ""}: ${say(t[way], t[way+1])}${s.half ? say(". Two turns for now: accuracy before speed.", "। আপাতত দুইটি আলাদা চাল: আগে নির্ভুলতা, পরে গতি।") : ""}`;
@@ -141,14 +143,14 @@ draw = function () {
 };
 
 highlight = function (count) {
-  clearTimeout(timer); playing = false; pieces = PIECES[count-1]; mistake = null; level = 0; cam = [-30, -20]; i = 0; moves = []; steps = []; build();
+  clearTimeout(timer); playing = false; clearVerdict(); pieces = PIECES[count-1]; mistake = null; level = 0; cam = [-30, -20]; i = 0; moves = []; steps = []; build();
   stickers.forEach(s => { s.dim = size(s.p) !== count; s.ring = size(s.p) === count; });
   draw();
 };
 
 // A still cube that only shows what to look at
 window.look = (setup, show, text, stepNo, white, twist, view, moved, extra) => {
-  clearTimeout(timer); playing = false; pieces = text; mistake = null; level = stepNo; i = 0; moves = []; steps = []; build(white); cam = view || [-30, -20];
+  clearTimeout(timer); playing = false; clearVerdict(); pieces = text; mistake = null; level = stepNo; i = 0; moves = []; steps = []; build(white); cam = view || [-30, -20];
   const ex = extra || {}, mk = ex.mark || "";
   stickers.forEach(s => { s.home = s.p; s.dim = size(s.p) !== 1 && !show(s); });
   const focus = ex.force || stickers.filter(s => size(s.p) !== 1 && show(s)).length <= 12;
@@ -173,6 +175,13 @@ function custom() { // a hand-made starting position: flipped, wrong-slot or swa
   stickers.forEach(s => { s.ring = String(s.p) === p.ring; s.win = s.ring; });
   doneText = p.done;
 }
+Object.assign(COLOR, { x:"#8251c4", z:"#8251c4", M:"#2a9d8f", E:"#2a9d8f", S:"#2a9d8f", r:COLOR.R, l:COLOR.L, u:COLOR.U, d:COLOR.D, f:COLOR.F, b:COLOR.B });
+const LIKE = { x:"R", y:"U", z:"F", M:"L", E:"D", S:"F", r:"R", l:"L", u:"U", d:"D", f:"F", b:"B" };
+const WHAT = { x:["the whole cube", "পুরো cube"], z:["the whole cube", "পুরো cube"], M:["the middle slice between L and R", "L আর R-এর মাঝের slice"], E:["the middle slice between U and D", "U আর D-এর মাঝের slice"], S:["the middle slice between F and B", "F আর B-এর মাঝের slice"],
+  r:["the right two layers", "ডানের দুইটি layer"], l:["the left two layers", "বামের দুইটি layer"], u:["the top two layers", "উপরের দুইটি layer"], d:["the bottom two layers", "নিচের দুইটি layer"], f:["the front two layers", "সামনের দুইটি layer"], b:["the back two layers", "পেছনের দুইটি layer"] };
+const NEW = m => { const c = m[0], p = m.includes("'"), w = WHAT[c], l = LIKE[c] + (p ? "'" : "");
+  return [`Turn ${w[0]} like ${l}`, `${w[1]} ${l}-এর মতো ঘোরান`, `Turn ${w[0]} like ${l}`, `${w[1]} ${l}-এর মতো ঘোরান`]; };
+function clearVerdict() { verdict.className = ""; verdict.textContent = ""; }
 const verdict = scene.appendChild(document.createElement("div")); verdict.id = "verdict";
 function flash(good) { verdict.textContent = good ? "✅" : "👎"; verdict.className = ""; void verdict.offsetWidth; verdict.className = "show"; }
 const gridHtml = list => `<small>${say("Underneath", "নিচের দিক")}</small><div>${[1,0,-1].flatMap(z => [-1,0,1].map(x => `<i style="background:${list.find(q => q.n[1] === 1 && q.p[0] === x && q.p[2] === z)?.el.style.background}"></i>`)).join("")}</div>`;
@@ -181,7 +190,7 @@ turn = function (m, back, done) { // the underneath picture changes halfway thro
   turnOrig(m, back, done);
   if (inset.hidden) return;
   const { a, deg } = info(m), d = back ? -deg : deg;
-  setTimeout(() => { inset.innerHTML = gridHtml(stickers.map(s => (m[0] === "y" || dot(s.p, a) === 1) ? { el: s.el, p: rotate(s.p, a, d), n: rotate(s.n, a, d) } : s)); }, 375 / $("#speed").value);
+  setTimeout(() => { inset.innerHTML = gridHtml(stickers.map(s => inMove(m, s, a) ? { el: s.el, p: rotate(s.p, a, d), n: rotate(s.n, a, d) } : s)); }, 375 / $("#speed").value);
 };
 function dimPaint() {
   stickers.forEach(s => {
@@ -201,7 +210,7 @@ scene.addEventListener("pointermove", e => {
   drag = [e.clientX, e.clientY]; draw();
 });
 scene.addEventListener("pointerup", () => drag = null);
-const shut = () => { stage.classList.remove("open"); pause(); };
+const shut = () => { stage.classList.remove("open"); pause(); clearVerdict(); };
 document.addEventListener("click", e => {
   last = e.target;
   if (stage.classList.contains("open") && !stage.contains(e.target) && !e.target.closest(".cheat")) { e.preventDefault(); e.stopPropagation(); shut(); }

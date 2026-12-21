@@ -10,7 +10,7 @@ This is a complete step-by-step guide to solving the 3x3 Rubik's Cube. The short
 - **Step 5:** Align the yellow edges
 - **Step 6:** Place the yellow corners
 - **Step 7:** Twist the last corners
-- You need only **five core move sequences**. Each name is explained in the Notation lesson:
+- You need only **six core move sequences**. Each name is explained in the Notation lesson:
 - **Right-hand trigger**
 = R U R' U'
 - **Left-hand trigger**
@@ -21,9 +21,11 @@ This is a complete step-by-step guide to solving the 3x3 Rubik's Cube. The short
 = R U R' U R U2 R'
 - **Niklas**
 = U R U' L' U R' U' L
+- **Corner turner**
+= R' D' R D
 - There are also **two shortcuts**. Use them only in the situations explained inside Steps 2, 4 and 7:
-- **Four triggers in eight moves**
-= U R U' R' x2
+- **Four corner turns in eight moves**
+= D' R' D R x2
 - **L-shape straight to the cross**
 = F U R U' R' F'
 - Always **anchor on the centre pieces**. Do not turn the whole cube when turning U or D is enough. Never skip the final U' of R U R' U' when twisting corners.
@@ -31,6 +33,7 @@ This is a complete step-by-step guide to solving the 3x3 Rubik's Cube. The short
 ! Do this physical flipped-piece check only when the cube cannot be solved by these rules **even though you made no mistake**.
 ## Notation
 Each letter means turning that face **90° clockwise, as if you are looking straight at that face**.
+### Basic necessary notations
 - **R (Right):** turn the right face clockwise as you look at it (it moves away from you, up).
 - **L (Left):** turn the left face clockwise as you look at it (it moves towards you, down).
 - **U (Up):** turn the top face clockwise as you look at it from above. The top-front edge moves to the left.
@@ -63,6 +66,16 @@ Sune is a traditional nickname from the cubing community, like a person's name. 
 ### Niklas (corner cycle)
 Niklas is another traditional cubing nickname, learned as a label in the same way. You use it to place the yellow corners: top left, right up, top right, left up, top left, right down, top right, left down.
 = U R U' L' U R' U' L
+### Corner turner
+It twists the corner at the front-right-top while the other layers move away and come back. You use it in Step 7: repeat it until the yellow sticker faces up. The name simply says what it does.
+= R' D' R D
+### Advanced notations
+You do not need these to finish this guide. Faster methods and other algorithm lists use them, so you can learn them later.
+- **x, y, z (cube rotations):** x turns the whole cube like R, y like U and z like F.
+- **M, E, S (middle layers):** M is the layer between L and R and turns like L. E is the layer between U and D and turns like D. S is the layer between F and B and turns like F. E and S are rarely used, because other turns can replace them.
+- **u, d, l, r, f, b (two-layer turns):** turn the face and the middle layer next to it together, in the same direction as the capital letter.
+Try a famous pattern: turn every face twice, in this order, to make a checkerboard.
+= F2 B2 U2 D2 L2 R2
 ### Shortcut: four triggers in eight moves
 When a white or yellow corner needs R U R' U' four times, do U R U' R' twice instead: top left, right up, top right, right down. That is 8 moves instead of 16.
 Use it in Step 7 when yellow faces Front.
@@ -83,7 +96,7 @@ A standard 3x3 cube has **26 physical pieces** of three types. Every step depend
 - **Step 4:** you ignore all 8 corners (especially the 4 top ones). You look only at the yellow centre and the 4 top edges around it.
 - **Step 5:** you still ignore the top corners. You check only the side colour of each yellow edge against the centre below it.
 - **Step 6:** you check whether each of the 4 top corners sits between its 3 matching centres (yellow plus two side centres), no matter which way its yellow sticker faces.
-- **Step 7:** you twist the corners one at a time in the bottom-front-right slot until every yellow sticker faces down.
+- **Step 7:** you twist the corners one at a time in the front-right-top slot until every yellow sticker faces up.
 ## Step 1: White cross
 Your goal is to place the 4 white edges around the white centre. The side colour of each edge must also match the centre next to it (red, blue, orange or green). There is no formula to memorise here. Work on one edge at a time.
 ### 1A. White edge in the top or middle layer
@@ -178,33 +191,33 @@ Hold the cube so that corner is at the front-right-top and do Niklas. If the oth
 Do nothing. Go to Step 7.
 ! ⚠️ Do not leave U turned after you look for matching corners. A turned U breaks the edges you aligned in Step 5.
 ! Never twist corners with your fingers while solving.
-! Niklas moves 3 corners and can also twist them. That is fine. Twisting the yellow stickers down is the job of Step 7.
+! Niklas moves 3 corners and can also twist them. That is fine. Turning the yellow stickers up is the job of Step 7.
 ## Step 7: Twist the final corners
-Turn the cube over so **white is on top and yellow is on the bottom**. Choose one front colour (for example blue) and **keep it facing you** until the cube is finished. Look only at the corner at the bottom-front-right.
-### 1. Set up
-If the yellow sticker of that corner already faces down, turn only D until a corner that is not yet solved sits there.
-### 2. Twist the corner
-Do R U R' U' in full 4-move cycles until the yellow sticker faces down (it takes 2 or 4 cycles). Look underneath after each full cycle. If you lose count, simply keep doing full cycles and stop as soon as yellow faces straight down after the last U'.
+Keep yellow on top and keep your front colour. **Do not turn the whole cube during this step.** Look at the corner at the front-right-top. You will fix the corners one at a time with the Corner turner.
+### 1. Choose the corner
+If the yellow sticker of the front-right-top corner already faces up, turn U until a corner that is not yet right sits there. If all 4 yellow stickers already face up, go to the final alignment.
+### 2. Turn the corner the right way
+Do R' D' R D in full 4-move cycles until the yellow sticker faces up (it takes 2 or 4 cycles). Look at the top after each full cycle. If you lose count, simply keep doing full cycles and stop as soon as yellow faces up after the last D.
 **If yellow faces Right:** do this for 2 cycles.
-=w R U R' U' x2
-**If yellow faces Front, use this shortcut:** do U R U' R' twice, instead of R U R' U' four times.
-=w U R U' R' x2
-With the shortcut, always finish the last R' of each cycle before you turn D.
+= R' D' R D x2
+**If yellow faces Front, use this shortcut:** do D' R' D R twice, instead of R' D' R D four times.
+= D' R' D R x2
+With the shortcut, always finish the last R of each cycle before you turn U.
 ### 3. Next corner
-Turn **only D** to bring the next unsolved corner to the front-right. Repeat for every remaining twisted corner (2, 3 or 4 corners in total).
+Turn **only U** to bring the next corner that is not yet right to the front-right-top. Repeat for every remaining corner (2, 3 or 4 corners in total).
 ### 4. Final alignment
-When the last corner is done, the upper layers fall back into place by themselves. Turn D once more if needed so all the colours line up.
-! **Trap 1, skipping the final U':** even if yellow already faces down right after R', do the 4th move (U') before you turn D. If you skip it, the cube will scramble.
-! **Trap 2, rotating the cube:** never turn the whole cube in your hands between corners. Keep the front colour locked and use D.
-! **Trap 3, temporary scramble:** the top and middle layers look scrambled after the first corner. Ignore them. They come back together when all the twisted corners are done.
-! **Trap 4, only 1 twisted corner at the very end:** no formula can fix this. That corner was physically twisted. Gently twist it by hand until yellow faces down.
+When the last corner is done, the lower layers fall back into place by themselves. Turn U once more if needed so all the colours line up.
+! **Trap 1, stopping before the cycle is complete:** even if yellow already faces up after R' D' R, do the 4th move (D) before you turn U. If you skip it, the cube will scramble.
+! **Trap 2, rotating the cube:** never turn the whole cube in your hands between corners. Keep the front colour locked and use U.
+! **Trap 3, temporary scramble:** the lower layers look scrambled after the first corner. Ignore them. They come back together when all the corners are done.
+! **Trap 4, only 1 twisted corner at the very end:** no formula can fix this. That corner was physically twisted. Gently twist it by hand until yellow faces up.
 ## Quick reference
 ### Handling habits
 - Always anchor on the centre pieces, never on corners or edges, which can move.
 - Use finger tricks instead of gripping the whole cube when you can: left thumb on the front centre, left middle or ring finger on the back centre, right index finger flicks U and left index finger flicks U'.
 ### Never do
-- Do not stop R U R' U' after 3 moves (at R') in Step 7. Always finish the U'.
-- Do not rotate the whole cube between corners in Step 7. Turn only D.
+- Do not stop R' D' R D after 3 moves (at R) in Step 7. Always finish the D.
+- Do not rotate the whole cube between corners in Step 7. Turn only U.
 - Do not leave U turned in Step 6 after you check the corner positions.
 - Do not mix up clockwise turns and prime turns, especially L going down and L' going up.
 - Do not force the cube or twist corners with your fingers during normal turns.
@@ -212,6 +225,6 @@ When the last corner is done, the upper layers fall back into place by themselve
 - **1 yellow edge flipped in Step 4:** take that edge out, flip it and put it back.
 - **2 edges swapped in Step 5:** this is normal, so do not take anything apart. Sune solves it (case 5B).
 ! The real warning sign of two pieces swapped by hand is exactly 2 corners home in Step 6 while all 4 edges are aligned.
-- **1 corner twisted in Step 7:** gently twist it by hand until yellow faces down.
+- **1 corner twisted in Step 7:** gently twist it by hand until yellow faces up.
 ! **Careful!** Use these physical fixes only after you have followed every step carefully and the cube still cannot be solved. In 99% of cases an "impossible" state is just a missed U turn, or a corner or edge in the wrong place.
 `;

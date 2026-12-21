@@ -1,12 +1,19 @@
 const $ = s => document.querySelector(s), cube = $("#cube"), S = 62;
-const AXIS = { R:[1,0,0], L:[-1,0,0], U:[0,-1,0], D:[0,1,0], F:[0,0,1], B:[0,0,-1], y:[0,-1,0] };
+const AXIS = { R:[1,0,0], L:[-1,0,0], U:[0,-1,0], D:[0,1,0], F:[0,0,1], B:[0,0,-1], y:[0,-1,0], x:[1,0,0], z:[0,0,1], M:[-1,0,0], E:[0,1,0], S:[0,0,1] };
+// Which pieces a move turns: one face layer, a middle slice, two layers (lower case) or the whole cube (x y z)
+function inMove(m, s, a) {
+  const c = m[0], w = dot(s.p, a);
+  if ("xyz".includes(c)) return true;
+  if ("MES".includes(c)) return w === 0;
+  return c === c.toLowerCase() ? w >= 0 : w === 1;
+}
 const FACE = { "1,0,0":"rotateY(90deg)", "-1,0,0":"rotateY(-90deg)", "0,-1,0":"rotateX(90deg)", "0,1,0":"rotateX(-90deg)", "0,0,1":"", "0,0,-1":"rotateY(180deg)" };
 const COLOR = { R:"#cf2f38", L:"#f07d16", U:"#d9a900", D:"#8b93a3", F:"#1f5fd0", B:"#159a55", y:"#8251c4" };
 let stickers = [], arrow, moves = [], i = 0, current = 0, playing = false, busy = false, timer;
 
 const dot = (a,b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
 const cross = (a,b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
-const info = m => ({ a: AXIS[m[0]], deg: m.includes("2") ? 180 : m.includes("'") ? -90 : 90 });
+const info = m => ({ a: AXIS["xyz".includes(m[0]) ? m[0] : m[0].toUpperCase()], deg: m.includes("2") ? 180 : m.includes("'") ? -90 : 90 });
 const rotate = (v,a,d) => {
   const t = d*Math.PI/180, c = Math.round(Math.cos(t)), s = Math.round(Math.sin(t)), k = cross(a,v), q = dot(a,v);
   return v.map((x,j) => x*c + k[j]*s + a[j]*q*(1-c));
@@ -64,7 +71,7 @@ function draw() {
 
 function turn(m, back, done) {
   const { a, deg } = info(m), d = back ? -deg : deg, T = 750 / $("#speed").value, start = performance.now();
-  const layer = stickers.filter(s => m[0]==="y" || dot(s.p,a)===1);
+  const layer = stickers.filter(s => inMove(m, s, a));
   busy = true;
   requestAnimationFrame(function frame(now) {
     const k = Math.min(1, Math.max(0, (now-start)/T)), e = k*k*(3-2*k);
@@ -92,7 +99,7 @@ function prev() {
 }
 function apply(m, d) {
   const a = info(m).a;
-  stickers.filter(s => m[0]==="y" || dot(s.p,a)===1).forEach(s => { s.p = rotate(s.p,a,d); s.n = rotate(s.n,a,d); s.el.style.transform = base(s); });
+  stickers.filter(s => inMove(m, s, a)).forEach(s => { s.p = rotate(s.p,a,d); s.n = rotate(s.n,a,d); s.el.style.transform = base(s); });
 }
 const expand = t => { const [x,n] = t.trim().split(/ x(?=\d)/); return Array(+n || 1).fill(x).join(" ").split(" "); };
 // Formulas start from the case they solve (the sequence undone), so playing them ends solved.

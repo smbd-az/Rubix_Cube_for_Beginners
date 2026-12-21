@@ -37,7 +37,7 @@ const WORK = {
   s7: [["Cross already made: nothing to do.", "Cross আগেই হয়ে আছে: কিছু করতে হবে না।"], ["Line or L-shape: one formula (the shortcut handles the L-shape).", "Line বা L-shape: একটি formula (L-shape-এ shortcut কাজে লাগে)।"], ["Dot: two formulas.", "Dot: দুইটি formula।"]],
   s8: [["All 4 match: nothing to do.", "৪ (চার)টিই মিলেছে: কিছু করতে হবে না।"], ["2 edges next to each other: Sune once.", "পাশাপাশি ২টি edge মিলেছে: Sune একবার।"], ["2 edges opposite each other: Sune twice.", "বিপরীত ২টি edge মিলেছে: Sune দুইবার।"]],
   s9: [["All 4 corners home: nothing to do.", "৪ (চার)টি corner-ই ঘরে: কিছু করতে হবে না।"], ["1 corner home: Niklas once or twice.", "১টি corner ঘরে: Niklas একবার বা দুইবার।"], ["No corner home: Niklas two or three times.", "কোনো corner-ই ঘরে নেই: Niklas দুই বা তিনবার।"]],
-  s10: [["2 twisted corners: 2 rounds of 8 moves.", "২টি corner ভুলভাবে বসা: ৮ চালের ২ round।"], ["3 twisted corners: 3 rounds of 8 moves.", "৩টি corner ভুলভাবে বসা: ৮ চালের ৩ round।"], ["4 twisted corners: 4 rounds of 8 moves.", "৪ (চার)টি corner ভুলভাবে বসা: ৮ চালের ৪ (চার) round।"]]
+  s10: [["2 corners to fix: 2 rounds of 8 moves.", "২টি corner ঠিক করতে হবে: ৮ চালের ২ round।"], ["3 corners to fix: 3 rounds of 8 moves.", "৩টি corner ঠিক করতে হবে: ৮ চালের ৩ round।"], ["4 corners to fix: 4 rounds of 8 moves.", "৪ (চার)টি corner ঠিক করতে হবে: ৮ চালের ৪ (চার) round।"]]
 };
 const LEVEL = [["Hardest", "সবচেয়ে কঠিন"], ["Easier", "তুলনামূলক সহজ"], ["Easiest", "সবচেয়ে সহজ"]];
 const CASE = { s8: ["5A", "5B", "5C"], s9: ["6A", "6B", "6C"] };
@@ -68,8 +68,8 @@ looks("s9", [goal("Show the goal", "লক্ষ্য দেখুন", ["The g
   [["What does ‘home’ look like?", "‘নিজের ঘরে’ থাকা কেমন দেখায়?"], ["This corner is home. Its three colours belong to these three centres, even though yellow faces sideways.", "এই corner নিজের ঘরে আছে। এর তিনটি রং এই তিন center-এর, yellow পাশমুখী হলেও।"], "", s => at(s, "1,-1,1"), false, ["1,-1,1", 1]],
   [["What does NOT look ‘home’? (1)", "কেমন দেখালে ‘নিজের ঘরে’ নেই? (১)"], ["These three corners are not home. Each one sits between centres that are not its own colours.", "এই তিনটি corner নিজের ঘরে নেই। প্রতিটি এমন center-এর মাঝে বসে আছে যেগুলো তার নিজের রঙের নয়।"], "U R U' L' U R' U' L", s => true, false, null, null, true],
   [["What does NOT look ‘home’? (2)", "কেমন দেখালে ‘নিজের ঘরে’ নেই? (২)"], ["Another example: a different set of three corners is out of place.", "আরেকটি উদাহরণ: অন্য তিনটি corner নিজের জায়গায় নেই।"], "U R U' L' U R' U' L U R U' L' U R' U' L", s => true, false, null, null, true]]);
-looks("s10", [goal("Show the goal", "লক্ষ্য দেখুন", ["The goal: every corner has its yellow sticker facing down. Then the whole cube is solved.", "লক্ষ্য: প্রতিটি corner-এর yellow sticker নিচমুখী। তখন পুরো cube সমাধান হয়ে যায়।"], s => s.p[1] === 1 && size(s) === 3 && s.n[1] === 1, BELOW, true),
-  ...[["Yellow faces Front", "Yellow সামনে", 2], ["Yellow faces Right", "Yellow ডানে", 1]].map(([en, bn, k]) => [[en, bn], ["Look only at the corner at the bottom-front-right.", "শুধু নিচে-সামনে-ডানের corner-টি দেখুন।"], "", s => at(s, "1,1,1"), true, ["1,1,1", k]])]);
+looks("s10", [goal("Show the goal", "লক্ষ্য দেখুন", ["The goal: every corner has its yellow sticker facing up. Then the whole cube is solved.", "লক্ষ্য: প্রতিটি corner-এর yellow sticker উপরমুখী। তখন পুরো cube সমাধান হয়ে যায়।"], s => s.p[1] === -1 && size(s) === 3 && s.n[1] === -1),
+  ...[["Yellow faces Front", "Yellow সামনে", 2], ["Yellow faces Right", "Yellow ডানে", 1]].map(([en, bn, k]) => [[en, bn], ["Look only at the corner at the front-right-top.", "শুধু সামনে-ডান-উপরের corner-টি দেখুন।"], "", s => at(s, "1,-1,1"), false, ["1,-1,1", k]])]);
 
 // Step 3 stuck cases: the same 3A formula, started from the real situation
 const F3A = "U R U R' U' y L' U' L U";
@@ -89,7 +89,7 @@ stuck(/^3E/, [{ cycle: ["1,0,1", "-1,0,1"] }], "1,0,1", ["One of the two wrong e
 const count = alg => { const [m, n] = alg.split(" x"); return m.split(" ").length * (+n || 1); };
 [["s5", ["White faces Front", "White সামনের দিকে"], "R U R' U' x5", "U R U' R'"],
  ["s7", ["L-shape at the back-left", "L-shape পেছনে-বামে"], "F R U R' U' F' x2", "F U R U' R' F'"],
- ["s10", ["Yellow faces Front", "Yellow সামনের দিকে"], "R U R' U' x4", "U R U' R' x2", true]].forEach(([id, when, long, short, white]) => {
+ ["s10", ["Yellow faces Front", "Yellow সামনের দিকে"], "R' D' R D x4", "D' R' D R x2"]].forEach(([id, when, long, short, white]) => {
   const card = make("div", "card", `<strong>${T("Shortcut. Use it only when:", "Shortcut - শুধু এই ক্ষেত্রে ব্যবহার করুন: যখন")} ${T(...when)}</strong><p>${T("Do not take this long way", "এই লম্বা পথে যাবেন না")} (${count(long)} ${T("moves", "চাল")}):</p><s>${seq(long)}</s><p>${T("Do only this instead", "এর বদলে শুধু এটি করুন")} (${count(short)} ${T("moves", "চাল")}), ${T("then carry on as normal:", "তারপর আগের মতো এগিয়ে যান:")}</p>`, sec(id));
   button(card, "formula", seq(short), () => load(short, undefined, white));
 });
@@ -106,8 +106,8 @@ sec("s2").append(sec("s2").querySelector(".check"));
  ["s7", "F U R U' R' F'", "U2 F U R U' R' F'", "Wrong L-shape angle: turn U2 first, so the L-shape sits at the back-left.", "L-shape-এর কোণ ভুল: আগে U2 করে L-shape পেছনে-বামে আনুন।"],
  ["s8", "R U R' U y R U2 R'", "R U R' U R U2 R'", "Turning the whole cube in the middle of a formula ruins it.", "Formula-র মাঝখানে পুরো cube ঘোরালে সব নষ্ট হয়।"],
  ["s9", "U R U' L' U R' U' L U", "U R U' L' U R' U' L", "Leaving U turned breaks the edges you already aligned.", "U ঘোরানো অবস্থায় রেখে দিলে আগে মেলানো edge নষ্ট হয়ে যায়।"],
- ["s10", "R U R' U' R U R' D", "R U R' U' R U R' U' D", "Skipping the last U' before turning D scrambles the cube.", "D ঘোরানোর আগে শেষ U' বাদ দিলে cube এলোমেলো হয়ে যায়।", true],
- ["s10", "R U R' U' R U R' U' y", "R U R' U' R U R' U' D", "Do not turn the whole cube. Turn only D.", "পুরো cube ঘোরাবেন না। শুধু D ঘোরান।", true]
+ ["s10", "R' D' R", "R' D' R D x2", "Stopping before the last D leaves the cube scrambled. Finish every cycle.", "শেষ D না করে থেমে গেলে cube এলোমেলো থেকে যায়। প্রতিটি cycle শেষ করুন।"],
+ ["s10", "R' D' R D R' D' R D y", "R' D' R D R' D' R D U", "Do not turn the whole cube. Turn only U.", "পুরো cube ঘোরাবেন না। শুধু U ঘোরান।"]
 ].forEach(([id, wrong, right, en, bn, white]) => button(sec(id), "formula bad", `<strong>❌ ${T("What not to do", "যা করবেন না")}</strong>${seqMark(wrong, right)}<span>${T(en, bn)}</span>`, () => load(wrong, right, white, [en, bn])));
 
 // Practice plan and possible last-layer journeys
@@ -139,4 +139,14 @@ const ex1 = make("div", "card", `<strong>${T("Three quick examples", "তিন�
   make("p", "", T(en, bn), ex1); button(ex1, "formula", seq(f) + `<span class="go">${T("Show on cube", "Cube-এ দেখুন")}</span>`, () => load(f));
 });
 sec("s4").querySelector(":scope > p").after(ex1);
+const miniRow = (li, list) => { const row = make("div", "defbtns", ""); li.after(row); list.forEach(m => button(row, "mini", chip(m), () => load(m))); };
+sec("s2").querySelectorAll(".li").forEach(li => {
+  const t = li.textContent, f = t.match(/^([RLUDFB]) \(/);
+  if (f) miniRow(li, [f[1], f[1] + "'", f[1] + "2"]);
+  else if (/^Prime/.test(t)) miniRow(li, ["R'", "U'", "F'"]);
+  else if (/^Number 2/.test(t)) miniRow(li, ["R2", "U2", "F2"]);
+  else if (/^x, y, z/.test(t)) miniRow(li, ["x", "y", "z", "x'", "y'", "z'"]);
+  else if (/^M, E, S/.test(t)) miniRow(li, ["M", "E", "S", "M'", "E'", "S'"]);
+  else if (/^u, d, l, r, f, b/.test(t)) miniRow(li, ["u", "d", "l", "r", "f", "b", "u'", "d'", "l'", "r'", "f'", "b'"]);
+});
 })();

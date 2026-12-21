@@ -67,9 +67,9 @@ const turns = make("div", "turns", "", cheat);
  ["F","Front clockwise","সামনে ঘড়ির দিকে"],["F'","Front counter-clockwise","সামনে উল্টো দিকে"],["B","Top-back edge left","পেছনের উপরের ধার বামে"],["B'","Top-back edge right","পেছনের উপরের ধার ডানে"],
  ["y","Right face comes front","ডান পাশ সামনে আসে"],["y'","Left face comes front","বাম পাশ সামনে আসে"]].forEach(t => entry(turns, ...t));
 const group = (title, list) => { make("h3", "", title, cheat); list.forEach(x => entry(cheat, ...x)); };
-group(T("Sequences","চালের ক্রম"), [["R U R' U'","Right trigger","ডান ট্রিগার"],["L' U' L U","Left trigger","বাম ট্রিগার"],["F R U R' U' F'","Cross sandwich","ক্রস স্যান্ডউইচ"],["R U R' U R U2 R'","Sune: yellow edges","সুনে: হলুদ এজ"],["U R U' L' U R' U' L","Niklas: yellow corners","নিকলাস: হলুদ কর্নার"],["U R U' R' x2","Shortcut for four triggers","চার ট্রিগারের শর্টকাট"],["F U R U' R' F'","L-shape to cross","L-আকৃতি থেকে ক্রস"]]);
+group(T("Sequences","চালের ক্রম"), [["R U R' U'","Right trigger","ডান ট্রিগার"],["L' U' L U","Left trigger","বাম ট্রিগার"],["F R U R' U' F'","Cross sandwich","ক্রস স্যান্ডউইচ"],["R U R' U R U2 R'","Sune: yellow edges","সুনে: হলুদ এজ"],["U R U' L' U R' U' L","Niklas: yellow corners","নিকলাস: হলুদ কর্নার"],["R' D' R D","Corner turner","Corner turner"],["D' R' D R x2","Shortcut: four corner turns in eight moves","চারটি corner turn আট চালে"],["F U R U' R' F'","L-shape to cross","L-আকৃতি থেকে ক্রস"]]);
 group(T("Step 2: where does white face?","ধাপ ২: সাদা কোন দিকে?"), [["R U R' U'","Right","ডানে"],["U R U' R'","Front","সামনে"],["R U R' U' x3","Top","উপরে"]]);
-group(T("Step 7: where does yellow face?","ধাপ ৭: হলুদ কোন দিকে?"), [["R U R' U' x2","Right","ডানে",true],["U R U' R' x2","Front","সামনে",true]]);
+group(T("Step 7: where does yellow face?","ধাপ ৭: হলুদ কোন দিকে?"), [["R' D' R D x2","Right","ডানে"],["D' R' D R x2","Front","সামনে"]]);
 make("button", "", T("Cheatsheet","সংকেত তালিকা"), $(".dock")).onclick = toggleCheat;
 document.addEventListener("keydown", e => {
   if (e.target.matches?.("input,textarea,select") || e.ctrlKey || e.metaKey) return;
@@ -77,7 +77,7 @@ document.addEventListener("keydown", e => {
 });
 
 // Give formulas inside sentences their own space
-const MOVES = /(?<![A-Za-z0-9'-])[RLUDFBy][2']?(?: +\(?[RLUDFBy][2']?\)?)*(?![A-Za-z0-9'])/g;
+const MOVES = /(?<![A-Za-z0-9'-])[RLUDFBMESxyz][2']?(?: +\(?[RLUDFBMESxyz][2']?\)?)*(?![A-Za-z0-9'])/g;
 const walker = document.createTreeWalker($("#guide"), 4), texts = [];
 while (walker.nextNode()) if (!walker.currentNode.parentElement.closest("button,h2")) texts.push(walker.currentNode);
 texts.forEach(node => {
