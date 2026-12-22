@@ -1,0 +1,121 @@
+// Solves a cube with the same seven steps taught in this guide. Works on 54 colour labels (U R F D L B order is not needed:
+// each sticker is addressed by its position and the direction it faces, the same way as the 3D cube).
+(() => {
+const AX = { R:[1,0,0], L:[-1,0,0], U:[0,-1,0], D:[0,1,0], F:[0,0,1], B:[0,0,-1], y:[0,-1,0] };
+const FACEN = { U:[0,-1,0], D:[0,1,0], F:[0,0,1], B:[0,0,-1], R:[1,0,0], L:[-1,0,0] }, NORMALS = Object.values(FACEN);
+const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+const cross = (a, b) => [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]];
+const rot = (v, a, deg) => { const t = deg * Math.PI / 180, c = Math.round(Math.cos(t)), s = Math.round(Math.sin(t)), k = cross(a, v), q = dot(a, v); return v.map((x, j) => x*c + k[j]*s + a[j]*q*(1 - c) + 0); };
+const K = (p, n) => p.join() + "|" + n.join(), same = (a, b) => a.join() === b.join();
+const S = [], IDX = {};
+for (const x of [-1,0,1]) for (const y of [-1,0,1]) for (const z of [-1,0,1]) for (const n of NORMALS) if (dot([x,y,z], n) === 1) { IDX[K([x,y,z], n)] = S.length; S.push([[x,y,z], n]); }
+const TO = {}, to = m => TO[m] ||= S.map(([p, n]) => { const a = AX[m[0]], d = m.endsWith("2") ? 180 : m.endsWith("'") ? -90 : 90, inL = m[0] === "y" || dot(p, a) === 1; return IDX[K(inL ? rot(p, a, d) : p, inL ? rot(n, a, d) : n)]; });
+const run = (arr, seq) => { for (const m of seq.split(" ")) { if (!m) continue; const t = to(m), nx = arr.slice(); for (let i = 0; i < 54; i++) nx[t[i]] = arr[i]; arr = nx; } return arr; };
+const inv = s => s.split(" ").reverse().map(m => m.endsWith("2") ? m : m.endsWith("'") ? m.slice(0, -1) : m + "'").join(" ");
+const POS = S.map(s => s[0]).filter((p, i, all) => all.findIndex(q => same(p, q)) === i).filter(p => { const c = p.filter(Boolean).length; return c >= 2; });
+const solvedLabels = () => S.map(([, n]) => Object.keys(FACEN).find(l => same(FACEN[l], n)));
+const isSolved = arr => NORMALS.every(n => { const l = new Set(S.map((s, i) => same(s[1], n) ? arr[i] : null).filter(Boolean)); return l.size === 1; });
+
+function solve(labels) {
+  let st = labels.slice(), cur = null; const out = [];
+  const lab = (p, n, a = st) => a[IDX[K(p, n)]];
+  const play = seq => { st = run(st, seq); cur.moves.push(...seq.split(" ")); };
+  const chunk = (step, en, bn) => { cur = { step, title: [en, bn], moves: [], from: st.slice() }; out.push(cur); };
+  const cen = l => NORMALS.find(n => lab(n, n) === l);
+  const norms = p => NORMALS.filter(n => dot(n, p) === 1);
+  const at = (p, a = st) => norms(p).map(n => [n, lab(p, n, a)]);
+  const solvedPiece = (p, a = st) => at(p, a).every(([n, l]) => l === lab(n, n, a));
+  const find = ls => POS.find(p => { const c = at(p).map(x => x[1]); return c.length === ls.length && [...c].sort().join() === [...ls].sort().join(); });
+  const slot = ls => ls.map(cen).reduce((a, b) => a.map((v, j) => v + b[j]));
+  const pick = (opts, ok) => { for (const o of opts) if (ok(run(st, o), o)) return o; return null; };
+  const U4 = ["", "U", "U2", "U'"], Y4 = ["", "y", "y2", "y'"], yTurns = k => Y4[k];
+  const UN = [0,-1,0], Y = lab(UN, UN);
+  const TOPE = [[0,-1,1], [1,-1,0], [0,-1,-1], [-1,-1,0]], TOPC = [[1,-1,1], [-1,-1,1], [-1,-1,-1], [1,-1,-1]];
+  const sideN = p => NORMALS.find(n => n[1] === 0 && dot(n, p) === 1);
+  const sides = ["R", "F", "L", "B"];
+
+  // Step 1: white cross (plain turns, searched move by move so earlier edges stay put)
+  const MV = ["U","U'","U2","F","F'","F2","R","R'","R2","L","L'","L2","B","B'","B2"], goals = [];
+  for (const X of ["F", "R", "B", "L"]) {
+    const p = cen("D").map((v, j) => v + cen(X)[j]); goals.push([IDX[K(p, cen("D"))], "D"], [IDX[K(p, cen(X))], X]);
+    if (goals.slice(-2).every(([i, l]) => st[i] === l)) continue;
+    chunk(1, `Place the white-${X} edge`, `White-${X} edge বসান`);
+    const path = [], dfs = (arr, d, last) => { if (goals.every(([i, l]) => arr[i] === l)) return true; if (!d) return false; for (const m of MV) { if (m[0] === last) continue; path.push(m); if (dfs(run(arr, m), d - 1, m[0])) return true; path.pop(); } return false; };
+    let ok = false; for (let d = 1; d <= 7 && !ok; d++) { path.length = 0; ok = dfs(st, d, ""); }
+    if (!ok) throw new Error("cross"); play(path.join(" "));
+  }
+  // Step 2: white corners with the right-hand trigger (or its reverse)
+  const T = { "1,1": "R U R' U'", "1,-1": "B U B' U'", "-1,-1": "L U L' U'", "-1,1": "F U F' U'" };
+  for (const [a, b] of [["R","F"], ["F","L"], ["L","B"], ["B","R"]]) {
+    const ls = ["D", a, b], tgt = slot(ls); if (solvedPiece(tgt)) continue;
+    let c = find(ls);
+    if (c[1] === 1) { chunk(2, `Lift the white-${a}-${b} corner out of the bottom layer`, `White-${a}-${b} corner নিচের layer থেকে তুলুন`); play(T[c[0] + "," + c[2]]); c = find(ls); }
+    chunk(2, `Place the white-${a}-${b} corner`, `White-${a}-${b} corner বসান`);
+    const u = pick(U4, s => { const q = find(ls); const arr = s; const pos = POS.find(pp => { const cc = at(pp, arr).map(x => x[1]); return [...cc].sort().join() === [...ls].sort().join(); }); return pos[0] === tgt[0] && pos[2] === tgt[2]; });
+    if (u) play(u);
+    const t = T[tgt[0] + "," + tgt[2]], opts = [];
+    for (let j = 1; j <= 5; j++) opts.push(Array(j).fill(t).join(" ")); for (let j = 1; j <= 2; j++) opts.push(Array(j).fill(inv(t)).join(" "));
+    opts.sort((x, y) => x.split(" ").length - y.split(" ").length);
+    const o = pick(opts, s => solvedPiece(tgt, s)); if (!o) throw new Error("corner"); play(o);
+  }
+  // Step 3: middle edges with the two insertion formulas
+  const F3A = "U R U R' U' y L' U' L U", F3B = "U' L' U' L U y' R U R' U'";
+  for (const [a, b] of [["R","F"], ["F","L"], ["L","B"], ["B","R"]]) {
+    for (let g = 0; g < 6; g++) {
+      const e = find([a, b]); if (solvedPiece(e)) break;
+      if (e[1] === 0) {
+        let p = e, r = 0; while (!same(p, [1,0,1]) && r < 4) { p = rot(p, AX.y, 90); r++; }
+        chunk(3, `Take the stuck ${a}-${b} edge out (same formula as 3A)`, `আটকে থাকা ${a}-${b} edge বের করুন (3A-এর একই formula)`);
+        if (r) play(yTurns(r)); play(F3A); continue;
+      }
+      const [[sn, s], [, t]] = at(e).sort((x, y) => (y[0][1] === 0) - (x[0][1] === 0)).map(x => x);
+      chunk(3, `Place the ${a}-${b} edge`, `${a}-${b} edge বসান`);
+      const side = at(e).find(x => x[0][1] === 0), top = at(e).find(x => x[0][1] !== 0);
+      let p = e, n = side[0], k = 0; while (!same(n, cen(side[1])) && k < 4) { p = rot(p, AX.U, 90); n = rot(n, AX.U, 90); k++; }
+      if (k) play(["", "U", "U2", "U'"][k]);
+      let r = 0, c = cen(side[1]); while (!same(c, [0,0,1]) && r < 4) { c = rot(c, AX.y, 90); r++; }
+      if (r) play(yTurns(r));
+      play(same(cen(top[1]), [1,0,0]) ? F3A : F3B);
+    }
+  }
+  // Step 4: yellow cross
+  const SAND = "F R U R' U' F'", SHORT = "F U R U' R' F'";
+  for (let g = 0; g < 6; g++) {
+    const on = (arr = st) => TOPE.map(p => lab(p, UN, arr) === Y), n = on().filter(Boolean).length; if (n === 4) break;
+    chunk(4, "Make the yellow cross", "Yellow cross বানান");
+    if (n === 0) { play(SAND); continue; }
+    const oppo = on()[0] === on()[2];
+    if (oppo) { const u = pick(U4, s => on(s)[1] && on(s)[3]); if (u) play(u); play(SAND); }
+    else { const u = pick(U4, s => on(s)[2] && on(s)[3]); if (u) play(u); play(SHORT); }
+  }
+  // Step 5: line up the yellow edges with Sune
+  const SUNE = "R U R' U R U2 R'", match = (arr = st) => TOPE.map(p => lab(p, sideN(p), arr) === lab(sideN(p), sideN(p), arr));
+  for (let g = 0; g < 4; g++) {
+    const full = pick(U4, s => match(s).every(Boolean)); if (full !== null) { if (full) { chunk(5, "Line up the yellow edges", "Yellow edge মেলান"); play(full); } break; }
+    chunk(5, "Line up the yellow edges", "Yellow edge মেলান");
+    let done = false;
+    for (const u of U4) for (const r of Y4) { if (done) break; const m = match(run(st, `${u} ${r}`)); if (m.filter(Boolean).length === 2 && m[2] && m[1]) { if (u) play(u); if (r) play(r); play(SUNE); done = true; } }
+    if (!done) play(SUNE);
+  }
+  // Step 6: move the yellow corners home
+  const NIK = "U R U' L' U R' U' L", home = (p, arr = st) => { const x = at(p, arr).map(q => q[1]).sort().join(), y = norms(p).map(n => lab(n, n, arr)).sort().join(); return x === y; };
+  for (let g = 0; g < 4; g++) {
+    const hs = TOPC.filter(p => home(p)); if (hs.length === 4) break;
+    chunk(6, "Move the yellow corners to their homes", "Yellow corner নিজের ঘরে আনুন");
+    if (hs.length === 1) { let p = hs[0], r = 0; while (!same(p, [1,-1,1]) && r < 4) { p = rot(p, AX.y, 90); r++; } if (r) play(yTurns(r)); }
+    play(NIK);
+  }
+  // Step 7: turn the last corners with the corner turner
+  for (let g = 0; g < 12; g++) {
+    const bad = TOPC.filter(p => lab(p, UN) !== Y);
+    if (!bad.length) { const u = pick(U4, s => isSolved(s)); if (u) { chunk(7, "Turn the top layer to finish", "শেষে উপরের layer ঘুরিয়ে মেলান"); play(u); } break; }
+    chunk(7, "Turn a corner the right way", "Corner সঠিকভাবে বসান");
+    const u = pick(U4, s => lab([1,-1,1], UN, s) !== Y); if (u) play(u);
+    play(lab([1,-1,1], [1,0,0]) === Y ? "R' D' R D R' D' R D" : "D' R' D R D' R' D R");
+  }
+  return out.filter(c => c.moves.length).map(c => ({ ...c, to: run(c.from, c.moves.join(" ")) })).concat([{ solved: isSolved(st) }]);
+}
+const api = { solve, solvedLabels, run, isSolved, S, IDX, K };
+(typeof window !== "undefined" ? window : module.exports).CubeSolver = api;
+if (typeof module !== "undefined") module.exports = api;
+})();
