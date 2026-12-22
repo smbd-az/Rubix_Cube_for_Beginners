@@ -168,6 +168,7 @@ window.customStart = p => { pending = p; };
 function custom() { // a hand-made starting position: flipped, wrong-slot or swapped middle edges
   const p = pending; pending = null; level = p.level ?? level; quiet = !!p.quiet;
   const at = pos => stickers.filter(s => String(s.p) === pos);
+  if (p.map) stickers.forEach(s => { s.el.style.background = p.map[s.p + "|" + s.n] || s.el.style.background; });
   p.ops.forEach(op => {
     if (op.flip) { const c = at(op.flip), col = c.map(s => s.el.style.background); c.forEach((s, j) => s.el.style.background = col[(j + 1) % col.length]); }
     if (op.cycle) { const col = op.cycle.map(pos => at(pos).map(s => s.el.style.background)); op.cycle.forEach((pos, k) => at(pos).forEach((s, j) => s.el.style.background = col[(k + col.length - 1) % col.length][j])); }

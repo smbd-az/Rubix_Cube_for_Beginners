@@ -1,6 +1,7 @@
 // Solves a cube with the same seven steps taught in this guide. Works on 54 colour labels (U R F D L B order is not needed:
 // each sticker is addressed by its position and the direction it faces, the same way as the 3D cube).
 (() => {
+const CN = { U:"yellow", D:"white", R:"red", F:"blue", B:"green", L:"orange" };
 const AX = { R:[1,0,0], L:[-1,0,0], U:[0,-1,0], D:[0,1,0], F:[0,0,1], B:[0,0,-1], y:[0,-1,0] };
 const FACEN = { U:[0,-1,0], D:[0,1,0], F:[0,0,1], B:[0,0,-1], R:[1,0,0], L:[-1,0,0] }, NORMALS = Object.values(FACEN);
 const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
@@ -39,7 +40,7 @@ function solve(labels) {
   for (const X of ["F", "R", "B", "L"]) {
     const p = cen("D").map((v, j) => v + cen(X)[j]); goals.push([IDX[K(p, cen("D"))], "D"], [IDX[K(p, cen(X))], X]);
     if (goals.slice(-2).every(([i, l]) => st[i] === l)) continue;
-    chunk(1, `Place the white-${X} edge`, `White-${X} edge বসান`);
+    chunk(1, `Place the white-${CN[X]} edge`, `White-${CN[X]} edge বসান`);
     const path = [], dfs = (arr, d, last) => { if (goals.every(([i, l]) => arr[i] === l)) return true; if (!d) return false; for (const m of MV) { if (m[0] === last) continue; path.push(m); if (dfs(run(arr, m), d - 1, m[0])) return true; path.pop(); } return false; };
     let ok = false; for (let d = 1; d <= 7 && !ok; d++) { path.length = 0; ok = dfs(st, d, ""); }
     if (!ok) throw new Error("cross"); play(path.join(" "));
@@ -49,8 +50,8 @@ function solve(labels) {
   for (const [a, b] of [["R","F"], ["F","L"], ["L","B"], ["B","R"]]) {
     const ls = ["D", a, b], tgt = slot(ls); if (solvedPiece(tgt)) continue;
     let c = find(ls);
-    if (c[1] === 1) { chunk(2, `Lift the white-${a}-${b} corner out of the bottom layer`, `White-${a}-${b} corner নিচের layer থেকে তুলুন`); play(T[c[0] + "," + c[2]]); c = find(ls); }
-    chunk(2, `Place the white-${a}-${b} corner`, `White-${a}-${b} corner বসান`);
+    if (c[1] === 1) { chunk(2, `Lift the white-${CN[a]}-${CN[b]} corner out of the bottom layer`, `White-${CN[a]}-${CN[b]} corner নিচের layer থেকে তুলুন`); play(T[c[0] + "," + c[2]]); c = find(ls); }
+    chunk(2, `Place the white-${CN[a]}-${CN[b]} corner`, `White-${CN[a]}-${CN[b]} corner বসান`);
     const u = pick(U4, s => { const q = find(ls); const arr = s; const pos = POS.find(pp => { const cc = at(pp, arr).map(x => x[1]); return [...cc].sort().join() === [...ls].sort().join(); }); return pos[0] === tgt[0] && pos[2] === tgt[2]; });
     if (u) play(u);
     const t = T[tgt[0] + "," + tgt[2]], opts = [];
@@ -65,11 +66,11 @@ function solve(labels) {
       const e = find([a, b]); if (solvedPiece(e)) break;
       if (e[1] === 0) {
         let p = e, r = 0; while (!same(p, [1,0,1]) && r < 4) { p = rot(p, AX.y, 90); r++; }
-        chunk(3, `Take the stuck ${a}-${b} edge out (same formula as 3A)`, `আটকে থাকা ${a}-${b} edge বের করুন (3A-এর একই formula)`);
+        chunk(3, `Take the stuck ${CN[a]}-${CN[b]} edge out (same formula as 3A)`, `আটকে থাকা ${CN[a]}-${CN[b]} edge বের করুন (3A-এর একই formula)`);
         if (r) play(yTurns(r)); play(F3A); continue;
       }
       const [[sn, s], [, t]] = at(e).sort((x, y) => (y[0][1] === 0) - (x[0][1] === 0)).map(x => x);
-      chunk(3, `Place the ${a}-${b} edge`, `${a}-${b} edge বসান`);
+      chunk(3, `Place the ${CN[a]}-${CN[b]} edge`, `${CN[a]}-${CN[b]} edge বসান`);
       const side = at(e).find(x => x[0][1] === 0), top = at(e).find(x => x[0][1] !== 0);
       let p = e, n = side[0], k = 0; while (!same(n, cen(side[1])) && k < 4) { p = rot(p, AX.U, 90); n = rot(n, AX.U, 90); k++; }
       if (k) play(["", "U", "U2", "U'"][k]);

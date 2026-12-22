@@ -270,3 +270,6 @@ header.tuck{transform:translateY(-100%)}
 .nf{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:2px;background:#16181d;border-radius:6px}
 .nf button{aspect-ratio:1;padding:0;border:0;border-radius:4px;font-weight:800;cursor:pointer}
 .nf button.bad{outline:3px solid #e0262f;outline-offset:-3px}
+.camsolve{margin:28px 0}
+.solvechunk{margin:16px 0;padding:18px;background:var(--card);border-radius:16px;box-shadow:0 1px 4px #0002}
+.solvechunk .seq{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
