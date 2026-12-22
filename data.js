@@ -230,4 +230,7 @@ When the last corner is done, the lower layers fall back into place by themselve
 ## Try your own formula
 Not sure yet which way each notation turns? Build your own sequence here, then press the OK button. The cube will show every move for you, starting from a solved cube. Use the undo button to see how to go back.
 @playground
+## Solve from photos
+Stuck? Take six photos of your cube and this page will read the colours and check them with you. Your photos are never saved or sent anywhere: only 54 colour values are kept in this page while you use it, and they disappear when you close it. Please try the lessons yourself first. You will learn much more by solving the cube yourself, step by step.
+@camera
 `;

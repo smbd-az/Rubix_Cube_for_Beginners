@@ -211,6 +211,11 @@ scene.addEventListener("pointermove", e => {
   drag = [e.clientX, e.clientY]; draw();
 });
 scene.addEventListener("pointerup", () => drag = null);
+window.showCube = (map, text) => { // a still cube in the colours you give it
+  clearTimeout(timer); playing = false; clearVerdict(); pieces = text; mistake = null; level = 0; i = 0; moves = []; steps = []; build(false); cam = [-30, -20];
+  stickers.forEach(s => { s.el.style.background = map[s.p + "|" + s.n] || s.el.style.background; s.dim = false; s.ring = false; });
+  draw();
+};
 const shut = () => { stage.classList.remove("open"); pause(); clearVerdict(); };
 document.addEventListener("click", e => {
   last = e.target;
