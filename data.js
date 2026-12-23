@@ -23,10 +23,10 @@ This is a complete step-by-step guide to solving the 3x3 Rubik's Cube. The short
 = U R U' L' U R' U' L
 - **Corner turner**
 = R' D' R D
-- There are also **two shortcuts**. Use them only in the situations explained inside Steps 2, 4 and 7:
-- **Four corner turns in eight moves**
+- There are also **two shortcuts**. A shortcut does the same job as a longer set of moves, with fewer turns. Learn the normal way first. Use a shortcut only when your cube looks exactly like its picture in Step 2, 4 or 7.
+- **Corner shortcut:** in Step 7, when yellow faces the front, these moves replace 16 moves with 8. Step 2 has its own 4-move version for white facing the front.
 = D' R' D R x2
-- **L-shape straight to the cross**
+- **L-shape shortcut:** in Step 4, when the two yellow edges are at the left and the back. It takes 6 moves instead of 12.
 = F U R U' R' F'
 - Always **anchor on the centre pieces**. Do not turn the whole cube when turning U or D is enough. Never skip the final U' of R U R' U' when twisting corners.
 - If the cube refuses to solve, check for pieces that are physically twisted or flipped.
@@ -99,37 +99,64 @@ A standard 3x3 cube has **26 physical pieces** of three types. Every step depend
 - **Step 7:** turn yellow up, one corner at a time, at front-right-top.
 ## Step 1: White cross
 Your goal is to place the 4 white edges around the white centre. The side colour of each edge must also match the centre next to it (red, blue, orange or green). There is no formula to memorise here. Work on one edge at a time.
-### 1A. White edge in the top or middle layer
-Bring the edge above or beside the place where it belongs, and match its side colour with that centre. From the top layer, turn that face twice (180°). From the middle layer, turn it once (90°), in the direction that sends the white sticker down to the white centre.
-### 1B. Right spot but flipped
+### Before you start
+- **Hold:** white centre at the bottom, yellow centre on top. Centres never move, so they show where everything belongs.
+- **An edge** has 2 stickers. You need the 4 edges that have white.
+- **Home:** the white-blue edge belongs at the bottom, under the blue centre. The other three work the same way.
+- Bring the edge above or beside the place where it belongs, and match its side colour with that centre.
+- **For each edge:** find it, see which way white faces, do the matching case below, then check both colours.
+### 1A. Right spot but flipped (hardest)
 The edge is in the correct place, but white is on the side and the other colour is underneath. Turn that face twice (F2) to bring the edge to the top, then do U' R' F R to put it back the right way round.
 = F2 U' R' F R
-### Extra case: top edge with white facing sideways
+### 1B. Top layer, white facing sideways
 Hold the edge directly above its home. If a white edge is sitting in the wrong place at the bottom, first turn that face twice to bring it up, then solve it from the top.
 = U' R' F R
+### 1C. White edge in the middle layer
+Turn the face that shows the other colour (not white) once (90°), in the direction that sends the white sticker down to the white centre. White on the right: F. White on the left: F'.
+= F
+= F'
+If its home is under a different centre: turn D to bring that home under the face you will turn, make the one turn, then turn D back. Your finished edges stay safe.
+= D' F D
+### 1D. White at the bottom, under the wrong centre
+If it is your first white edge, just turn D until it sits under its own centre.
+= D'
+If other white edges are already correct, do not turn D alone. Turn that face twice to lift the edge up, turn U until it is above its home, then turn the home face twice.
+= R2 U F2
+### 1E. Top layer, white facing up (easiest)
+Turn U until the side colour matches the centre below it, then turn that face twice (180°).
+= F2
 ! Always match pieces to the **centres**, because centres never move. Never match them to corners or edges, which can still move.
 ## Step 2: White corners
 Keep white on the bottom. Now place the 4 white corners, one at a time, so that white faces down and both side colours match their centres. This completes your first layer.
-### 2A. Corner in the top layer
-First, turn U until the corner sits directly above the place where its three colours belong. Then check which way its white sticker faces.
-**If the white sticker faces Right:** do this once.
-= R U R' U'
-**If the white sticker faces Front:** do this once.
-= U R U' R'
-**If the white sticker faces Top:** do this three times.
-= R U R' U' x3
-Not sure which case you have? Repeat R U R' U' (1 to 5 times) until the corner drops in with white facing straight down. This always works.
-Why the counts differ: each round of R U R' U' turns the corner a little, so the number of rounds depends on where its white sticker starts. Right needs 1 round, Top needs 3 rounds and Front needs 5 rounds. For Front there is a faster way: do U R U' R' once. It does the same work in the opposite direction.
-### 2B. Corner stuck in the bottom layer (wrong spot or twisted)
-Hold that corner at the front-right and do R U R' U' once. This lifts it into the top layer. Then turn U to bring it above its correct place, and finish with 2A.
+### 2A. Corner stuck in the bottom layer (wrong spot or twisted)
+Hold that corner at the front-right and do R U R' U' once. This lifts it into the top layer. Then turn U to bring it above its correct place, and finish with 2B, just below.
 Read the three colours of the corner before you move it. They tell you exactly where it belongs.
 = R U R' U' | U R U' R' x2
+### 2B. Corner in the top layer
+First, turn U until the corner sits directly above the place where its three colours belong. Then check which way its white sticker faces.
+**If the white sticker faces Top:** do this three times.
+= R U R' U' x3
+**If the white sticker faces Front:** do this once.
+= U R U' R'
+**If the white sticker faces Right:** do this once.
+= R U R' U'
+Not sure which case you have? Repeat R U R' U' (1 to 5 times) until the corner drops in with white facing straight down. This always works.
+Why the counts differ: each round of R U R' U' turns the corner a little, so the number of rounds depends on where its white sticker starts. Right needs 1 round, Top needs 3 rounds and Front needs 5 rounds. For Front there is a faster way: do U R U' R' once. It does the same work in the opposite direction.
 ! **Finish all 4 moves every time.** Do not stop halfway just because you can already see white. This applies to the shortcut too.
 ## Step 3: Middle layer edges
 - Keep white on the bottom.
 - Look only at the 4 edges in the top layer (ignore the corners). Pick one that has **no yellow** on either sticker.
 - Turn U until the front colour of the edge matches the front centre. You will see an upside-down "T" on the front.
 - Now look at its top colour. Does it match the right centre or the left centre?
+- **Check the middle layer too:** if an edge is stuck there, use the three Stuck cases first. All of them use the 3A formula, shown further down.
+### Stuck 1: two middle edges need to swap
+Use the same 3A formula again. First take one of the two wrong edges out. Insert it where it belongs (this pushes the second edge up to the top). Then insert the second edge into its own place.
+### Stuck 2: wrong middle slot
+This case also uses the same formula as 3A. The edge belongs to a different slot, so its colours do not match the two centres beside it. Hold that slot at the front-right and do the 3A formula with any top edge. The wrong edge comes out. Then turn U until its front colour matches the centre, and insert it with 3A or 3B.
+= U R U R' U' y L' U' L U
+### Stuck 3: right slot but flipped
+This case uses the very same formula as 3A. The edge sits in the right slot, but it is flipped (its colours are the wrong way round). Hold that slot at the front-right and do the 3A formula with any yellow edge on top. Your edge pops up into the top layer. Then turn U until its front colour matches the centre, and insert it with 3A or 3B.
+= U R U R' U' y L' U' L U
 ### 3A. The edge piece must go to the RIGHT
 First, move the edge away from where it needs to go (U, top to the left). Do the right trigger. Turn the whole cube so the right face comes to the front (y). Then do the left trigger.
 = U R U R' U' y L' U' L U
@@ -137,14 +164,6 @@ First, move the edge away from where it needs to go (U, top to the left). Do the
 First, move the edge away from where it needs to go (U', top to the right). Do the left trigger. Turn the whole cube so the left face comes to the front (y'). Then do the right trigger.
 = U' L' U' L U y' R U R' U'
 **Memory rule:** move it away, use the trigger on that side, turn the cube towards that side, then use the trigger of the other hand.
-### 3C. Stuck: right middle slot but flipped
-This case uses the very same formula as 3A. The edge sits in the right slot, but it is flipped (its colours are the wrong way round). Hold that slot at the front-right and do the 3A formula with any yellow edge on top. Your edge pops up into the top layer. Then turn U until its front colour matches the centre, and insert it with 3A or 3B.
-= U R U R' U' y L' U' L U
-### 3D. Stuck: wrong middle slot
-This case also uses the same formula as 3A. The edge belongs to a different slot, so its colours do not match the two centres beside it. Hold that slot at the front-right and do the 3A formula with any top edge. The wrong edge comes out. Then turn U until its front colour matches the centre, and insert it with 3A or 3B.
-= U R U R' U' y L' U' L U
-### 3E. Two middle edges need to swap
-Use the same 3A formula again. First take one of the two wrong edges out. Insert it where it belongs (this pushes the second edge up to the top). Then insert the second edge into its own place.
 ! Pick only top edges with **no yellow at all**. You cannot swap two middle edges in one go: always take one out first.
 ## Step 4: Yellow cross
 White stays on the bottom and yellow is on top. Look straight down and **ignore all 4 corners**. Look only at the yellow centre and the 4 edges around it. You will see one of four shapes. If you see anything else, check Steps 1 to 3 again.
@@ -153,7 +172,7 @@ You do not make the Dot on purpose: you may simply start with it. Hold any side 
 = F R U R' U' F' | F R U R' U' F' U2 F R U R' U' F' F R U R' U' F'
 ### Shape 2: Creating L-shape (2 adjacent edges)
 Turn U until the two yellow edges sit at 9 and 12 o'clock (pointing left and back, not front-right). Then choose one of two paths.
-**To use the shortcut and go straight to the cross:** do this once.
+**Shortcut (quickest):** first check that the two yellow edges are at the left and the back. Then do these 6 moves one time. The full yellow cross appears, and you can go to Step 5.
 = F U R U' R' F'
 **If you do not use the shortcut, take the standard path:** do the cross sandwich once. This gives you a line from 9 to 3 o'clock (if it is not horizontal, turn U until it is). Then do the cross sandwich once more.
 = F R U R' U' F' | F R U R' U' F' x2
@@ -200,9 +219,9 @@ If the yellow sticker of the front-right-top corner already faces up, turn U unt
 Do R' D' R D in full 4-move cycles until the yellow sticker faces up (it takes 2 or 4 cycles). Look at the top after each full cycle. If you lose count, simply keep doing full cycles and stop as soon as yellow faces up after the last D.
 **If yellow faces Right:** do this for 2 cycles.
 = R' D' R D x2
-**If yellow faces Front, use this shortcut:** do D' R' D R twice, instead of R' D' R D four times.
+**If yellow faces Front, use the shortcut:** do D' R' D R two times. It gives the same result as doing R' D' R D four times, with half the moves.
 = D' R' D R x2
-With the shortcut, always finish the last R of each cycle before you turn U.
+One cycle of the shortcut is 4 moves: D', R', D, R. Always finish the last move (R) before you turn U.
 ### 3. Next corner
 Turn **only U** to bring the next corner that is not yet right to the front-right-top. Repeat for every remaining corner (2, 3 or 4 corners in total).
 ### 4. Final alignment

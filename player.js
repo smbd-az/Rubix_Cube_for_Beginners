@@ -19,7 +19,7 @@ const badMark = scene.appendChild(document.createElement("div")); badMark.id = "
 
 // Colour only what the current step cares about, so the cube never looks finished too early.
 function mask(alg) {
-  const target = level === 1 ? "0,1,1" : level === 2 ? (alg.startsWith("L'") ? "-1,1,1" : "1,1,1") : level === 3 ? (alg.includes("y'") ? "-1,0,1" : "1,0,1") : level >= 6 ? "1,-1,1" : "";
+  const target = level === 1 ? (alg === "D' F D" ? "1,1,0" : "0,1,1") : level === 2 ? (alg.startsWith("L'") ? "-1,1,1" : "1,1,1") : level === 3 ? (alg.includes("y'") ? "-1,0,1" : "1,0,1") : level >= 6 ? "1,-1,1" : "";
   if (level <= 5) stickers.forEach(s => {
     const y = s.p[1], edge = size(s.p) === 2;
     const show = size(s.p) === 1 || String(s.p) === target || (level === 2 && y === 1 && edge) || (level === 3 && y === 1) ||
@@ -90,6 +90,7 @@ const row = y => [[H,y,-1], [H,y,1.1], [1.1,y,H], [-1.3,y,H]];
 const ring = Array.from({ length: 12 }, (_, k) => { const a = (160 + k*20) * Math.PI / 180; return [1.15*Math.cos(a), 1.15*Math.sin(a), H]; });
 const over = z => [[-1.2,-H,z], [1.1,-H,z], [H,-1.1,z], [H,1.2,z]];
 let spin;
+const yTurnsIn = list => list.reduce((t, m) => m[0] === "y" ? t + (m.includes("2") ? 2 : m.includes("'") ? 3 : 1) : t, 0);
 const BACK = [[1.3,-H,-1], [0,-H,-1], [-1.3,-H,-1]];
 const paths = m => ({ R:[column(1)], L:[column(-1).reverse()], U:[row(-1)], D:[row(1).reverse()], F:[ring], B:[BACK], y:[row(-1), row(0), row(1)],
   x:[column(1), column(0), column(-1)], z:[ring, over(0), over(-1)], M:[column(0).reverse()], E:[row(0).reverse()], S:[ring],
@@ -133,18 +134,18 @@ draw = function () {
   $("#moves").innerHTML = pills + `<div class="group${chips.length > 14 ? " long" : ""}">${chips.map((m, c) => `<span class="m${!done && c === s.c ? " on" : ""}${bad.has(c) ? " x" : ""}" style="--face:${COLOR[m[0]]}">${m}${m.includes("2") ? `<em>${!done && c === s.c ? s.half : 2}/2</em>` : ""}</span>`).join("")}</div>`;
   const t = TEXT[s.m[0]] || NEW(s.m), way = s.m.includes("'") ? 2 : 0;
   $("#now").textContent = done
-    ? mistake ? "❌ " + say(...mistake) + say(" The red-marked stickers show what went wrong.", " লাল দাগ দেওয়া sticker-গুলো দেখায় কী ভুল হয়েছে।") : ((doneText || DONE[level]) ? say(...(doneText || DONE[level])) + remind() : say("Done", "হয়ে গেছে"))
+    ? mistake ? "❌ " + say(...mistake) + say(" The ✕ marks show what went wrong. Drag the cube to see the other sides.", " ✕ চিহ্নগুলো দেখায় কী ভুল হয়েছে। অন্য পাশ দেখতে cube টেনে ঘোরান।") : ((doneText || DONE[level]) ? say(...(doneText || DONE[level])) + remind() : say("Done", "হয়ে গেছে"))
     : `${s.m}${s.half ? ` (${s.half}/2)` : ""}: ${say(t[way], t[way+1])}${s.half ? say(". Two turns for now: accuracy before speed.", "। আপাতত দুইটি আলাদা চাল: আগে নির্ভুলতা, পরে গতি।") : ""}`;
   if (mistake && current[1] && !expected && i === 0) { // what the cube would look like after the CORRECT moves
     const V = stickers.map(s => ({ p: s.p, n: s.n, bg: s.el.style.background }));
-    [...expand(current[1]), ...chips.filter(m => m[0] === "y")].forEach(m => { const { a, deg } = info(m); V.forEach(v => { if (inMove(m, v, a)) { v.p = rotate(v.p, a, deg); v.n = rotate(v.n, a, deg); } }); });
+    [...expand(current[1]), ...Array(((yTurnsIn(chips) - yTurnsIn(expand(current[1]))) % 4 + 4) % 4).fill("y")].forEach(m => { const { a, deg } = info(m); V.forEach(v => { if (inMove(m, v, a)) { v.p = rotate(v.p, a, deg); v.n = rotate(v.n, a, deg); } }); });
     expected = Object.fromEntries(V.map(v => [v.p + "|" + v.n, v.bg]));
   }
   hold.hidden = true;
   $("#play").textContent = playing ? say("Pause", "থামান") : say("Play", "চালিয়ে দেখুন");
-  if (done && steps.length > 1 && !shown && played && !quiet) {
+  if (done && (steps.length > 1 || level) && !shown && played && !quiet) {
     shown = true; flash(!mistake);
-    if (mistake && expected) { stickers.forEach(s => { s.no = s.el.style.background !== expected[s.p + "|" + s.n]; }); dimPaint(); }
+    if (mistake && expected) { stickers.forEach(s => { const d = s.el.style.background !== expected[s.p + "|" + s.n]; s.no = mistake[2] ? mistake[2](s, d) : d; }); dimPaint(); }
     if (!mistake) { stickers.forEach(s => s.el.classList.toggle("win", !!s.win)); clearTimeout(winTimer); winTimer = setTimeout(() => stickers.forEach(s => s.el.classList.remove("win")), 12400); }
   }
 };
@@ -169,7 +170,7 @@ window.look = (setup, show, text, stepNo, white, twist, view, moved, extra) => {
   }
   if (setup) expand(setup).reverse().forEach(m => apply(m, -info(m).deg));
   if (ex.paint) stickers.forEach(s => { s.el.style.background = ex.paint[s.p + "|" + s.n] || s.el.style.background; });
-  if (ex.after) stickers.forEach(s => { s.ring = false; s.no = show(s); s.dim = size(s.p) !== 1 && !show(s); });
+  if (ex.after) stickers.forEach(s => { const on = show(s); s.ring = on && !mk; s.ok = on && mk === "ok"; s.no = on && mk === "no"; s.dim = size(s.p) !== 1 && !on; });
   if (ex.orbit) spin = setInterval(() => { cam = [-25, cam[1] - .7]; draw(); }, 50);
   if (moved) stickers.forEach(s => { s.ring = size(s.p) === 3 && String(s.p) !== String(s.home); s.dim = size(s.p) !== 1 && !s.ring; });
   draw();
@@ -184,7 +185,7 @@ function custom() { // a hand-made starting position: flipped, wrong-slot or swa
     if (op.flip) { const c = at(op.flip), col = c.map(s => s.el.style.background); c.forEach((s, j) => s.el.style.background = col[(j + 1) % col.length]); }
     if (op.cycle) { const col = op.cycle.map(pos => at(pos).map(s => s.el.style.background)); op.cycle.forEach((pos, k) => at(pos).forEach((s, j) => s.el.style.background = col[(k + col.length - 1) % col.length][j])); }
   });
-  stickers.forEach(s => { s.ring = String(s.p) === p.ring; s.win = s.ring; });
+  stickers.forEach(s => { s.ring = [].concat(p.ring).includes(String(s.p)); s.win = s.ring; });
   (p.moves || []).forEach(m => apply(m, info(m).deg));
   doneText = p.done;
 }

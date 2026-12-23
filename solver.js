@@ -116,7 +116,25 @@ function solve(labels) {
   }
   return out.filter(c => c.moves.length).map(c => ({ ...c, to: run(c.from, c.moves.join(" ")) })).concat([{ solved: isSolved(st) }]);
 }
-const api = { solve, solvedLabels, run, isSolved, S, IDX, K };
+const U4a = ["", "U", "U2", "U'"];
+const ALG = { sand:["Cross sandwich","F R U R' U' F'"], ell:["L-shape formula","F U R U' R' F'"], sune:["Sune","R U R' U R U2 R'"], anti:["Anti-Sune","R U2 R' U' R U' R'"], h:["H formula","R U R' U R U' R' U R U2 R'"], pi:["Pi formula","R U2 R2 U' R2 U' R2 U2 R"], t:["T swap","R U R' U' R' F R2 U' R' U' R U R' F'"], y:["Y swap","F R U' R' U' R U R' F' R U R' U' R' F R F'"], ua:["Ua edge cycle","R U' R U R U R U' R' U' R2"], ub:["Ub edge cycle","R2 U R U R' U' R' U' R' U R'"] };
+// A faster last layer (2-look OLL and PLL), starting once the first two layers are done
+function advanced(st) {
+  const top = S.map((s, i) => s[1][1] === -1 ? i : -1).filter(i => i >= 0), edges = top.filter(i => S[i][0].filter(Boolean).length === 2);
+  const corners = a => [[1,0,0], [-1,0,0], [0,0,1], [0,0,-1]].every(n => new Set(S.map((s, i) => s[0][1] === -1 && s[0].filter(Boolean).length === 3 && same(s[1], n) ? a[i] : null).filter(Boolean)).size === 1);
+  const stages = [[a => edges.every(i => a[i] === "U"), ["sand", "ell"]], [a => top.every(i => a[i] === "U"), ["sune", "anti", "h", "pi"]], [corners, ["t", "y"]], [a => U4a.some(u => isSolved(run(a, u))), ["ua", "ub"]]];
+  const out = [];
+  for (let k = 0; k < 4; k++) {
+    const [goal, names] = stages[k];
+    const find = (a, d) => { if (goal(a)) return []; if (!d) return null; for (const u of U4a) for (const n of names) { const q = (u + " " + ALG[n][1]).trim(), r = find(run(a, q), d - 1); if (r) return [[n, q], ...r]; } return null; };
+    let path = null; for (let d = 0; d <= 2 && !path; d++) path = find(st, d);
+    if (!path) return null;
+    path.forEach(([n, q]) => { out.push({ stage:k, name:ALG[n][0], moves:q.split(" "), from:st.slice() }); st = run(st, q); });
+  }
+  const u = U4a.find(v => isSolved(run(st, v))); if (u) out.push({ stage:3, name:"U", moves:[u], from:st.slice() });
+  return out;
+}
+const api = { advanced, solve, solvedLabels, run, isSolved, S, IDX, K };
 (typeof window !== "undefined" ? window : module.exports).CubeSolver = api;
 if (typeof module !== "undefined") module.exports = api;
 })();

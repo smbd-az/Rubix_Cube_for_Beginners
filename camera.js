@@ -33,15 +33,20 @@ const startB = btn(T("Start camera", "Camera চালু করুন"), "cta",
 const handB = btn(T("Enter colours by hand", "হাতে রং দিন"), "mini", () => { stop(); net = Object.fromEntries(ORDER.map(f => [f, Array.from({ length: 9 }, (_, i) => i === 4 ? f : "?")])); drawNet(); });
 snapB.hidden = stopB.hidden = true; wrap.hidden = true;
 
+function guideCube(front, top) {
+  const side = (o, u, v, centre) => [0,1,2].flatMap(i => [0,1,2].map(j => { const P = (a, b) => [o[0] + u[0]*a + v[0]*b, o[1] + u[1]*a + v[1]*b];
+    return `<polygon points="${[P(i,j), P(i+1,j), P(i+1,j+1), P(i,j+1)]}" fill="${i === 1 && j === 1 && centre ? centre : "#8a909c"}" stroke="#16181d" stroke-width="2.5" stroke-linejoin="round"/>`; })).join("");
+  return `<svg viewBox="0 0 130 136">${side([8,50], [26,0], [0,26], front)}${side([8,50], [26,0], [12,-13], top)}${side([86,50], [12,-13], [0,26])}</svg>`;
+}
 function steps() {
   const f = ORDER[Math.min(cur, 5)];
-  stepBox.innerHTML = cur > 5 ? `<strong>${T("All six faces are done", "ছয়টি face-ই হয়ে গেছে")}</strong>` : `<strong>${T(`Photo ${cur + 1} of 6: ${NAME[f][0]}`, `ছবি ${"১২৩৪৫৬"[cur]}/৬: ${NAME[f][1]}`)}</strong><p>${T(...HOW[f])}</p><div class="cguide"><i style="background:${SHOW[{ U:"B", D:"F" }[f] || "U"]}"></i><small>${T("This centre is above", "এই center উপরে থাকবে")}</small><div>${Array.from({ length: 9 }, (_, k) => `<b${k === 4 ? ` style="background:${SHOW[f]}"` : ""}></b>`).join("")}</div><small>${T("The camera sees this centre", "Camera এই center দেখবে")}</small></div>`;
+  stepBox.innerHTML = cur > 5 ? `<strong>${T("All six faces are done", "ছয়টি face-ই হয়ে গেছে")}</strong>` : `<strong>${T(`Photo ${cur + 1} of 6: ${NAME[f][0]}`, `ছবি ${"১২৩৪৫৬"[cur]}/৬: ${NAME[f][1]}`)}</strong><p>${T(...HOW[f])}</p><div class="cguide"><small>${T("Coloured centre on top goes up", "উপরের রঙিন center উপরে থাকবে")}</small>${guideCube(SHOW[f], SHOW[{ U:"B", D:"F" }[f] || "U"])}<small>${T("The front face of this picture faces the camera. Ignore all grey squares.", "ছবির সামনের পাশটি camera-র দিকে থাকবে। ধূসর ঘরগুলো দেখার দরকার নেই।")}</small></div>`;
 }
-async function start() {
+async function start(keep) {
   if (!navigator.mediaDevices?.getUserMedia) { msg.innerHTML = T("This browser cannot use the camera here. Use “Enter colours by hand”. The camera needs the https address of your site.", "এই browser-এ এখানে camera ব্যবহার করা যাচ্ছে না। “হাতে রং দিন” ব্যবহার করুন। Camera-র জন্য আপনার site-এর https ঠিকানা লাগে।"); return; }
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } }, audio: false });
-    video.srcObject = stream; await video.play(); wrap.hidden = false; snapB.hidden = stopB.hidden = false; startB.hidden = true; msg.textContent = ""; samples = {}; net = null; cur = 0; steps(); drawStrip(); netBox.innerHTML = result.innerHTML = "";
+    video.srcObject = stream; await video.play(); wrap.hidden = false; snapB.hidden = stopB.hidden = false; startB.hidden = true; msg.textContent = ""; if (keep !== true) { samples = {}; cur = 0; } net = null; steps(); drawStrip(); netBox.innerHTML = result.innerHTML = "";
   } catch { msg.innerHTML = T("The camera was not allowed. You can allow it in your browser settings, or use “Enter colours by hand”.", "Camera-র অনুমতি দেওয়া হয়নি। Browser settings থেকে অনুমতি দিতে পারেন, অথবা “হাতে রং দিন” ব্যবহার করুন।"); }
 }
 function stop() { stream?.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; wrap.hidden = snapB.hidden = stopB.hidden = true; startB.hidden = false; }
@@ -50,18 +55,36 @@ new MutationObserver(() => { if (section.hidden) stop(); }).observe(section, { a
 function snap() { // keep only the 9 average colours, then wipe the picture
   const vw = video.videoWidth, vh = video.videoHeight; if (!vw) return;
   const c = document.createElement("canvas"); c.width = vw; c.height = vh; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(video, 0, 0);
-  const S = Math.min(vw, vh) * .8, x0 = (vw - S) / 2, y0 = (vh - S) / 2, cell = S / 3, h = cell * .2, out = [];
+  const S = Math.min(vw, vh) * .8, x0 = (vw - S) / 2, y0 = (vh - S) / 2, cell = S / 3, h = cell * .2, out = [], spread = [];
   for (let r = 0; r < 3; r++) for (let k = 0; k < 3; k++) {
     const d = g.getImageData(x0 + k*cell + cell/2 - h, y0 + r*cell + cell/2 - h, 2*h, 2*h).data, n = d.length / 4, s = [0, 0, 0];
     for (let q = 0; q < d.length; q += 4) { s[0] += d[q]; s[1] += d[q+1]; s[2] += d[q+2]; }
     out.push(s.map(v => v / n));
+    let m = 0, m2 = 0; for (let q = 0; q < d.length; q += 4) { const l = (d[q] + d[q+1] + d[q+2]) / 3; m += l; m2 += l * l; } spread.push(Math.sqrt(Math.max(0, m2 / n - (m / n) ** 2)));
   }
-  c.width = c.height = 0; samples[ORDER[Math.min(cur, 5)]] = out; if (cur < 5) cur++; else { cur = 6; stop(); }
-  steps(); drawStrip(); if (ORDER.every(f => samples[f])) classify();
+  c.width = c.height = 0;
+  const f = ORDER[Math.min(cur, 5)], why = poor(out, spread, f);
+  if (!why) return accept(f, out);
+  msg.innerHTML = `<span class="warn retake"><b>${T("Please take this photo again.", "এই ছবিটি আবার তুলুন।")}</b> ${why}</span>`;
+  const b = make("button", "mini", T("I checked it, use this photo", "মিলিয়ে দেখেছি, এই ছবিই নিন"), msg); b.type = "button"; b.onclick = () => accept(f, out);
+  msg.scrollIntoView({ block:"nearest", behavior:"smooth" });
+}
+const INK = { F:["blue","নীল"], R:["red","লাল"], B:["green","সবুজ"], L:["orange","কমলা"], U:["yellow","হলুদ"], D:["white","সাদা"] };
+const seen = ([, a, b]) => { if (Math.hypot(a, b) < 25) return "D"; const h = (Math.atan2(b, a) * 180 / Math.PI + 360) % 360; return h < 45 || h >= 330 ? "R" : h < 75 ? "L" : h < 115 ? "U" : h < 210 ? "B" : "F"; };
+function poor(out, spread, f) { // why a photo cannot be trusted, or nothing
+  const all = out.map(lab), mid = all.map(x => x[0]).sort((a, b) => a - b)[4], got = seen(all[4]);
+  if (mid < 22) return T("It is too dark. Move to brighter light.", "খুব অন্ধকার। বেশি আলোতে যান।");
+  if (spread.filter(v => v > 48).length > 2) return T("The squares are not on the stickers, or light is reflecting. Line up the cube and hold it still.", "Square-গুলো sticker-এর উপর ঠিকমতো নেই, বা আলো প্রতিফলিত হচ্ছে। Cube মিলিয়ে স্থির রাখুন।");
+  if (got !== f) return T(`The middle sticker looks ${INK[got][0]}, but this photo needs the ${INK[f][0]} centre. Compare with the guide picture and avoid coloured lamps.`, `মাঝের sticker ${INK[got][1]} দেখাচ্ছে, কিন্তু এই ছবিতে ${INK[f][1]} center দরকার। নমুনা ছবির সঙ্গে মিলিয়ে দেখুন, রঙিন আলো এড়ান।`);
+}
+function accept(f, out) {
+  msg.textContent = ""; samples[f] = out;
+  const k = ORDER.findIndex(x => !samples[x]); cur = k < 0 ? 6 : k; if (k < 0) stop();
+  steps(); drawStrip(); if (k < 0) classify();
 }
 function drawStrip() {
   strip.innerHTML = ORDER.map(f => `<div class="camface"><small>${T(...NAME[f])}</small><div class="cf3">${(samples[f] || Array(9).fill(null)).map(v => `<i style="background:${v ? `rgb(${v.map(Math.round)})` : "transparent"}"></i>`).join("")}</div>${samples[f] ? `<button type="button" class="mini" data-f="${f}">${T("Retake", "আবার তুলুন")}</button>` : ""}</div>`).join("");
-  strip.querySelectorAll("[data-f]").forEach(b => b.onclick = async () => { cur = ORDER.indexOf(b.dataset.f); net = null; netBox.innerHTML = result.innerHTML = ""; delete samples[b.dataset.f]; steps(); drawStrip(); if (!stream) await start(); cur = ORDER.indexOf(b.dataset.f); steps(); });
+  strip.querySelectorAll("[data-f]").forEach(b => b.onclick = async () => { cur = ORDER.indexOf(b.dataset.f); net = null; netBox.innerHTML = result.innerHTML = ""; delete samples[b.dataset.f]; steps(); drawStrip(); if (!stream) await start(true); cur = ORDER.indexOf(b.dataset.f); steps(); });
 }
 // colours are matched to the six centre stickers, so any colour scheme works
 const lab = ([r, g, b]) => { const f = v => { v /= 255; return v > .04045 ? ((v + .055) / 1.055) ** 2.4 : v / 12.92; }, [R, G, B] = [f(r), f(g), f(b)],
@@ -95,12 +118,15 @@ function show3D() {
   const map = {}; ORDER.forEach(f => net[f].forEach((l, i) => { const [p, n] = keyOf(f, i); map[p + "|" + n] = SHOW[l]; }));
   showCube(map, ["Your cube, as you photographed it. Drag it to see every side.", "আপনার ছবি-তোলা cube। সব পাশ দেখতে টেনে ঘোরান।"]); stage.classList.add("open");
 }
+let brush = null;
 function drawNet() {
+  setTimeout(() => netBox.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { brush = b.dataset.p; netBox.querySelectorAll("[data-p]").forEach(x => x.setAttribute("aria-pressed", x === b)); }));
   const pos = { U:[1, 4], L:[4, 1], F:[4, 4], R:[4, 7], B:[4, 10], D:[7, 4] };
-  netBox.innerHTML = `<small>${T("Tap any wrong sticker to change its colour.", "ভুল sticker চাপ দিয়ে রং বদলান।")}</small><div class="net">${ORDER.map(f => `<div class="nf" data-n="${say(...NAME[f])}" style="grid-row:${pos[f][0]} / span 3;grid-column:${pos[f][1]} / span 3">${net[f].map((l, i) => `<button type="button" data-c="${f}${i}" style="background:${SHOW[l] || "#9aa0aa"}">${l === "?" ? "?" : ""}</button>`).join("")}</div>`).join("")}</div>`;
-  netBox.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { const f = b.dataset.c[0], i = +b.dataset.c.slice(1); if (i === 4) return; net[f][i] = LABELS[(LABELS.indexOf(net[f][i]) + 1) % 6]; b.style.background = SHOW[net[f][i]]; b.textContent = ""; check(); });
+  netBox.innerHTML = `<small>${T("Pick a colour, then tap each square that has it.", "একটি রং বেছে নিন, তারপর যে ঘরগুলোতে সেই রং আছে সেগুলো চাপুন।")}</small><div class="palette">${[...LABELS].map(l => `<button type="button" data-p="${l}" aria-pressed="${l === brush}"><i style="background:${SHOW[l]}"></i>${T(...INK[l])}</button>`).join("")}</div><div class="net">${ORDER.map(f => `<div class="nf" data-n="${say(...NAME[f])}" style="grid-row:${pos[f][0]} / span 3;grid-column:${pos[f][1]} / span 3">${net[f].map((l, i) => `<button type="button" data-c="${f}${i}" style="background:${SHOW[l] || "#9aa0aa"}">${l === "?" ? "?" : ""}</button>`).join("")}</div>`).join("")}</div>`;
+  netBox.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { const f = b.dataset.c[0], i = +b.dataset.c.slice(1); if (i === 4) return; net[f][i] = brush || LABELS[(LABELS.indexOf(net[f][i]) + 1) % 6]; b.style.background = SHOW[net[f][i]]; b.textContent = ""; check(); });
   check();
 }
+const STAGE = [["Yellow cross","Yellow cross"], ["Turn all yellow up","সব yellow উপরে আনা"], ["Place the corners","Corner জায়গায় বসানো"], ["Place the edges","Edge জায়গায় বসানো"]];
 const STEPS = [["White cross", "White Cross"], ["White corners", "White Corners"], ["Middle layer edges", "মাঝের Layer-এর Edge"], ["Yellow cross", "Yellow Cross"], ["Align yellow edges", "Yellow Edge মেলানো"], ["Position yellow corners", "Yellow Corner জায়গায় বসানো"], ["Finish the last corners", "শেষ Corner-গুলো সঠিকভাবে বসানো"]];
 const stateMap = arr => Object.fromEntries(CubeSolver.S.map(([p, n], i) => [CubeSolver.K(p, n), SHOW[arr[i]]]));
 function solveIt() {
@@ -113,8 +139,22 @@ function solveIt() {
     html += `<h3>${T(`Step ${k + 1}: ${en}`, `ধাপ ${"১২৩৪৫৬৭"[k]}: ${bn}`)}</h3>` + list.map((c, j) => `<div class="solvechunk"><strong>${T(...c.title)}</strong><div class="seq">${c.moves.map(m => chip(m)).join("")}</div><button type="button" class="cta" data-s="${plan.indexOf(c)}">${T("Show on my cube", "আমার cube-এ দেখান")}</button></div>`).join("");
   });
   html += `<div class="card"><strong>${T(`Total: ${total} moves`, `মোট: ${total}টি চাল`)}</strong><p>${T("This is a long way, because this guide teaches the clearest method, not the shortest. Faster methods need more formulas to learn. Experts using CFOP often finish in roughly 50 to 60 moves, and computer solvers can solve any cube in 20 moves or fewer. Learn the basics here first and let them become natural. Then the advanced methods will work best for you.", "এটি লম্বা পথ, কারণ এই গাইড সবচেয়ে ছোট নয়, সবচেয়ে পরিষ্কার method শেখায়। দ্রুততর method শিখতে আরও বেশি formula লাগে। CFOP ব্যবহার করে বিশেষজ্ঞরা সাধারণত মোটামুটি 50 থেকে 60 চালে শেষ করেন, আর computer solver যেকোনো cube 20 চাল বা তার কমে সমাধান করে। আগে এখানকার মূল পদ্ধতি শিখে সেটা স্বাভাবিক হতে দিন। তারপর উন্নত method-গুলো আপনার জন্য সবচেয়ে ভালো কাজ করবে।")}</p></div>`;
+  const base = plan.find(c => c.step > 3), fast = base && CubeSolver.advanced(base.from);
+  if (fast) {
+    const sum = list => list.reduce((n, c) => n + c.moves.length, 0), before = sum(plan.filter(c => c.step > 3)), after = sum(fast);
+    html += `<h3>${T("Another way, with harder formulas", "আরেকটি পথ, কঠিন formula দিয়ে")}</h3><p class="tip">${T("Steps 1 to 3 stay the same. These formulas then finish the last layer.", "ধাপ ১ থেকে ৩ একই থাকবে। তারপর এই formula-গুলো শেষ layer শেষ করে।")} ${T(`Last layer: ${after} moves this way, ${before} moves the basic way.`, `শেষ layer: এই পথে ${after}টি চাল, মূল পথে ${before}টি।`)}</p>`
+      + fast.map(c => `<div class="solvechunk"><strong>${T(...STAGE[c.stage])}: ${c.name}</strong><div class="seq">${c.moves.map(m => chip(m)).join("")}</div><button type="button" class="cta" data-s="${plan.push(c) - 1}">${T("Show on my cube", "আমার cube-এ দেখান")}</button></div>`).join("")
+      + `<p class="card">${T("Learn the basic method perfectly first and get a feel for how pieces move. Then advanced formulas will work best for you.", "আগে মূল পদ্ধতি পুরোপুরি শিখুন এবং piece কীভাবে সরে তা বুঝুন। তারপর উন্নত formula সবচেয়ে ভালো কাজ করবে।")}</p>`;
+  }
+  html += `<h3>${T("The computer's short answer", "Computer-এর ছোট সমাধান")}</h3><p class="tip">${T("A computer searches a huge number of positions to find about 20 moves. This is not a method to memorise. Try solving it yourself first.", "Computer অসংখ্য অবস্থা খুঁজে প্রায় ২০ চালের পথ বের করে। এটি মুখস্থ করার method নয়। আগে নিজে সমাধানের চেষ্টা করুন।")}</p><button type="button" class="cta" id="shortb">${T("Work it out (a few seconds)", "হিসাব করুন (কয়েক সেকেন্ড)")}</button><div id="shortbox"></div>`;
   solveBox.innerHTML = ok ? html : `<div class="warn">${T("Something went wrong while solving. Please check the colours again.", "সমাধান করার সময় কিছু ভুল হয়েছে। রংগুলো আবার মিলিয়ে দেখুন।")}</div>`;
   solveBox.scrollIntoView({ behavior:"smooth" });
+  const sb = solveBox.querySelector("#shortb"), out = solveBox.querySelector("#shortbox");
+  if (sb) sb.onclick = () => { sb.disabled = true; sb.innerHTML = T("Calculating…", "হিসাব চলছে…"); setTimeout(() => {
+    const m = CubeShort(labels); sb.hidden = true;
+    out.innerHTML = `<div class="solvechunk"><strong>${T(`${m.length} moves`, `${m.length}টি চাল`)}</strong><div class="seq">${m.map(x => chip(x)).join("")}</div><button type="button" class="cta">${T("Show on my cube", "আমার cube-এ দেখান")}</button></div>`;
+    out.querySelector("button").onclick = () => { customStart({ ops:[], map:stateMap(labels), level:0, quiet:true }); load(m.join(" ")); stage.classList.add("open"); };
+  }, 60); };
   solveBox.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { const c = plan[+b.dataset.s]; customStart({ ops: [], map: stateMap(c.from), level: 0, quiet: true }); load(c.moves.join(" ")); stage.classList.add("open"); });
 }
 box.feed = rgb => { samples = rgb; classify(rgb); }; // used by the automatic tests

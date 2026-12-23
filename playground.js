@@ -36,5 +36,7 @@ function paint() {
   undoText.innerHTML = `<small>${T("To go back, do these moves", "ফিরে যেতে এই চালগুলো করুন")}</small><div class="seq">${chips(inverse(tokens()))}</div>`;
   ok.disabled = undo.disabled = !seq.length;
 }
+const kb = make("div", "kb"); view.after(kb); kb.append(...box.querySelectorAll(":scope > .pggroup"), mods, acts);
+ok.classList.add("pgok"); kb.after(ok);
 paint();
 })();
