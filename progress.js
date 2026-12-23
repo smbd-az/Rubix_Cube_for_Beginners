@@ -4,6 +4,7 @@ const KEY = "cube-progress";
 let db = { marks:{}, runs:[], current:null };
 try { Object.assign(db, JSON.parse(localStorage.getItem(KEY))); } catch {}
 if (db.current && Date.now() - db.current.last > 36e5) db.current = null; // forget a solve idle for over an hour
+for (const k of Object.keys(db.marks)) { const n = k.replace(/Shape (\d): (?!Creating)/, "Shape $1: Creating "); if (n !== k) { db.marks[n] = db.marks[k]; delete db.marks[k]; } }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} };
 const T = (en, bn) => `<span class="ui has-bn"><span class="en">${en}</span><span class="bn">${bn}</span></span>`;
 const pick = (en, bn) => document.body.dataset.lang === "bn" ? bn : en;
@@ -21,7 +22,7 @@ const WHY = {
   case: ["Picked the wrong case", "ভুল ক্ষেত্র বেছেছি", "Open that step and tap each case to compare them.", "ধাপটি খুলে প্রতিটি ক্ষেত্র চেপে তুলনা করুন।"],
   forgot: ["Forgot the formula", "সূত্র ভুলে গেছি", "Repeat that one formula ten times with the demo.", "ডেমোর সঙ্গে ওই সূত্রটি দশবার করুন।"],
   lost: ["Lost my place mid-formula", "সূত্রের মাঝে খেই হারিয়েছি", "Use Back and Next to go one move at a time.", "আগের চাল ও পরের চাল দিয়ে একটি একটি করে করুন।"],
-  piece: ["A piece was twisted or flipped by hand", "কোনো পিস হাতে ভুলভাবে ঘোরানো বা উল্টানো ছিল", "Read the impossible-cube fixes in Quick reference.", "দ্রুত রেফারেন্সে অসম্ভব কিউবের সমাধান পড়ুন।"],
+  piece: ["A piece was twisted or flipped by hand", "কোনো পিস হাতে ভুলভাবে ঘোরানো বা উল্টানো ছিল", "Read the impossible-cube fixes in More useful things to know.", "“আরও কিছু জেনে রাখুন” অংশে অসম্ভব কিউবের সমাধান পড়ুন।"],
   unsure: ["Not sure", "নিশ্চিত নই", "Go slowly and check the cube after every formula.", "ধীরে করুন, প্রতিটি সূত্রের পরে কিউব মিলিয়ে দেখুন।"]
 };
 

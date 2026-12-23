@@ -35,7 +35,7 @@ snapB.hidden = stopB.hidden = true; wrap.hidden = true;
 
 function steps() {
   const f = ORDER[Math.min(cur, 5)];
-  stepBox.innerHTML = cur > 5 ? `<strong>${T("All six faces are done", "ছয়টি face-ই হয়ে গেছে")}</strong>` : `<strong>${T(`Photo ${cur + 1} of 6: ${NAME[f][0]}`, `ছবি ${"১২৩৪৫৬"[cur]}/৬: ${NAME[f][1]}`)}</strong><p>${T(...HOW[f])}</p>`;
+  stepBox.innerHTML = cur > 5 ? `<strong>${T("All six faces are done", "ছয়টি face-ই হয়ে গেছে")}</strong>` : `<strong>${T(`Photo ${cur + 1} of 6: ${NAME[f][0]}`, `ছবি ${"১২৩৪৫৬"[cur]}/৬: ${NAME[f][1]}`)}</strong><p>${T(...HOW[f])}</p><div class="cguide"><i style="background:${SHOW[{ U:"B", D:"F" }[f] || "U"]}"></i><small>${T("This centre is above", "এই center উপরে থাকবে")}</small><div>${Array.from({ length: 9 }, (_, k) => `<b${k === 4 ? ` style="background:${SHOW[f]}"` : ""}></b>`).join("")}</div><small>${T("The camera sees this centre", "Camera এই center দেখবে")}</small></div>`;
 }
 async function start() {
   if (!navigator.mediaDevices?.getUserMedia) { msg.innerHTML = T("This browser cannot use the camera here. Use “Enter colours by hand”. The camera needs the https address of your site.", "এই browser-এ এখানে camera ব্যবহার করা যাচ্ছে না। “হাতে রং দিন” ব্যবহার করুন। Camera-র জন্য আপনার site-এর https ঠিকানা লাগে।"); return; }
@@ -97,7 +97,7 @@ function show3D() {
 }
 function drawNet() {
   const pos = { U:[1, 4], L:[4, 1], F:[4, 4], R:[4, 7], B:[4, 10], D:[7, 4] };
-  netBox.innerHTML = `<small>${T("Tap any wrong sticker to change its colour.", "ভুল sticker চাপ দিয়ে রং বদলান।")}</small><div class="net">${ORDER.map(f => `<div class="nf" style="grid-row:${pos[f][0]} / span 3;grid-column:${pos[f][1]} / span 3">${net[f].map((l, i) => `<button type="button" data-c="${f}${i}" style="background:${SHOW[l] || "#9aa0aa"}">${l === "?" ? "?" : ""}</button>`).join("")}</div>`).join("")}</div>`;
+  netBox.innerHTML = `<small>${T("Tap any wrong sticker to change its colour.", "ভুল sticker চাপ দিয়ে রং বদলান।")}</small><div class="net">${ORDER.map(f => `<div class="nf" data-n="${say(...NAME[f])}" style="grid-row:${pos[f][0]} / span 3;grid-column:${pos[f][1]} / span 3">${net[f].map((l, i) => `<button type="button" data-c="${f}${i}" style="background:${SHOW[l] || "#9aa0aa"}">${l === "?" ? "?" : ""}</button>`).join("")}</div>`).join("")}</div>`;
   netBox.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { const f = b.dataset.c[0], i = +b.dataset.c.slice(1); if (i === 4) return; net[f][i] = LABELS[(LABELS.indexOf(net[f][i]) + 1) % 6]; b.style.background = SHOW[net[f][i]]; b.textContent = ""; check(); });
   check();
 }
@@ -105,7 +105,7 @@ const STEPS = [["White cross", "White Cross"], ["White corners", "White Corners"
 const stateMap = arr => Object.fromEntries(CubeSolver.S.map(([p, n], i) => [CubeSolver.K(p, n), SHOW[arr[i]]]));
 function solveIt() {
   const labels = Array(54); ORDER.forEach(f => net[f].forEach((l, i) => { const [p, n] = keyOf(f, i); labels[CubeSolver.IDX[p + "|" + n]] = l; }));
-  let plan; try { plan = CubeSolver.solve(labels); } catch { solveBox.innerHTML = `<div class="warn">${T("Sorry, this cube could not be solved. Please check the colours again.", "দুঃখিত, এই cube সমাধান করা গেল না। রংগুলো আবার মিলিয়ে দেখুন।")}</div>`; return; }
+  let plan; try { plan = CubeSolver.solve(labels); } catch { solveBox.innerHTML = `<div class="warn">${T("Sorry, this cube could not be solved. Please check the colours again.", "দুঃখিত, এই cube সমাধান করা গেল না। রংগুলো আবার মিলিয়ে দেখুন।")}</div>`; solveBox.scrollIntoView({ behavior:"smooth" }); return; }
   const ok = plan.pop().solved, total = plan.reduce((n, c) => n + c.moves.length, 0);
   let html = `<p class="tip">${T("Try each step on your own cube first. Use this only when you are stuck. Each step has a button that plays it from your own cube's position.", "আগে প্রতিটি ধাপ নিজের cube-এ চেষ্টা করুন। আটকে গেলেই শুধু এটি দেখুন। প্রতিটি ধাপে একটি button আছে, যা আপনার cube-এর অবস্থান থেকে ধাপটি চালিয়ে দেখায়।")}</p>`;
   STEPS.forEach(([en, bn], k) => {
@@ -114,8 +114,10 @@ function solveIt() {
   });
   html += `<div class="card"><strong>${T(`Total: ${total} moves`, `মোট: ${total}টি চাল`)}</strong><p>${T("This is a long way, because this guide teaches the clearest method, not the shortest. Faster methods need more formulas to learn. Experts using CFOP often finish in roughly 50 to 60 moves, and computer solvers can solve any cube in 20 moves or fewer. Learn the basics here first and let them become natural. Then the advanced methods will work best for you.", "এটি লম্বা পথ, কারণ এই গাইড সবচেয়ে ছোট নয়, সবচেয়ে পরিষ্কার method শেখায়। দ্রুততর method শিখতে আরও বেশি formula লাগে। CFOP ব্যবহার করে বিশেষজ্ঞরা সাধারণত মোটামুটি 50 থেকে 60 চালে শেষ করেন, আর computer solver যেকোনো cube 20 চাল বা তার কমে সমাধান করে। আগে এখানকার মূল পদ্ধতি শিখে সেটা স্বাভাবিক হতে দিন। তারপর উন্নত method-গুলো আপনার জন্য সবচেয়ে ভালো কাজ করবে।")}</p></div>`;
   solveBox.innerHTML = ok ? html : `<div class="warn">${T("Something went wrong while solving. Please check the colours again.", "সমাধান করার সময় কিছু ভুল হয়েছে। রংগুলো আবার মিলিয়ে দেখুন।")}</div>`;
+  solveBox.scrollIntoView({ behavior:"smooth" });
   solveBox.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { const c = plan[+b.dataset.s]; customStart({ ops: [], map: stateMap(c.from), level: 0, quiet: true }); load(c.moves.join(" ")); stage.classList.add("open"); });
 }
 box.feed = rgb => { samples = rgb; classify(rgb); }; // used by the automatic tests
+box.append(solveBox);
 steps();
 })();

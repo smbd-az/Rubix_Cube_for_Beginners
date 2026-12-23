@@ -32,24 +32,24 @@ This is a complete step-by-step guide to solving the 3x3 Rubik's Cube. The short
 - If the cube refuses to solve, check for pieces that are physically twisted or flipped.
 ! Do this physical flipped-piece check only when the cube cannot be solved by these rules **even though you made no mistake**.
 ## Notation
-Each letter means turning that face **90° clockwise, as if you are looking straight at that face**.
+Each letter means one quarter turn (90°) of that face. **Without a prime, when you look straight at that face, its top goes to your right.**
 ### Basic necessary notations
-- **R (Right):** turn the right face clockwise as you look at it (it moves away from you, up).
-- **L (Left):** turn the left face clockwise as you look at it (it moves towards you, down).
-- **U (Up):** turn the top face clockwise as you look at it from above. The top-front edge moves to the left.
-- **D (Down):** turn the bottom face clockwise as you look at it from below. The bottom-front edge moves to the right.
-- **F (Front):** turn the front face clockwise, like turning a steering wheel to the right.
-- **B (Back):** turn the back face clockwise as you look at it from behind. Seen from the front, the top-back edge moves to the left.
-- **Prime ('):** turn the face 90° anti-clockwise, the opposite way. R' goes down, U' goes right and F' turns left.
+- **R (Right):** the right side goes up (away from you).
+- **L (Left):** the left side comes down (towards you).
+- **U (Up):** the top layer turns to your left.
+- **D (Down):** the bottom layer turns to your right.
+- **F (Front):** the front face turns to your right, like turning a steering wheel to the right.
+- **B (Back):** seen from the front, the top of the back face goes to your left.
+- **Prime ('):** the same quarter turn the opposite way. R' goes down, U' goes to your right and F' turns to your left.
 - **Number 2:** turn the face twice (180°), in either direction, for example R2, U2 or F2.
 **Memory aids** (a prime reverses each one):
 - **R** rises and **L** lowers.
 - **U** goes left and **D** goes right.
-- **F** follows the clock, and **B** goes against it (as seen from the front).
+- **F** turns to your right, and at the top **B** goes to your left (as seen from the front).
 Tap any turn to see it on the cube.
 @turns
 ### Whole-cube rotations
-- **y:** turn the whole cube clockwise as seen from above. The right face comes to the front and the front moves to the left.
+- **y:** turn the whole cube to your left. The right face comes to the front and the front moves to the left.
 - **y':** the opposite. The left face comes to the front and the front moves to the right.
 ### Right-hand trigger
 A trigger is a short move that you repeat quickly with one hand, like pulling a trigger. This one is done with the right hand: right up, top left, right down, top right.
@@ -58,7 +58,7 @@ A trigger is a short move that you repeat quickly with one hand, like pulling a 
 The mirror image of the right-hand trigger, done with the left hand: left up, top right, left down, top left.
 = L' U' L U
 ### Cross sandwich
-The right-hand trigger sits between F and F', like a filling between two slices of bread. That is why it is called a sandwich. You use it to make the yellow cross: front clockwise, right-hand trigger, front anti-clockwise.
+The right-hand trigger sits between F and F', like a filling between two slices of bread. That is why it is called a sandwich. You use it to make the yellow cross: front turns to your right, right-hand trigger, front turns back to your left.
 = F R U R' U' F'
 ### Sune (edge cycle)
 Sune is a traditional nickname from the cubing community, like a person's name. It describes nothing, so simply learn it as a label. You use it to align the yellow edges: right up, top left, right down, top left, right up, top twice, right down.
@@ -90,13 +90,13 @@ A standard 3x3 cube has **26 physical pieces** of three types. Every step depend
 - **Edges (12, two stickers each):** in the middle of each of the 12 edges, between two neighbouring centres. An edge never touches a corner. It belongs between the two centres that match its stickers: a red-blue edge goes between the red centre and the blue centre.
 - **Corners (8, three stickers each):** at the 8 outer corners, where three faces meet. A corner belongs where its three matching centres meet: a white-red-blue corner goes where the white, red and blue centres meet.
 ### Why piece type matters in every step
-- **Step 1:** you move white edges (2 stickers) next to the white centre and the matching side centres.
-- **Step 2:** you move white corners (3 stickers) into the slots between their 3 matching centres.
-- **Step 3:** you take edges from the top layer that have no yellow and place them in the middle layer, between the two matching side centres.
-- **Step 4:** you ignore all 8 corners (especially the 4 top ones). You look only at the yellow centre and the 4 top edges around it.
-- **Step 5:** you still ignore the top corners. You check only the side colour of each yellow edge against the centre below it.
-- **Step 6:** you check whether each of the 4 top corners sits between its 3 matching centres (yellow plus two side centres), no matter which way its yellow sticker faces.
-- **Step 7:** you twist the corners one at a time in the front-right-top slot until every yellow sticker faces up.
+- **Step 1:** white edges (2 colours) go around the white centre, matching the side centres.
+- **Step 2:** white corners (3 colours) go between their 3 matching centres.
+- **Step 3:** top edges with no yellow go to the middle layer, between the 2 matching centres.
+- **Step 4:** look only at the 4 top edges. Ignore all corners.
+- **Step 5:** match the side colour of each yellow edge with the centre below it.
+- **Step 6:** check each top corner sits between its 3 centres. Yellow may face any way.
+- **Step 7:** turn yellow up, one corner at a time, at front-right-top.
 ## Step 1: White cross
 Your goal is to place the 4 white edges around the white centre. The side colour of each edge must also match the centre next to it (red, blue, orange or green). There is no formula to memorise here. Work on one edge at a time.
 ### 1A. White edge in the top or middle layer
@@ -148,19 +148,19 @@ Use the same 3A formula again. First take one of the two wrong edges out. Insert
 ! Pick only top edges with **no yellow at all**. You cannot swap two middle edges in one go: always take one out first.
 ## Step 4: Yellow cross
 White stays on the bottom and yellow is on top. Look straight down and **ignore all 4 corners**. Look only at the yellow centre and the 4 edges around it. You will see one of four shapes. If you see anything else, check Steps 1 to 3 again.
-### Shape 1: Dot (no yellow edges up)
-Hold any side in front and do the cross sandwich. This turns the Dot into an L-shape. Then turn U until the L-shape sits at 9 and 12 o'clock, and continue with Shape 2.
+### Shape 1: Creating Dot (no yellow edges up)
+You do not make the Dot on purpose: you may simply start with it. Hold any side in front and do the cross sandwich. This turns the Dot into an L-shape. Then turn U until the L-shape sits at 9 and 12 o'clock, and continue with Shape 2.
 = F R U R' U' F' | F R U R' U' F' U2 F R U R' U' F' F R U R' U' F'
-### Shape 2: L-shape (2 adjacent edges)
+### Shape 2: Creating L-shape (2 adjacent edges)
 Turn U until the two yellow edges sit at 9 and 12 o'clock (pointing left and back, not front-right). Then choose one of two paths.
 **To use the shortcut and go straight to the cross:** do this once.
 = F U R U' R' F'
 **If you do not use the shortcut, take the standard path:** do the cross sandwich once. This gives you a line from 9 to 3 o'clock (if it is not horizontal, turn U until it is). Then do the cross sandwich once more.
 = F R U R' U' F' | F R U R' U' F' x2
-### Shape 3: Line (2 opposite edges)
+### Shape 3: Creating Line (2 opposite edges)
 Turn U until the line runs from left to right (9 to 3 o'clock), then do the cross sandwich once.
 = F R U R' U' F'
-### Shape 4: Cross (all 4 edges up)
+### Shape 4: Creating Cross (all 4 edges up)
 This step is complete. Go to Step 5.
 ! **Wrong L-shape angle:** if the L-shape is at the front-right instead of the back-left, neither formula will make the cross cleanly, and you can end up back at the Dot. Turn U first.
 ! **Vertical line:** if the line runs from front to back (12 to 6 o'clock), the cross sandwich will not make the cross. Turn U once first.
@@ -211,10 +211,15 @@ When the last corner is done, the lower layers fall back into place by themselve
 ! **Trap 2, rotating the cube:** never turn the whole cube in your hands between corners. Keep the front colour locked and use U.
 ! **Trap 3, temporary scramble:** the lower layers look scrambled after the first corner. Ignore them. They come back together when all the corners are done.
 ! **Trap 4, only 1 twisted corner at the very end:** no formula can fix this. That corner was physically twisted. Gently twist it by hand until yellow faces up.
-## Quick reference
+## More useful things to know
 ### Handling habits
 - Always anchor on the centre pieces, never on corners or edges, which can move.
 - Use finger tricks instead of gripping the whole cube when you can: left thumb on the front centre, left middle or ring finger on the back centre, right index finger flicks U and left index finger flicks U'.
+- Hold lightly: thumbs on the front, middle or ring fingers on the back, index fingers free above the top.
+- R and R': turn the right layer with your right wrist. L and L': use your left wrist.
+- U2: flick with the right index finger, then the right middle finger.
+- D: push the bottom layer at the back with the right ring finger. D': use the left ring finger.
+- Line up each turn fully before the next one, so the cube does not jam.
 ### Never do
 - Do not stop R' D' R D after 3 moves (at R) in Step 7. Always finish the D.
 - Do not rotate the whole cube between corners in Step 7. Turn only U.

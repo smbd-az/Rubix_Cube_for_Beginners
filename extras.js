@@ -27,7 +27,7 @@ Object.entries(SWATCH).forEach(([name, [bg, accent]]) => {
 pressed(); paintLogo();
 
 // Hero: stickers fly in and assemble, then the cube turns slowly. Tap to replay.
-const hero = make("section", "hero", `<div class="hero-scene"><div class="hero-cube"></div></div><div><h2>${T("Solve it, one calm turn at a time.","শান্তভাবে, একটি একটি চালে সমাধান করুন।")}</h2><p>${T("7 steps · 5 core sequences · 2 shortcuts","৭টি ধাপ · ৫টি মূল ক্রম · ২টি শর্টকাট")}</p><div class="actions"></div></div>`);
+const hero = make("section", "hero", `<div class="hero-scene"><div class="hero-cube"></div></div><div><h2>${T("Solve it, one calm turn at a time.","শান্তভাবে, একটি একটি চালে সমাধান করুন।")}</h2><p>${T("7 steps · 6 core sequences · 2 shortcuts","৭টি ধাপ · ৬টি মূল ক্রম · ২টি শর্টকাট")}</p><div class="actions"></div></div>`);
 $("#toc").before(hero);
 const heroCube = hero.querySelector(".hero-cube"), stickersIn = [];
 [[[1,0,0],"#cf2f38"],[[-1,0,0],"#f07d16"],[[0,-1,0],"#f7c81b"],[[0,1,0],"#f4f5f2"],[[0,0,1],"#1f5fd0"],[[0,0,-1],"#159a55"]].forEach(([n, color], f) => {
@@ -64,7 +64,7 @@ function entry(parent, alg, en, bn, white) {
 const turns = make("div", "turns", "", cheat);
 [["U","Top layer left","উপরের স্তর বামে"],["U'","Top layer right","উপরের স্তর ডানে"],["D","Bottom layer right","নিচের স্তর ডানে"],["D'","Bottom layer left","নিচের স্তর বামে"],
  ["R","Right side up","ডান পাশ উপরে"],["R'","Right side down","ডান পাশ নিচে"],["L","Left side down","বাম পাশ নিচে"],["L'","Left side up","বাম পাশ উপরে"],
- ["F","Front clockwise","সামনে ঘড়ির দিকে"],["F'","Front counter-clockwise","সামনে উল্টো দিকে"],["B","Top-back edge left","পেছনের উপরের ধার বামে"],["B'","Top-back edge right","পেছনের উপরের ধার ডানে"],
+ ["F","Front: top goes right","সামনের উপরের অংশ ডানে"],["F'","Front: top goes left","সামনের উপরের অংশ বামে"],["B","Top-back edge left","পেছনের উপরের ধার বামে"],["B'","Top-back edge right","পেছনের উপরের ধার ডানে"],
  ["y","Right face comes front","ডান পাশ সামনে আসে"],["y'","Left face comes front","বাম পাশ সামনে আসে"]].forEach(t => entry(turns, ...t));
 const group = (title, list) => { make("h3", "", title, cheat); list.forEach(x => entry(cheat, ...x)); };
 group(T("Sequences","চালের ক্রম"), [["R U R' U'","Right trigger","ডান ট্রিগার"],["L' U' L U","Left trigger","বাম ট্রিগার"],["F R U R' U' F'","Cross sandwich","ক্রস স্যান্ডউইচ"],["R U R' U R U2 R'","Sune: yellow edges","সুনে: হলুদ এজ"],["U R U' L' U R' U' L","Niklas: yellow corners","নিকলাস: হলুদ কর্নার"],["R' D' R D","Corner turner","Corner turner"],["D' R' D R x2","Shortcut: four corner turns in eight moves","চারটি corner turn আট চালে"],["F U R U' R' F'","L-shape to cross","L-আকৃতি থেকে ক্রস"]]);

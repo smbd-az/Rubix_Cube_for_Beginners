@@ -273,3 +273,22 @@ header.tuck{transform:translateY(-100%)}
 .camsolve{margin:28px 0}
 .solvechunk{margin:16px 0;padding:18px;background:var(--card);border-radius:16px;box-shadow:0 1px 4px #0002}
 .solvechunk .seq{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+.card ol{margin:12px 0 18px;padding-left:24px;line-height:1.9}
+
+.stage #now{order:-2}.stage #moves{order:-1}.stage #under{bottom:4px}
+#cube i.win{animation-iteration-count:24}
+#cube i.no{box-shadow:0 0 0 3px #111,0 0 0 7px #e5249a;outline:4px dashed #111;animation:none}
+#cube i.no::after{content:"✕";position:absolute;inset:14px;border-radius:50%;background:#fff;color:#111;font:900 20px/28px sans-serif;text-align:center}
+.looks .br{flex-basis:100%;height:0}
+.looks .goal{background:linear-gradient(135deg,#4338ca,#8b3fc7);box-shadow:0 6px 18px #4338ca44}
+#guide .newblock{margin-top:48px;padding:24px 0 0;border-top:2px solid #8884}.newblock::before{display:none}
+#guide .advx{margin:32px 0 12px;padding:18px 20px;line-height:2.4;background:var(--card);border-left:4px solid #2a9d8f;border-radius:14px}.advx::before{display:none}.advx .inl{margin:0 .15em}.advx+.defbtns{margin:0 0 36px;gap:12px}
+.same{padding:10px 14px;font-weight:800;border-left:4px solid #159a55;background:var(--card);border-radius:10px}
+.pggroup .mini,.pgmods .mini{min-width:56px;min-height:52px;box-shadow:0 3px 0 #0003}
+.pgmods{padding:14px;background:var(--card);border-radius:14px}.pgmods small{flex-basis:100%;font-weight:800}
+.pgacts .danger{padding:12px 20px;font-weight:800;border:2px solid #b4232f;color:#b4232f;background:var(--card)}.pgacts .danger.solid{color:#fff;background:#b4232f}
+.nf button{min-width:0;width:100%;height:auto;aspect-ratio:1;padding:0;font-size:.8rem;line-height:1;overflow:hidden}
+.net .nf button.bad{outline:3px solid #111;outline-offset:-3px;box-shadow:inset 0 0 0 5px #fff}.net .nf button.bad::after{content:"✕";color:#111;font-weight:900}
+@media(max-width:600px){.net{grid-template-columns:1fr 1fr;grid-template-rows:none;gap:30px 16px;padding-top:24px}.net .nf{grid-area:auto!important;position:relative}.nf::before{content:attr(data-n);position:absolute;top:-24px;left:0;font-size:.8rem}.nf button{font-size:1rem}}
+.cguide{display:grid;justify-items:center;gap:4px;margin:12px 0}.cguide i{width:44px;height:20px;border:3px solid #16181d;border-radius:5px}.cguide div{display:grid;grid-template-columns:repeat(3,34px);gap:3px;padding:4px;background:#16181d;border-radius:8px}.cguide b{height:34px;border-radius:5px;background:#777e8a}
+@media(orientation:landscape) and (max-height:560px){main .stage{width:96vw;height:96vh;height:96dvh}main .stage.open{display:grid;grid-template:"cube now" auto "cube moves" 1fr "cube controls" auto/1fr 1fr;gap:6px}.stage .scene{grid-area:cube}.stage #now{grid-area:now}.stage #moves{grid-area:moves;overflow:auto}.stage .controls{grid-area:controls}}

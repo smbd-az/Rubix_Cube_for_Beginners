@@ -5,7 +5,7 @@ const make = (tag, cls, html, parent) => { const el = document.createElement(tag
 const holder = [...document.querySelectorAll("#guide p")].find(p => p.textContent.trim() === "@playground");
 if (!holder) return;
 const box = make("div", "pg"); holder.replaceWith(box);
-let seq = [], mod = "";
+let seq = [];
 const GROUPS = [[T("Faces", "পাশ"), "U D L R F B"], [T("Turn the whole cube", "পুরো cube ঘোরানো"), "x y z"], [T("Middle layers", "মাঝের layer"), "M E S"], [T("Two layers together", "দুই layer একসঙ্গে"), "u d l r f b"]];
 // x2 is written as two x moves, because "x2" would be read as "repeat x times 2"
 const tokens = () => seq.flatMap(m => m === "x2" ? ["x", "x"] : m === "y2" ? ["y", "y"] : m === "z2" ? ["z", "z"] : [m]);
@@ -14,18 +14,16 @@ const chips = list => list.map(m => chip(m)).join("") || `<em>${T("Nothing yet. 
 
 const view = make("div", "pgview", "", box);
 const mods = make("div", "pgmods", "", box);
-[["", "Normal", "সাধারণ"], ["'", "Prime (')", "Prime (')"], ["2", "Twice (2)", "দুইবার (2)"]].forEach(([m, en, bn]) => {
-  const b = make("button", "mini", T(en, bn), mods); b.type = "button"; b.dataset.m = m;
-  b.onclick = () => { mod = m; paint(); };
-});
 GROUPS.forEach(([title, letters]) => {
   const g = make("div", "pggroup", `<small>${title}</small>`, box), row = make("div", "defbtns", "", g);
-  letters.split(" ").forEach(l => { const b = make("button", "mini", chip(l), row); b.type = "button"; b.onclick = () => { seq.push(l + mod); mod = ""; paint(); }; });
+  letters.split(" ").forEach(l => { const b = make("button", "mini", chip(l), row); b.type = "button"; b.onclick = () => { seq.push(l); paint(); }; });
 });
+mods.innerHTML = `<small>${T("Then change the last letter", "তারপর শেষ অক্ষরটি বদলান")}</small>`; box.append(mods);
+[["'", "′ Prime"], ["2", "×2"]].forEach(([m, label]) => { const b = make("button", "mini", label, mods); b.type = "button"; b.onclick = () => { if (!seq.length) return; const l = seq.pop(), base = l.replace(/['2]$/, ""); seq.push(l.endsWith(m) ? base : base + m); paint(); }; });
 const acts = make("div", "pgacts", "", box);
 const btn = (html, cls, run) => { const b = make("button", cls, html, acts); b.type = "button"; b.onclick = run; return b; };
-btn(T("⌫ Delete last", "⌫ শেষটি মুছুন"), "mini", () => { seq.pop(); paint(); });
-btn(T("Clear all", "সব মুছুন"), "mini", () => { seq = []; paint(); });
+btn(T("⌫ Delete last", "⌫ শেষটি মুছুন"), "danger", () => { seq.pop(); paint(); });
+btn(T("Clear all", "সব মুছুন"), "danger solid", () => { seq = []; paint(); });
 const ok = btn(T("OK, show it on the cube", "ঠিক আছে, cube-এ দেখান"), "cta", () => { if (busy || !seq.length) return; customStart({ ops: [], level: 0, quiet: true }); load(tokens().join(" ")); stage.classList.add("open"); });
 const undoBox = make("div", "pgundo", "", box);
 const undo = make("button", "cta alt", T("↶ Show how to undo these moves", "↶ এই চালগুলো ফেরত নেওয়া দেখান"), undoBox); undo.type = "button";
@@ -36,7 +34,6 @@ function paint() {
   view.innerHTML = `<small>${T("Your sequence", "আপনার sequence")}</small><div class="seq">${seq.length ? seq.map((m, k) => `<button type="button" class="mini" data-k="${k}">${chip(m)}</button>`).join("") : chips([])}</div>`;
   view.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { seq.splice(+b.dataset.k, 1); paint(); });
   undoText.innerHTML = `<small>${T("To go back, do these moves", "ফিরে যেতে এই চালগুলো করুন")}</small><div class="seq">${chips(inverse(tokens()))}</div>`;
-  mods.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === mod));
   ok.disabled = undo.disabled = !seq.length;
 }
 paint();
