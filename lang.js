@@ -65,5 +65,5 @@ document.addEventListener("click", e => {
   else return;
   refresh();
 });
-try { lang = localStorage.getItem("cube-lang") || "en"; serif = localStorage.getItem("cube-font") !== "sans"; } catch {}
+try { lang = localStorage.getItem("cube-lang") || (/^Asia\/(Dhaka|Kolkata|Calcutta|Karachi)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? "bn" : "en"); serif = localStorage.getItem("cube-font") !== "sans"; } catch {}
 refresh();

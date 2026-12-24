@@ -17,6 +17,12 @@ const POS = S.map(s => s[0]).filter((p, i, all) => all.findIndex(q => same(p, q)
 const solvedLabels = () => S.map(([, n]) => Object.keys(FACEN).find(l => same(FACEN[l], n)));
 const isSolved = arr => NORMALS.every(n => { const l = new Set(S.map((s, i) => same(s[1], n) ? arr[i] : null).filter(Boolean)); return l.size === 1; });
 
+function tidy(list) { // U U' cancels out, U U becomes U2
+  const out = [], amount = m => m.endsWith("2") ? 2 : m.endsWith("'") ? 3 : 1;
+  for (const [m, k] of list) { const last = out[out.length - 1];
+    if (last && last[0][0] === m[0]) { out.pop(); const t = (amount(last[0]) + amount(m)) % 4; if (t) out.push([m[0] + ["", "", "2", "'"][t], k]); } else out.push([m, k]); }
+  return out;
+}
 function solve(labels) {
   let st = labels.slice(), cur = null; const out = [];
   const lab = (p, n, a = st) => a[IDX[K(p, n)]];
@@ -26,7 +32,7 @@ function solve(labels) {
   const norms = p => NORMALS.filter(n => dot(n, p) === 1);
   const at = (p, a = st) => norms(p).map(n => [n, lab(p, n, a)]);
   const solvedPiece = (p, a = st) => at(p, a).every(([n, l]) => l === lab(n, n, a));
-  const find = ls => POS.find(p => { const c = at(p).map(x => x[1]); return c.length === ls.length && [...c].sort().join() === [...ls].sort().join(); });
+  const find = (ls, a = st) => POS.find(p => { const c = at(p, a).map(x => x[1]); return c.length === ls.length && [...c].sort().join() === [...ls].sort().join(); });
   const slot = ls => ls.map(cen).reduce((a, b) => a.map((v, j) => v + b[j]));
   const pick = (opts, ok) => { for (const o of opts) if (ok(run(st, o), o)) return o; return null; };
   const U4 = ["", "U", "U2", "U'"], Y4 = ["", "y", "y2", "y'"], yTurns = k => Y4[k];
@@ -45,19 +51,15 @@ function solve(labels) {
     let ok = false; for (let d = 1; d <= 7 && !ok; d++) { path.length = 0; ok = dfs(st, d, ""); }
     if (!ok) throw new Error("cross"); play(path.join(" "));
   }
-  // Step 2: white corners with the right-hand trigger (or its reverse)
-  const T = { "1,1": "R U R' U'", "1,-1": "B U B' U'", "-1,-1": "L U L' U'", "-1,1": "F U F' U'" };
+  // Step 2: turn the whole cube so the slot is front-right, then use only the taught formulas
+  const SEXY = "R U R' U'", toFR = pos => { let p = pos, r = 0; while (!(p[0] === 1 && p[2] === 1) && r < 4) { p = rot(p, AX.y, 90); r++; } if (r) play(yTurns(r)); };
   for (const [a, b] of [["R","F"], ["F","L"], ["L","B"], ["B","R"]]) {
-    const ls = ["D", a, b], tgt = slot(ls); if (solvedPiece(tgt)) continue;
-    let c = find(ls);
-    if (c[1] === 1) { chunk(2, `Lift the white-${CN[a]}-${CN[b]} corner out of the bottom layer`, `White-${CN[a]}-${CN[b]} corner নিচের layer থেকে তুলুন`); play(T[c[0] + "," + c[2]]); c = find(ls); }
+    const ls = ["D", a, b]; if (solvedPiece(slot(ls))) continue;
+    if (find(ls)[1] === 1) { chunk(2, `Lift the white-${CN[a]}-${CN[b]} corner out of the bottom layer`, `White-${CN[a]}-${CN[b]} corner নিচের layer থেকে তুলুন`); toFR(find(ls)); play(SEXY); }
     chunk(2, `Place the white-${CN[a]}-${CN[b]} corner`, `White-${CN[a]}-${CN[b]} corner বসান`);
-    const u = pick(U4, s => { const q = find(ls); const arr = s; const pos = POS.find(pp => { const cc = at(pp, arr).map(x => x[1]); return [...cc].sort().join() === [...ls].sort().join(); }); return pos[0] === tgt[0] && pos[2] === tgt[2]; });
-    if (u) play(u);
-    const t = T[tgt[0] + "," + tgt[2]], opts = [];
-    for (let j = 1; j <= 5; j++) opts.push(Array(j).fill(t).join(" ")); for (let j = 1; j <= 2; j++) opts.push(Array(j).fill(inv(t)).join(" "));
-    opts.sort((x, y) => x.split(" ").length - y.split(" ").length);
-    const o = pick(opts, s => solvedPiece(tgt, s)); if (!o) throw new Error("corner"); play(o);
+    toFR(slot(ls));
+    const u = pick(U4, s => String(find(ls, s)) === "1,-1,1"); if (u) play(u);
+    const o = pick([SEXY, "U R U' R'", `${SEXY} ${SEXY} ${SEXY}`], s => solvedPiece([1,1,1], s)); if (!o) throw new Error("corner"); play(o);
   }
   // Step 3: middle edges with the two insertion formulas
   const F3A = "U R U R' U' y L' U' L U", F3B = "U' L' U' L U y' R U R' U'";
@@ -114,7 +116,7 @@ function solve(labels) {
     const u = pick(U4, s => lab([1,-1,1], UN, s) !== Y); if (u) play(u);
     play(lab([1,-1,1], [1,0,0]) === Y ? "R' D' R D R' D' R D" : "D' R' D R D' R' D R");
   }
-  return out.filter(c => c.moves.length).map(c => ({ ...c, to: run(c.from, c.moves.join(" ")) })).concat([{ solved: isSolved(st) }]);
+  return out.map(c => ({ ...c, moves:tidy(c.moves.map(m => [m])).map(x => x[0]) })).filter(c => c.moves.length).map(c => ({ ...c, to: run(c.from, c.moves.join(" ")) })).concat([{ solved: isSolved(st) }]);
 }
 const U4a = ["", "U", "U2", "U'"];
 const ALG = { sand:["Cross sandwich","F R U R' U' F'"], ell:["L-shape formula","F U R U' R' F'"], sune:["Sune","R U R' U R U2 R'"], anti:["Anti-Sune","R U2 R' U' R U' R'"], h:["H formula","R U R' U R U' R' U R U2 R'"], pi:["Pi formula","R U2 R2 U' R2 U' R2 U2 R"], t:["T swap","R U R' U' R' F R2 U' R' U' R U R' F'"], y:["Y swap","F R U' R' U' R U R' F' R U R' U' R' F R F'"], ua:["Ua edge cycle","R U' R U R U R U' R' U' R2"], ub:["Ub edge cycle","R2 U R U R' U' R' U' R' U R'"] };
@@ -134,7 +136,7 @@ function advanced(st) {
   const u = U4a.find(v => isSolved(run(st, v))); if (u) out.push({ stage:3, name:"U", moves:[u], from:st.slice() });
   return out;
 }
-const api = { advanced, solve, solvedLabels, run, isSolved, S, IDX, K };
+const api = { tidy, advanced, solve, solvedLabels, run, isSolved, S, IDX, K };
 (typeof window !== "undefined" ? window : module.exports).CubeSolver = api;
 if (typeof module !== "undefined") module.exports = api;
 })();

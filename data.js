@@ -167,20 +167,20 @@ First, move the edge away from where it needs to go (U', top to the right). Do t
 ! Pick only top edges with **no yellow at all**. You cannot swap two middle edges in one go: always take one out first.
 ## Step 4: Yellow cross
 White stays on the bottom and yellow is on top. Look straight down and **ignore all 4 corners**. Look only at the yellow centre and the 4 edges around it. You will see one of four shapes. If you see anything else, check Steps 1 to 3 again.
-### Shape 1: Creating Dot (no yellow edges up)
-You do not make the Dot on purpose: you may simply start with it. Hold any side in front and do the cross sandwich. This turns the Dot into an L-shape. Then turn U until the L-shape sits at 9 and 12 o'clock, and continue with Shape 2.
+### Shape 1: If there's a yellow Dot:
+**No yellow edges face up.** Hold any side in front and do the cross sandwich. This turns the Dot into an L-shape. Then turn U until the L-shape sits at 9 and 12 o'clock, and continue with Shape 2.
 = F R U R' U' F' | F R U R' U' F' U2 F R U R' U' F' F R U R' U' F'
-### Shape 2: Creating L-shape (2 adjacent edges)
-Turn U until the two yellow edges sit at 9 and 12 o'clock (pointing left and back, not front-right). Then choose one of two paths.
+### Shape 2: If there's a yellow L-shape:
+**Two neighbouring yellow edges face up.** Turn U until the two yellow edges sit at 9 and 12 o'clock (pointing left and back, not front-right). Then choose one of two paths.
 **Shortcut (quickest):** first check that the two yellow edges are at the left and the back. Then do these 6 moves one time. The full yellow cross appears, and you can go to Step 5.
 = F U R U' R' F'
 **If you do not use the shortcut, take the standard path:** do the cross sandwich once. This gives you a line from 9 to 3 o'clock (if it is not horizontal, turn U until it is). Then do the cross sandwich once more.
 = F R U R' U' F' | F R U R' U' F' x2
-### Shape 3: Creating Line (2 opposite edges)
-Turn U until the line runs from left to right (9 to 3 o'clock), then do the cross sandwich once.
+### Shape 3: If there's a yellow Line:
+**Two opposite yellow edges face up.** Turn U until the line runs from left to right (9 to 3 o'clock), then do the cross sandwich once.
 = F R U R' U' F'
-### Shape 4: Creating Cross (all 4 edges up)
-This step is complete. Go to Step 5.
+### Shape 4: If there's a yellow Cross:
+**All 4 yellow edges face up.** This step is complete. Go to Step 5.
 ! **Wrong L-shape angle:** if the L-shape is at the front-right instead of the back-left, neither formula will make the cross cleanly, and you can end up back at the Dot. Turn U first.
 ! **Vertical line:** if the line runs from front to back (12 to 6 o'clock), the cross sandwich will not make the cross. Turn U once first.
 ! **Forgetting F':** if you stop after the last U', the front face stays turned and the white layer is broken. Always finish with F'.
@@ -189,10 +189,10 @@ This step is complete. Go to Step 5.
 Keep yellow on top and ignore the 4 top corners. Match only the side colour of each yellow edge with the centre below it. Turn U one click at a time and count the matches. At least two edges will always match.
 ### 5A. 2 opposite edges match
 Hold the cube so one matching edge is at the front and the other at the back. Do Sune once. This gives you 2 matching edges next to each other. Hold them at the back and right, do Sune again, then turn U until all 4 match. The demo shows this second, adjacent case.
-= R U R' U R U2 R' | R U R' U R U2 R' U
+= R U R' U R U2 R' U
 ### 5B. 2 adjacent edges match
 Hold the cube so one matching edge is at the back and the other is on the right (the two that do not match are at the front and left). **Do Sune, then turn U, U' or U2 until all 4 edges match.**
-= R U R' U R U2 R' | R U R' U R U2 R' U
+= R U R' U R U2 R' U
 ### 5C. All 4 match
 Do nothing. Go to Step 6.
 ! Do not worry about the corner colours here. The corners will move while the edges cycle.

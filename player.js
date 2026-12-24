@@ -39,6 +39,7 @@ function mask(alg) {
 
 load = function (alg, setup, white, bad) {
   if (busy) return;
+  keep = pending; solving = pending?.solve || null;
   clearInterval(spin); clearTimeout(timer); playing = false; pieces = 0; i = 0; current = [alg, setup, white, bad]; mistake = bad || null; cam = [-30, -20]; shown = false; settling = false; played = false; doneText = null; quiet = false; expected = null; clearVerdict();
   if (last?.closest("#guide, .cheat")) {
     const id = last.closest("#guide .formula")?.closest("section")?.id;
@@ -120,6 +121,9 @@ const PIECES = [["Centre pieces: 6, one colour each","Center piece: ৬টি, �
 draw = function () {
   const k = Math.min(1, scene.clientHeight/330 || 1, scene.clientWidth/330 || 1);
   dimPaint(); fb.textContent = say("Show unneeded pieces in grey", "অপ্রয়োজনীয় পিস ধূসর দেখান"); fb.setAttribute("aria-pressed", focusOnly);
+  if (pieces) solving = null;
+  fb.hidden = !!solving; nextStep.hidden = !solving?.next; hint.hidden = !solving?.phase; stage.classList.toggle("solving", !!solving);
+  nextStep.textContent = say("Go to next step ›", "পরের ধাপে যান ›");
   cube.style.transform = `scale3d(${k},${k},${k}) rotateX(${cam[0]}deg) rotateY(${cam[1]}deg)`; // the camera moves only when you drag a still view
   stage.classList.toggle("static", !!pieces);
   inset.hidden = (![1, 2, 3].includes(level) && !(mistake && level === 4)) || cam[0] > 0; badMark.hidden = !(mistake && i >= steps.length && !pieces);
@@ -148,6 +152,12 @@ draw = function () {
     if (mistake && expected) { stickers.forEach(s => { const d = s.el.style.background !== expected[s.p + "|" + s.n]; s.no = mistake[2] ? mistake[2](s, d) : d; }); dimPaint(); }
     if (!mistake) { stickers.forEach(s => s.el.classList.toggle("win", !!s.win)); clearTimeout(winTimer); winTimer = setTimeout(() => stickers.forEach(s => s.el.classList.remove("win")), 12400); }
   }
+  if (solving?.phase && steps.length) {
+    const c = steps[Math.min(i, steps.length - 1)].c;
+    hint.textContent = say("Hold your cube as in photo 1: yellow centre on top, blue centre facing you. Copy each move, one at a time. For y, turn the whole cube.", "ছবি ১-এর মতো ধরুন: yellow center উপরে, blue center আপনার দিকে। একটি একটি করে প্রতিটি চাল অনুকরণ করুন। y হলে পুরো cube ঘোরান।");
+    $("#now").textContent = (i >= steps.length ? say("Your cube is solved.", "আপনার cube সমাধান হয়ে গেছে।") : solving.phase[c]) + " | " + $("#now").textContent;
+    $("#moves").children[c]?.scrollIntoView({ block:"nearest", inline:"nearest" });
+  }
 };
 
 highlight = function (count) {
@@ -163,14 +173,14 @@ window.look = (setup, show, text, stepNo, white, twist, view, moved, extra) => {
   const ex = extra || {}, mk = ex.mark || "";
   stickers.forEach(s => { s.home = s.p; s.dim = size(s.p) !== 1 && !show(s); });
   const focus = ex.force || stickers.filter(s => size(s.p) !== 1 && show(s)).length <= 12;
-  stickers.forEach(s => { const on = focus && show(s); s.ring = on && !mk; s.ok = on && mk === "ok"; s.no = on && mk === "no"; });
-  if (twist) {
-    const c = stickers.filter(s => String(s.p) === twist[0]), colours = c.map(s => s.el.style.background);
-    c.forEach((s, j) => s.el.style.background = colours[(j + twist[1]) % colours.length]);
+  stickers.forEach(s => { const on = focus && show(s); const k = on === true ? mk || "ring" : on; s.ring = k === "ring"; s.ok = k === "ok"; s.no = k === "no"; });
+  for (const tw of twist ? (Array.isArray(twist[0]) ? twist : [twist]) : []) {
+    const c = stickers.filter(s => String(s.p) === tw[0]), colours = c.map(s => s.el.style.background);
+    c.forEach((s, j) => s.el.style.background = colours[(j + tw[1]) % colours.length]);
   }
   if (setup) expand(setup).reverse().forEach(m => apply(m, -info(m).deg));
   if (ex.paint) stickers.forEach(s => { s.el.style.background = ex.paint[s.p + "|" + s.n] || s.el.style.background; });
-  if (ex.after) stickers.forEach(s => { const on = show(s); s.ring = on && !mk; s.ok = on && mk === "ok"; s.no = on && mk === "no"; s.dim = size(s.p) !== 1 && !on; });
+  if (ex.after) stickers.forEach(s => { const on = show(s); const k = on === true ? mk || "ring" : on; s.ring = k === "ring"; s.ok = k === "ok"; s.no = k === "no"; s.dim = size(s.p) !== 1 && !on; });
   if (ex.orbit) spin = setInterval(() => { cam = [-25, cam[1] - .7]; draw(); }, 50);
   if (moved) stickers.forEach(s => { s.ring = size(s.p) === 3 && String(s.p) !== String(s.home); s.dim = size(s.p) !== 1 && !s.ring; });
   draw();
@@ -230,6 +240,11 @@ window.showCube = (map, text) => {
   stickers.forEach(s => { s.el.style.background = map[s.p + "|" + s.n] || s.el.style.background; s.dim = false; s.ring = false; });
   draw();
 };
+let keep = null, solving = null;
+const nextStep = document.createElement("button"); nextStep.type = "button"; nextStep.id = "nextstep"; nextStep.hidden = true; $(".stage .controls").append(nextStep);
+nextStep.onclick = () => { const go = solving?.next; if (go) { shut(); go(); } };
+const hint = document.createElement("p"); hint.id = "solvehint"; hint.hidden = true; stage.prepend(hint);
+$("#reset").onclick = () => { pending = keep; load(...current); };
 const shut = () => { clearInterval(spin); stage.classList.remove("open"); pause(); clearVerdict(); };
 document.addEventListener("click", e => {
   last = e.target;

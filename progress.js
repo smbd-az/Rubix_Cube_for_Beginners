@@ -4,7 +4,7 @@ const KEY = "cube-progress";
 let db = { marks:{}, runs:[], current:null };
 try { Object.assign(db, JSON.parse(localStorage.getItem(KEY))); } catch {}
 if (db.current && Date.now() - db.current.last > 36e5) db.current = null; // forget a solve idle for over an hour
-for (const k of Object.keys(db.marks)) { const n = k.replace(/Shape (\d): (?!Creating)/, "Shape $1: Creating "); if (n !== k) { db.marks[n] = db.marks[k]; delete db.marks[k]; } }
+for (const k of Object.keys(db.marks)) { const n = k.replace(/Shape (\d): .*/, (_, d) => `Shape ${d}: If there's a yellow ${["Dot", "L-shape", "Line", "Cross"][d - 1]}:`); if (n !== k) { db.marks[n] = db.marks[k]; delete db.marks[k]; } }
 const REN = { "1A. White edge in the top or middle layer":"1C. White edge in the middle layer", "1B. Right spot but flipped":"1A. Right spot but flipped (hardest)", "Extra case: top edge with white facing sideways":"1B. Top layer, white facing sideways", "2A. Corner in the top layer":"2B. Corner in the top layer", "2B. Corner stuck in the bottom layer (wrong spot or twisted)":"2A. Corner stuck in the bottom layer (wrong spot or twisted)", "3C. Stuck: right middle slot but flipped":"Stuck 3: right slot but flipped", "3D. Stuck: wrong middle slot":"Stuck 2: wrong middle slot", "3E. Two middle edges need to swap":"Stuck 1: two middle edges need to swap" };
 db.marks = Object.fromEntries(Object.entries(db.marks).map(([k, v]) => { const [a, b] = k.split(" / "); return [REN[b] ? a + " / " + REN[b] : k, v]; }));
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} };
