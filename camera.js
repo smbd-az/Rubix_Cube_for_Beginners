@@ -46,10 +46,10 @@ async function start(keep) {
   if (!navigator.mediaDevices?.getUserMedia) { msg.innerHTML = T("This browser cannot use the camera here. Use “Enter colours by hand”. The camera needs the https address of your site.", "এই browser-এ এখানে camera ব্যবহার করা যাচ্ছে না। “হাতে রং দিন” ব্যবহার করুন। Camera-র জন্য আপনার site-এর https ঠিকানা লাগে।"); return; }
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } }, audio: false });
-    video.srcObject = stream; await video.play(); wrap.hidden = false; snapB.hidden = stopB.hidden = false; startB.hidden = true; msg.textContent = ""; if (keep !== true) { samples = {}; cur = 0; } net = null; steps(); drawStrip(); netBox.innerHTML = result.innerHTML = "";
+    document.body.classList.add("shooting"); wrap.classList.add("viewfinder"); msg.classList.add("camnote"); stopB.classList.add("stopcam"); video.srcObject = stream; await video.play(); wrap.hidden = false; snapB.hidden = stopB.hidden = false; startB.hidden = true; msg.textContent = ""; if (keep !== true) { samples = {}; cur = 0; } net = null; steps(); drawStrip(); netBox.innerHTML = result.innerHTML = "";
   } catch { msg.innerHTML = T("The camera was not allowed. You can allow it in your browser settings, or use “Enter colours by hand”.", "Camera-র অনুমতি দেওয়া হয়নি। Browser settings থেকে অনুমতি দিতে পারেন, অথবা “হাতে রং দিন” ব্যবহার করুন।"); }
 }
-function stop() { stream?.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; wrap.hidden = snapB.hidden = stopB.hidden = true; startB.hidden = false; }
+function stop() { document.body.classList.remove("shooting"); stream?.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; wrap.hidden = snapB.hidden = stopB.hidden = true; startB.hidden = false; }
 new MutationObserver(() => { if (section.hidden) stop(); }).observe(section, { attributes: true, attributeFilter: ["hidden"] });
 
 function snap() { // keep only the 9 average colours, then wipe the picture

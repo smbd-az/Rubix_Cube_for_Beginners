@@ -23,13 +23,13 @@ sections.forEach((s, k) => {
   s.prepend(make("p", "crumb", T(`${u[0]}, lesson ${k + 1} of ${sections.length}`, `${u[1]}, পাঠ ${num(k + 1)}/${num(sections.length)}`)));
   if (heads.length > 2) {
     const box = make("nav", "outline", `<b>${T("In this lesson", "এই পাঠে যা আছে")}</b>`); h2.after(box);
-    heads.forEach(h => button(box, "", `<span class="has-bn">${h.innerHTML}</span>`, () => h.scrollIntoView({ behavior:"smooth" })));
+    heads.forEach(h => button(box, "", `<span class="has-bn">${h.innerHTML}</span>`, () => setTimeout(() => { const d = h.closest("details"); if (d) d.open = true; h.scrollIntoView({ behavior:"smooth" }); })));
   }
   const check = s.querySelector(":scope > .check"); if (check) s.append(check); // learn, practise, then check
   if (k < sections.length - 1) button(s, "upnext", `<small>${T("Up next", "এরপর")}</small>${name(k + 1)}`, () => go(k + 1));
 });
 sections[0].querySelector(":scope > h2").after(map);
-const total = make("div", "progress"); toc.prepend(total);
+const total = make("div", "progress"); map.prepend(total);
 const rated = sections.map((s, k) => s.querySelector(":scope > .check") ? k : -1).filter(k => k >= 0);
 const paint = () => {
   const n = rated.filter(k => links[k].dataset.s === "learned").length;
@@ -42,4 +42,51 @@ const ICON = ['<path d="M8 5l11 7-11 7z"/>', '<path d="M5 20V11M12 20V4M19 20v-6
   '<path d="M20 14A8 8 0 1110 4a7 7 0 0010 10z"/>', '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'];
 document.querySelectorAll(".dock i").forEach((el, k) => el.innerHTML = `<svg viewBox="0 0 24 24">${ICON[k]}</svg>`);
 const wrap = make("div", "course"); toc.before(wrap); wrap.append(toc, document.querySelector("main"));
+
+// Folding sections: tap to open, tap anywhere outside to close
+const fold = (title, nodes, cls = "") => { const d = make("details", "fold " + cls, `<summary>${title}</summary>`); nodes[0].before(d); d.append(...nodes); return d; };
+document.querySelectorAll(".outline").forEach(n => { const b = n.querySelector("b"); fold(b.innerHTML, [n]); b.remove(); });
+map.querySelectorAll(".mapunit").forEach(m => { const t = m.querySelector("strong"), d = make("details", "fold mapunit", `<summary>${t.innerHTML}</summary>`); d.style.cssText = m.style.cssText; t.remove(); d.append(...m.childNodes); m.replaceWith(d); });
+document.querySelectorAll(".luck.work").forEach(w => { const ps = [...w.querySelectorAll(":scope > p")]; if (ps.length) fold(T("How to use these cases", "কেসগুলো কীভাবে ব্যবহার করবেন"), ps); });
+const adv = [...sections[1].querySelectorAll(":scope > h3")].find(h => /Advanced/.test(h.textContent));
+if (adv) { const rest = []; for (let e = adv.nextElementSibling; e && e.tagName !== "H3" && !e.matches(".check,.upnext"); e = e.nextElementSibling) rest.push(e); const d = fold("", [adv]); d.firstChild.append(adv); d.append(...rest); }
+document.addEventListener("click", e => { if (e.target.closest(".stage, .cheat, .toast")) return; document.querySelectorAll("details.fold[open]").forEach(d => { if (!d.contains(e.target)) d.open = false; }); });
+
+// Clock pictures for clockwise and anti-clockwise
+const dial = ccw => `<svg viewBox="0 0 120 112"><circle cx="60" cy="62" r="42" fill="#fff" stroke="#1d2433" stroke-width="4"/>${[...Array(12)].map((_, k) => { const a = (k + 1) * Math.PI / 6; return `<text x="${60 + 33 * Math.sin(a)}" y="${65 - 33 * Math.cos(a)}" font-size="9" font-weight="700" text-anchor="middle" fill="#1d2433">${k + 1}</text>`; }).join("")}<path d="M60 62L44 52M60 62L83 49" stroke="#1d2433" stroke-width="3.5" stroke-linecap="round"/><circle cx="60" cy="62" r="3.5" fill="#c4343b"/><g ${ccw ? 'transform="matrix(-1 0 0 1 120 0)"' : ""} fill="none" stroke="${ccw ? "#c4343b" : "#12805c"}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 32A48 48 0 0 1 98 32M99 20L98 32L86 28"/></g></svg>`;
+const figs = sections[1].querySelector(".figs");
+if (figs) figs.before(make("div", "dials", [[false, "Clockwise (like a clock): a plain letter such as R, U, F", "Clockwise (ঘড়ির দিকে): সাধারণ অক্ষর, যেমন R, U, F"], [true, "Anti-clockwise (against the clock): with a prime, such as R', U', F'", "Anti-clockwise (ঘড়ির উল্টো দিকে): prime সহ, যেমন R', U', F'"]].map(([c, en, bn]) => `<figure>${dial(c)}<figcaption>${T(en, bn)}</figcaption></figure>`).join("") + `<p>${T("Imagine this clock on the face you are turning, while you look straight at that face.", "যে পাশ ঘোরাচ্ছেন সেদিকে সোজা তাকিয়ে ভাবুন, এই ঘড়িটি সেই পাশে লাগানো।")}</p>`));
+
+// Why it works
+const why = (k, title, points, open, top) => {
+  const s = sections[k], head = T(...title), list = `<ul>${points.map(p => `<li>${T(...p)}</li>`).join("")}</ul>`;
+  const d = make(open ? "div" : "details", "why" + (open ? "" : " fold"), open ? `<strong>${head}</strong>${list}` : `<summary>${head}</summary>${list}`);
+  const check = s.querySelector(":scope > .check");
+  if (top) s.querySelector(":scope > h2").after(d); else if (check) check.before(d); else s.append(d);
+};
+why(2, ["Understand the cube: why formulas work", "Cube বুঝুন: formula কেন কাজ করে"], [
+  ["Centres never move apart. They show where every piece belongs.", "Center-গুলো একে অপরের সাপেক্ষে সরে না। প্রতিটি piece-এর ঠিকানা এরাই দেখায়।"],
+  ["You turn whole layers, never one sticker. An edge stays an edge, a corner stays a corner.", "আপনি পুরো layer ঘোরান, একটি sticker নয়। Edge সবসময় edge, corner সবসময় corner।"],
+  ["Most formulas mean “open, place, close”: make room, bring the piece in, then turn those layers back so finished work returns.", "বেশিরভাগ formula মানে “খুলুন, বসান, বন্ধ করুন”: জায়গা করুন, piece আনুন, তারপর সেই layer ফিরিয়ে দিন, তাহলে আগের কাজ ফিরে আসে।"],
+  ["Every move has an opposite: R' undoes R.", "প্রতিটি চালের উল্টো চাল আছে: R' দিলে R বাতিল হয়।"],
+  ["Repeat one sequence enough times and the cube comes back. R U R' U' does so after 6 rounds.", "একই ক্রম বারবার করলে cube আগের অবস্থায় ফেরে। R U R' U' ৬ round-এ ফিরে আসে।"],
+  ["The steps come in this order because each new one uses moves that give back what you already built.", "ধাপগুলো এই ক্রমে, কারণ প্রতিটি নতুন ধাপের চাল আগের গড়া অংশ ফিরিয়ে দেয়।"],
+  ["To get faster: spot the pattern, recall its formula, then practise until your hands know it.", "দ্রুত হতে: pattern চিনুন, তার formula মনে করুন, তারপর অনুশীলন করুন যতক্ষণ হাত নিজে থেকে চলে।"]], true);
+why(3, ["Think here, do not memorise", "এই ধাপে মুখস্থ নয়, বুঝে করুন"], [
+  ["Learn no formula in this step. Every move list here is only an example of the thinking.", "এই ধাপে কোনো formula মুখস্থ করবেন না। এখানের প্রতিটি চালের তালিকা শুধু ভাবনার উদাহরণ।"],
+  ["Ask: Where is my edge? Where is its home? Which turns take it there with white facing down?", "নিজেকে প্রশ্ন করুন: আমার edge কোথায়? তার ঘর কোথায়? কোন চালে white নিচমুখী হয়ে সেখানে যাবে?"],
+  ["If a turn would move a finished edge away, move that edge aside first, make your turn, then bring it back.", "কোনো চালে বসানো edge নড়লে আগে সেটি সরিয়ে রাখুন, আপনার চাল দিন, তারপর ফিরিয়ে আনুন।"],
+  ["If white faces sideways, a straight double turn keeps it sideways. Come in from the side instead.", "White পাশের দিকে থাকলে সোজা দুইবার ঘোরালেও পাশেই থাকে। তাই পাশ দিয়ে ঢোকাতে হয়।"]], true, true);
+[[4, [["R lifts the right side, U moves the top, R' puts the side back, U' puts the top back.", "R ডান পাশ তোলে, U উপরের layer সরায়, R' পাশ ফিরিয়ে দেয়, U' উপরের layer ফিরিয়ে দেয়।"], ["The result: the corner above and the corner in the slot trade places and twist. Your white cross returns.", "ফল: উপরের corner আর ঘরের corner জায়গা বদলায় ও ঘুরে যায়। White cross ফিরে আসে।"], ["Each round changes the twist, so white facing right needs 1 round and white facing up needs 3.", "প্রতি round-এ মোচড় বদলায়, তাই white ডানে থাকলে ১ round, উপরে থাকলে ৩ round।"]]],
+ [5, [["The edge cannot go in alone without breaking the white corner below it.", "নিচের white corner না সরিয়ে edge একা ঢুকতে পারে না।"], ["So move the edge away, lift that corner out to join it on top, then put the two back together.", "তাই edge-টি দূরে সরান, corner-টিকে তুলে উপরে তার সঙ্গে জোড়া লাগান, তারপর দুটি একসঙ্গে নামান।"], ["The right and left formulas are mirror images of this one idea.", "ডান আর বাম formula একই ভাবনার আয়না-রূপ।"]]],
+ [6, [["F tips the front face, R U R' U' does the work on the top, and F' tips the face back.", "F সামনের পাশ কাত করে, R U R' U' উপরের কাজটি করে, F' পাশটি আবার সোজা করে।"], ["Edges always flip in pairs, so only 0, 2 or 4 yellow edges can face up.", "Edge সবসময় জোড়ায় উল্টায়, তাই উপরে ০, ২ বা ৪টি yellow edge-ই থাকতে পারে।"]]],
+ [7, [["Sune keeps the lower layers and the yellow cross. Three top edges move in a circle and one stays.", "Sune নিচের layer আর yellow cross ঠিক রাখে। তিনটি উপরের edge চক্রাকারে সরে, একটি থাকে।"], ["Holding the matched edges at the back and right lets that circle, then a U turn, line up all four.", "মিলে যাওয়া edge পেছনে ও ডানে রাখলে সেই চক্র আর পরে একটি U চাল চারটিকেই মিলিয়ে দেয়।"]]],
+ [8, [["Niklas alternates right and left turns, and each later undoes the other’s disturbance.", "Niklas পালা করে ডান ও বাম পাশ ঘোরায়, পরে একে অন্যের পরিবর্তন ফিরিয়ে দেয়।"], ["Three top corners move in a circle. The front-right-top one stays, so hold your correct corner there.", "তিনটি উপরের corner চক্রাকারে সরে। সামনে-ডান-উপরেরটি থাকে, তাই ঠিক corner সেখানে রাখুন।"]]],
+ [9, [["R' D' R D twists the corner a little as you repeat it. The lower layers look broken on the way.", "R' D' R D বারবার করলে corner-টি মোচড়ায়। মাঝপথে নিচের layer ভাঙা দেখায়।"], ["Turn only U to bring the next corner to the same place.", "পরের corner একই জায়গায় আনতে শুধু U ঘোরান।"], ["All the twists together add up to full turns, so the lower layers return after the last corner. Never stop halfway.", "সব মোচড় মিলিয়ে পূর্ণ চক্র হয়, তাই শেষ corner-এর পর নিচের layer নিজে থেকেই ফিরে আসে। মাঝপথে থামবেন না।"]]]
+].forEach(([k, points]) => why(k, ["Why does this work?", "এটি কেন কাজ করে?"], points));
+
+// Example animations are not formulas to learn
+const walk = [...sections[3].querySelectorAll(":scope > .card")].find(c => c.querySelector("ol"));
+walk?.querySelector("strong").after(make("p", "same", T("Example only, for one particular scramble. Do not memorise these moves: your cube will be different.", "এটি শুধু একটি নির্দিষ্ট এলোমেলো cube-এর উদাহরণ। এই চালগুলো মুখস্থ করবেন না: আপনার cube অন্য রকম হবে।")));
+sections[5].querySelectorAll(":scope > .same").forEach(p => p.insertAdjacentHTML("beforeend", " " + T("The animation is one example; the turns in between depend on your colours.", "Animation-টি একটি উদাহরণ; মাঝের চালগুলো আপনার cube-এর রঙের উপর নির্ভর করে।")));
 })();

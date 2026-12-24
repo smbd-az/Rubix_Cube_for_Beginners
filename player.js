@@ -119,7 +119,7 @@ const TEXT = {
 const PIECES = [["Centre pieces: 6, one colour each","Center piece: ৬টি, প্রতিটিতে ১টি রং"], ["Edge pieces: 12, two colours each","Edge piece: ১২টি, প্রতিটিতে ২টি রং"], ["Corner pieces: 8, three colours each","Corner piece: ৮টি, প্রতিটিতে ৩টি রং"]];
 
 draw = function () {
-  const k = Math.min(1, scene.clientHeight/330 || 1, scene.clientWidth/330 || 1);
+  const k = Math.min(1, scene.clientHeight/360 || 1, scene.clientWidth/([1,2,3].includes(level) ? 440 : 330) || 1);
   dimPaint(); fb.textContent = say("Show unneeded pieces in grey", "অপ্রয়োজনীয় পিস ধূসর দেখান"); fb.setAttribute("aria-pressed", focusOnly);
   if (pieces) solving = null;
   fb.hidden = !!solving; nextStep.hidden = !solving?.next; hint.hidden = !solving?.phase; stage.classList.toggle("solving", !!solving);
