@@ -112,3 +112,23 @@ const eight = root => { const fix = n => { if (!n.parentElement || !(n.parentEle
 eight(document.body);
 new MutationObserver(list => list.forEach(m => m.type === "characterData" ? eight(m.target) : m.addedNodes.forEach(eight))).observe(document.body, { childList:true, characterData:true, subtree:true });
 })();
+
+// Keep the screen awake while the learner is copying moves: cube popup, camera or practice run
+(() => {
+let lock = null, asking = false;
+const needed = () => !document.hidden && (stage.classList.contains("open") || document.body.classList.contains("shooting") || !!document.querySelector(".runbar:not([hidden]) .clock"));
+const sync = async () => {
+  if (!navigator.wakeLock || asking) return;
+  if (!needed()) { const old = lock; lock = null; old?.release().catch(() => {}); return; }
+  if (lock && !lock.released) return;
+  asking = true;
+  try { lock = await navigator.wakeLock.request("screen"); } catch { lock = null; } // e.g. battery saver: try again at the next tap
+  asking = false;
+  if (lock && !needed()) sync();
+};
+const watch = new MutationObserver(sync);
+[stage, document.body].forEach(el => watch.observe(el, { attributes:true, attributeFilter:["class"] }));
+new MutationObserver(sync).observe(document.body, { attributes:true, attributeFilter:["hidden"], childList:true, subtree:true });
+document.addEventListener("visibilitychange", sync); // the phone drops the lock when you switch apps
+document.addEventListener("pointerup", sync);
+})();
