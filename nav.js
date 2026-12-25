@@ -7,7 +7,7 @@ const sections = [...guide.querySelectorAll(":scope > section")], tabs = [...toc
 // Physical fixes are for advanced users only: tuck them away at the very end
 const last = document.getElementById("s11"), adv = make("details", "adv", `<summary>${T("Advanced only (not for beginners): a cube that cannot be solved","শুধু অভিজ্ঞদের জন্য: যে cube সমাধান হয় না")}</summary>`, last);
 const kids = [...last.children], from = kids.findIndex(e => e.tagName === "H3" && /Impossible cube/.test(e.textContent));
-const hide = [...guide.querySelectorAll("section > p")].filter(e => /physically twisted or flipped|flipped-piece|1 or 3 yellow edges|Trap 4/.test(e.textContent));
+const hide = [...guide.querySelectorAll("section > p")].filter(e => /physically twisted or flipped|flipped-piece|1 or 3 yellow edges|Trap 4|[Tt]wisted corner at the very/.test(e.textContent));
 [...hide, ...(from < 0 ? [] : kids.slice(from).filter(e => e !== adv && !e.classList.contains("check")))].forEach(e => adv.append(e));
 
 // Tabs with Back and Next
@@ -26,6 +26,7 @@ function show(k, jump = true) {
   if (jump) window.scrollTo(0, 0);
 }
 window.showTab = s => show(sections.indexOf(s), false);
+window.addTab = (s, a) => { sections.push(s); tabs.push(a); };
 tabs.forEach((a, j) => a.onclick = e => { e.preventDefault(); show(j); });
 back.onclick = () => show(cur - 1); next.onclick = () => show(cur + 1);
 $(".hero .main").onclick = () => show(1);

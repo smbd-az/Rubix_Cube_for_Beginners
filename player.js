@@ -150,7 +150,16 @@ draw = function () {
   if (done && (steps.length > 1 || level) && !shown && played && !quiet) {
     shown = true; flash(!mistake);
     if (mistake && expected) { stickers.forEach(s => { const d = s.el.style.background !== expected[s.p + "|" + s.n]; s.no = mistake[2] ? mistake[2](s, d) : d; }); dimPaint(); }
-    if (!mistake) { stickers.forEach(s => s.el.classList.toggle("win", !!s.win)); clearTimeout(winTimer); winTimer = setTimeout(() => stickers.forEach(s => s.el.classList.remove("win")), 12400); }
+    if (!mistake) { stickers.forEach(s => s.el.classList.toggle("win", !!s.win && (level !== 4 || s.el.style.background.includes("247, 200, 27")))); clearTimeout(winTimer); winTimer = setTimeout(() => stickers.forEach(s => s.el.classList.remove("win")), 12400); }
+  }
+  if (level === 4 && !mistake && !solving && steps.length && i >= steps.length) {
+    const up = stickers.filter(s => s.n[1] === -1 && s.p[1] === -1 && s.p.filter(Boolean).length === 2 && s.el.style.background.includes("247, 200, 27"));
+    const line = up.length === 2 && up[0].p[0] + up[1].p[0] === 0 && up[0].p[2] + up[1].p[2] === 0;
+    $("#now").textContent = up.length === 4 ? say("The yellow cross is done.", "Yellow cross সম্পূর্ণ হয়েছে।")
+      : up.length === 0 ? say("This is the yellow Dot, not the cross yet. Follow Shape 1.", "এটি yellow Dot, cross এখনো হয়নি। Shape 1 দেখুন।")
+      : line ? say("You now have a yellow Line, not the cross yet. Turn U until it runs left to right, then follow Shape 3.", "এখন yellow Line পেলেন, cross এখনো হয়নি। U ঘুরিয়ে আড়াআড়ি করে Shape 3 করুন।")
+      : say("You now have a yellow L-shape, not the cross yet. Follow Shape 2.", "এখন yellow L-shape পেলেন, cross এখনো হয়নি। Shape 2 করুন।");
+    stickers.forEach(s => { const on = s.n[1] === -1 && s.p[1] === -1 && s.p.filter(Boolean).length < 3 && s.el.style.background.includes("247, 200, 27"); s.el.classList.toggle("ring", on); if (!on) s.el.classList.remove("win"); });
   }
   if (solving?.phase && steps.length) {
     const c = steps[Math.min(i, steps.length - 1)].c;

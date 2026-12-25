@@ -148,14 +148,14 @@ Why the counts differ: each round of R U R' U' turns the corner a little, so the
 - Look only at the 4 edges in the top layer (ignore the corners). Pick one that has **no yellow** on either sticker.
 - Turn U until the front colour of the edge matches the front centre. You will see an upside-down "T" on the front.
 - Now look at its top colour. Does it match the right centre or the left centre?
-- **Check the middle layer too:** if an edge is stuck there, use the three Stuck cases first. All of them use the 3A formula, shown further down.
+- **Check the middle layer too:** if an edge is stuck there, do the three Stuck cases first. **All three use the one 3A formula shown further down, so there is nothing new to memorise.** Their animations are only examples: the turns in between depend on your colours.
 ### Stuck 1: two middle edges need to swap
-Use the same 3A formula again. First take one of the two wrong edges out. Insert it where it belongs (this pushes the second edge up to the top). Then insert the second edge into its own place.
+First take one of the two wrong edges out with the 3A formula. Insert it where it belongs (this pushes the second edge up to the top). Then insert the second edge into its own place.
 ### Stuck 2: wrong middle slot
-This case also uses the same formula as 3A. The edge belongs to a different slot, so its colours do not match the two centres beside it. Hold that slot at the front-right and do the 3A formula with any top edge. The wrong edge comes out. Then turn U until its front colour matches the centre, and insert it with 3A or 3B.
+The edge belongs to a different slot, so its colours do not match the two centres beside it. Hold that slot at the front-right and do the formula with any top edge. The wrong edge comes out. Turn U until its front colour matches the centre, then insert it with 3A or 3B.
 = U R U R' U' y L' U' L U
 ### Stuck 3: right slot but flipped
-This case uses the very same formula as 3A. The edge sits in the right slot, but it is flipped (its colours are the wrong way round). Hold that slot at the front-right and do the 3A formula with any yellow edge on top. Your edge pops up into the top layer. Then turn U until its front colour matches the centre, and insert it with 3A or 3B.
+The edge is in the right slot, but its colours are the wrong way round. Hold that slot at the front-right and do the formula with any yellow edge on top. Your edge pops up into the top layer. Turn U until its front colour matches the centre, then insert it with 3A or 3B.
 = U R U R' U' y L' U' L U
 ### 3A. The edge piece must go to the RIGHT
 First, move the edge away from where it needs to go (U, top to the left). Do the right trigger. Turn the whole cube so the right face comes to the front (y). Then do the left trigger.
@@ -174,7 +174,7 @@ White stays on the bottom and yellow is on top. Look straight down and **ignore 
 **Two neighbouring yellow edges face up.** Turn U until the two yellow edges sit at 9 and 12 o'clock (pointing left and back, not front-right). Then choose one of two paths.
 **Shortcut (quickest):** first check that the two yellow edges are at the left and the back. Then do these 6 moves one time. The full yellow cross appears, and you can go to Step 5.
 = F U R U' R' F'
-**If you do not use the shortcut, take the standard path:** do the cross sandwich once. This gives you a line from 9 to 3 o'clock (if it is not horizontal, turn U until it is). Then do the cross sandwich once more.
+**Without the shortcut you need more moves: two rounds instead of one.** Round 1: do the cross sandwich once. You get a Line, not the cross yet (if it does not run left to right, turn U until it does). Round 2: do the cross sandwich again, and now you have the Cross. The shortcut reaches the Cross in one round: 6 moves instead of 12.
 = F R U R' U' F' | F R U R' U' F' x2
 ### Shape 3: If there's a yellow Line:
 **Two opposite yellow edges face up.** Turn U until the line runs from left to right (9 to 3 o'clock), then do the cross sandwich once.
@@ -213,6 +213,7 @@ Do nothing. Go to Step 7.
 ! Niklas moves 3 corners and can also twist them. That is fine. Turning the yellow stickers up is the job of Step 7.
 ## Step 7: Twist the final corners
 Keep yellow on top and keep your front colour. **Do not turn the whole cube during this step.** Look at the corner at the front-right-top. You will fix the corners one at a time with the Corner turner.
+! **Do not panic, your cube is fine:** after the first corner the lower layers will look completely scrambled. This is normal. Keep doing the correct formula and do not try to repair them. When every corner is done, everything comes back.
 ### 1. Choose the corner
 If the yellow sticker of the front-right-top corner already faces up, turn U until a corner that is not yet right sits there. If all 4 yellow stickers already face up, go to the final alignment.
 ### 2. Turn the corner the right way
@@ -221,15 +222,15 @@ Do R' D' R D in full 4-move cycles until the yellow sticker faces up (it takes 2
 = R' D' R D x2
 **If yellow faces Front, use the shortcut:** do D' R' D R two times. It gives the same result as doing R' D' R D four times, with half the moves.
 = D' R' D R x2
-One cycle of the shortcut is 4 moves: D', R', D, R. Always finish the last move (R) before you turn U.
+One cycle of the shortcut is 4 moves: D', R', D, R.
+Always finish the last move (R). Only after that, turn the top layer (the U move).
 ### 3. Next corner
-Turn **only U** to bring the next corner that is not yet right to the front-right-top. Repeat for every remaining corner (2, 3 or 4 corners in total).
+Turn **only the top layer (U)** to bring the next unfinished corner to the front-right-top. If the corner that arrives already has yellow on top, leave it and turn U again, until a corner without yellow on top arrives. Repeat until all four show yellow on top. The lower layers come back by then; if the top layer is only shifted, turn U to finish the whole cube.
 ### 4. Final alignment
 When the last corner is done, the lower layers fall back into place by themselves. Turn U once more if needed so all the colours line up.
-! **Trap 1, stopping before the cycle is complete:** even if yellow already faces up after R' D' R, do the 4th move (D) before you turn U. If you skip it, the cube will scramble.
-! **Trap 2, rotating the cube:** never turn the whole cube in your hands between corners. Keep the front colour locked and use U.
-! **Trap 3, temporary scramble:** the lower layers look scrambled after the first corner. Ignore them. They come back together when all the corners are done.
-! **Trap 4, only 1 twisted corner at the very end:** no formula can fix this. That corner was physically twisted. Gently twist it by hand until yellow faces up.
+! **Stopping before the cycle is complete:** even if yellow already faces up after R' D' R, do the 4th move (D) before you turn U. If you skip it, the cube will scramble.
+! **Rotating the cube:** never turn the whole cube in your hands between corners. Keep the front colour locked and use U.
+! **Only 1 twisted corner at the very end:** no formula can fix this. That corner was physically twisted. Gently twist it by hand until yellow faces up.
 ## More useful things to know
 ### Handling habits
 - Always anchor on the centre pieces, never on corners or edges, which can move.

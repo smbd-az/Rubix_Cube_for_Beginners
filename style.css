@@ -379,3 +379,12 @@ body.shooting .viewfinder{flex:none;width:min(100%,46dvh);margin:0 auto}body.sho
 .stage #moves{max-height:84px;overflow:auto;flex:none}
 body.shooting .cam>.pgacts{flex-direction:column;align-items:center;flex-wrap:nowrap}body.shooting .pgacts>:not(.cta):not(.stopcam){display:none}body.shooting .cam>.pgacts .cta{flex:none;width:100%}body.shooting .cam>.pgacts .stopcam{padding:6px 16px;font-size:.9rem}body.shooting .camstep .cguide{margin:4px 0}body.shooting .camstep .cguide svg,body.shooting .camstep .cguide div{zoom:.75}
 body.shooting .camstep>p{display:none}body.shooting .camstep{margin:0;padding:0;line-height:1.3}body.shooting .camstep .cguide{gap:3px}body.shooting .camstep .cguide b{height:22px}body.shooting .camstep .cguide div{grid-template-columns:repeat(3,22px);zoom:1}body.shooting .camstep .cguide i{width:32px;height:12px}
+
+#guide p.warn.calm{padding:20px;font-size:1.08rem;border:2px solid #0f7a53;border-left-width:8px;background:color-mix(in srgb,#0f7a53 10%,var(--card));color:var(--ink)}
+#guide p.warn.calm::before{content:none}
+.situ{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:28px 0}.situ>strong{grid-column:1/-1;text-align:center}
+.sit{padding:16px;text-align:center;background:var(--card);border-top:6px solid #5b6b86;border-radius:14px;box-shadow:0 1px 4px #0002}.sit p{margin:8px 0}.sit .cta{margin:4px}
+.sit-ok{border-color:#12805c}.sit-no{border-color:#c4343b}.sit-ring{border-color:#a56a00}
+.mtable{overflow-x:auto}.mtable table{width:100%;min-width:560px;border-collapse:collapse;background:var(--card)}.mtable th,.mtable td{padding:12px;text-align:left;border-bottom:1px solid #8884;vertical-align:top}.mtable td:first-child{font-weight:800;border-left:6px solid var(--m)}
+.mcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.mcard{padding:16px;background:var(--card);border-top:6px solid var(--m);border-radius:14px;box-shadow:0 1px 4px #0002}.mcard p{margin:8px 0}
+@media(max-width:600px){.mtable table{min-width:0}.mtable th{display:none}.mtable tr{display:block;margin-bottom:12px;border-bottom:1px solid #8884}.mtable td{display:block;padding:4px 12px;border:0;border-left:6px solid var(--m)}.mtable td:nth-child(2)::before{content:"Average moves: ";font-weight:800}.mtable td:nth-child(3)::before{content:"Formulas: ";font-weight:800}[data-lang="bn"] .mtable td:nth-child(2)::before{content:"গড় চাল: "}[data-lang="bn"] .mtable td:nth-child(3)::before{content:"Formula: "}}
