@@ -99,9 +99,12 @@ const situ = make("div", "situ", `<strong>${T("Is it at home? Is it the right wa
 SIT.forEach(([mark, title, text, corner, edge]) => {
   const box = make("div", "sit sit-" + mark, `<b>${T(...title)}</b><p>${T(...text)}</p>`, situ);
   [["See a corner", "Corner দেখুন", corner, "1,-1,1"], ["See an edge", "Edge দেখুন", edge, "0,-1,1"]].forEach(([en, bn, [setup, twist, paint], at]) =>
-    button(box, "cta", T(en, bn), () => look(setup, s => String(s.p) === at, text, 4, false, twist || null, null, false, { force:true, mark, paint })));
+    button(box, "cta", T(en, bn), () => { look(setup, s => String(s.p) === at, text, 4, false, twist || null, null, false, { force:true, mark, paint }); stage.classList.add("open"); }));
 });
-(sections[2].querySelector(":scope > .why") || sections[2].querySelector(":scope > .check")).before(situ);
+(sections[2].querySelector(":scope > .why") || sections[2].querySelector(":scope > .check")).before(make("h3", "", T("From names to positions", "নাম চেনা হলো, এবার অবস্থান চিনুন")),
+  make("p", "", T("You now know the three kinds of pieces. Next, ask when a piece is really solved. Being in the right spot is not enough.", "এতক্ষণে আপনি center, edge আর corner চিনে ফেলেছেন। এবার বুঝতে হবে, একটি piece কখন সত্যিই সমাধান হয়। শুধু ঠিক জায়গায় থাকলেই কিন্তু হয় না।")),
+  make("p", "", T("Think of a student in a classroom. They may sit at their own desk or someone else’s, and they may face the board or the wrong way. Those are two separate questions.", "ভাবুন একটি শ্রেণিকক্ষের কথা। একজন ছাত্র নিজের বেঞ্চে বসতে পারে, আবার অন্যের বেঞ্চেও বসতে পারে। সে board-এর দিকে মুখ করে থাকতে পারে, আবার অন্য দিকেও। এ দুটি আলাদা প্রশ্ন।")),
+  make("p", "", T("Every edge and corner has the same two: is it in its own place (between the centres of its colours), and is it turned the right way? Below are all four answers. Tap a button and watch the glowing piece.", "প্রতিটি edge আর corner-এরও এই দুটি প্রশ্ন: সে কি নিজের ঘরে (নিজের রঙের center-গুলোর মাঝে) আছে? আর সে কি সঠিকভাবে ঘুরে বসেছে? নিচে চার রকম উত্তরই দেখানো হলো। বোতাম চাপুন, আর জ্বলজ্বলে piece-টি দেখুন।")), situ);
 [...sections[9].querySelectorAll(":scope > .warn")].find(p => /Do not panic/.test(p.textContent))?.classList.add("calm");
 // In Bangla text the digit 8 can be mistaken for ৪, so spell it out beside it
 const eight = root => { const fix = n => { if (!n.parentElement || !(n.parentElement.closest(".bn") || /[\u0985-\u09B9]/.test(n.data))) return; const t = n.data.replace(/(^|[^0-9০-৯])8(?![0-9০-৯])(?! \(আট\))/g, "$18 (আট)"); if (t !== n.data) n.data = t; };

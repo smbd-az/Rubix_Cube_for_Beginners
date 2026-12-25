@@ -26,7 +26,7 @@ function show(k, jump = true) {
   if (jump) window.scrollTo(0, 0);
 }
 window.showTab = s => show(sections.indexOf(s), false);
-window.addTab = (s, a) => { sections.push(s); tabs.push(a); };
+window.addTab = (s, a) => { sections.push(s); tabs.push(a); if (saved === sections.length - 1) show(saved, false); };
 tabs.forEach((a, j) => a.onclick = e => { e.preventDefault(); show(j); });
 back.onclick = () => show(cur - 1); next.onclick = () => show(cur + 1);
 $(".hero .main").onclick = () => show(1);
