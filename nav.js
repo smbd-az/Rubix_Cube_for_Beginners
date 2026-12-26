@@ -36,7 +36,7 @@ show(saved, false);
 
 // Top bar: tools, day/night, settings
 const header = $("header"), bar = $(".switch"), dock = $(".dock"), icons = ["▶", "📊", "📖"];
-[...dock.children].forEach((b, k) => b.innerHTML = `<i>${icons[k]}</i><small>${k === 0 ? T("Practice","অনুশীলন") : k === 1 ? T("Progress","অগ্রগতি") : T("Cheatsheet","সংকেত")}</small>`);
+[...dock.children].forEach((b, k) => b.innerHTML = `<i>${icons[k]}</i><small>${k === 0 ? T("Practice","অনুশীলন") : k === 1 ? T("Progress","অগ্রগতি") : T("Cheatsheet","চিটশীট")}</small>`);
 header.append(dock);
 const night = make("button", "", "<i>🌓</i><small>" + T("Day / Night","দিন / রাত") + "</small>", dock);
 night.onclick = () => $(`.swatches [title="${["midnight","forest","plum","graphite"].includes(document.body.dataset.theme) ? "Ivory" : "Midnight"}"]`).click();

@@ -132,3 +132,10 @@ new MutationObserver(sync).observe(document.body, { attributes:true, attributeFi
 document.addEventListener("visibilitychange", sync); // the phone drops the lock when you switch apps
 document.addEventListener("pointerup", sync);
 })();
+
+// highlight the word সঠিকভাবে in the Step 7 title wherever it appears
+(() => { const w = document.createTreeWalker(document.body, 4), hits = []; for (let n; (n = w.nextNode());) if (n.data.includes("স্থানে সঠিকভাবে") && !n.parentElement.closest("script,.stage")) hits.push(n);
+hits.forEach(n => { const mid = n.splitText(n.data.indexOf("সঠিকভাবে")); mid.splitText("সঠিকভাবে".length); const b = document.createElement("b"); b.className = "hl"; mid.before(b); b.append(mid); }); })();
+
+// on opening the site, bring the current lesson's tab into view
+setTimeout(() => { const a = toc.querySelector('[aria-current="true"]'); if (a) { const r = a.getBoundingClientRect(), t = toc.getBoundingClientRect(); toc.scrollLeft += r.left - t.left - (t.width - r.width) / 2; } }, 350);

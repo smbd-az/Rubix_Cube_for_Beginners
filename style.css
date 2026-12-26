@@ -419,3 +419,23 @@ body.quizzing{overflow:hidden}
 .qmap{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.qmap i{min-width:42px;padding:4px 8px;text-align:center;font-style:normal;font-weight:700;border-radius:8px;background:#8883}.qmap .good{background:#0f7a53;color:#fff}.qmap .mid{background:#f2b824;color:#111}.qmap .low{background:#c4343b;color:#fff}
 .qrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin:8px 0;padding-bottom:6px;border-bottom:1px solid #8883}.qrow small{flex-basis:100%}
 .qdata button,.qdata .qim{display:inline-block;margin:4px 0;padding:8px 14px;font-size:.9rem;font-weight:700;border:2px solid #8886;border-radius:10px;cursor:pointer}
+
+/* highlights are drawn inside the sticker, so neighbouring stickers can never cover them */
+#cube i.ring,#cube i.ok{outline:0;box-shadow:inset 0 0 0 5px var(--hl),inset 0 0 0 8px #fff;animation:hl 1s ease-in-out infinite alternate}
+#cube i.ring{--hl:#e0262f}#cube i.ok{--hl:#0f9d58}
+#cube i.win{--hl:#10c46a;outline:0;box-shadow:inset 0 0 0 5px var(--hl),inset 0 0 0 8px #fff;animation:hl .5s ease-in-out 24 alternate}
+#cube i.no{outline:0;box-shadow:inset 0 0 0 4px #111,inset 0 0 0 9px #e5249a;animation:none}
+@keyframes hl{to{box-shadow:inset 0 0 0 9px var(--hl),inset 0 0 0 12px #fff}}
+/* arrow tabs with colour gradients inside the segmented bar */
+#toc a{opacity:.86;background:linear-gradient(135deg,color-mix(in srgb,var(--u) 22%,var(--card)),color-mix(in srgb,var(--u) 4%,var(--card)))!important}
+#toc a::after{content:"›"!important;margin-left:8px;font-size:1.3em;line-height:1;opacity:.75}
+#toc a[aria-current="true"]{opacity:1;color:#fff;background:linear-gradient(135deg,var(--u),color-mix(in srgb,var(--u) 55%,#14b89a))!important;box-shadow:0 3px 10px #0003}
+.hl{font-weight:900;text-decoration:underline 3px #e8a200;text-underline-offset:4px}
+.qpic{height:min(23vh,200px)}
+.qfb{flex:0 1 auto;min-height:0;max-height:40dvh;overflow:auto;padding:10px 14px;font-size:.9rem;line-height:1.45;background:var(--card);border-radius:14px;border-left:6px solid #0f7a53}
+.qfb.nope{border-color:#c4343b}.qfb strong{display:block;font-size:1.05rem}.qfb p{margin:6px 0}.qfb small{opacity:.7}
+.qfx{display:flex;align-items:center;gap:10px}.qfx .qpic{height:84px;margin:0;flex:none}
+.qz.graded .qzq .qpic{height:min(10vh,90px)}.qz.graded .qtx{font-size:.95rem}.qz.graded .qzo button{font-size:.74rem;line-height:1.2;padding:2px 4px}
+.qcus{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:.9rem}.qcus input{width:90px;padding:8px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid #8886;border-radius:10px}.qwarn{color:#c4343b;margin:8px 0}
+@media(orientation:landscape) and (max-height:600px){.qz.graded{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:auto minmax(0,1fr) auto}.qz.graded .qzh,.qz.graded .qzf{grid-column:1/-1}.qz.graded .qfb{max-height:none}.qz.graded .qzm{grid-template-columns:1fr 1.4fr}.qz.graded .qzq .qpic{height:18vh}}
+#toc a{max-width:min(240px,68vw);white-space:normal!important;line-height:1.35;text-align:left}#toc a>span{white-space:normal}

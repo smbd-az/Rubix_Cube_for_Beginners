@@ -6,69 +6,104 @@ let store = { log:[], ses:[], pref:{ cats:["n2d","d2n","pic"], levels:["simple"]
 try { Object.assign(store, JSON.parse(localStorage.getItem("cube-quiz"))); } catch {}
 const save = () => { store.log = store.log.slice(-3000); try { localStorage.setItem("cube-quiz", JSON.stringify(store)); } catch {} };
 
-// [slices turned, direction, part, part in Bangla]
-const MV = { U:["r0",-1,"top layer","উপরের layer"], D:["r2",1,"bottom layer","নিচের layer"], R:["c2",-1,"right layer","ডান layer"], L:["c0",1,"left layer","বাম layer"], F:["z0",1,"front face","সামনের পাশ"], B:["z2",-1,"back face","পেছনের পাশ"],
-  M:["c1",1,"middle layer between left and right","ডান-বামের মাঝের layer"], E:["r1",1,"middle layer between top and bottom","উপর-নিচের মাঝের layer"], S:["z1",1,"middle layer between front and back","সামনে-পেছনের মাঝের layer"],
-  u:["r0 r1",-1,"top two layers","উপরের দুই layer"], d:["r1 r2",1,"bottom two layers","নিচের দুই layer"], r:["c1 c2",-1,"right two layers","ডান দুই layer"], l:["c0 c1",1,"left two layers","বাম দুই layer"], f:["z0 z1",1,"front two layers","সামনের দুই layer"], b:["z1 z2",-1,"back two layers","পেছনের দুই layer"],
-  x:["c0 c1 c2",-1,"whole cube","পুরো cube"], y:["r0 r1 r2",-1,"whole cube","পুরো cube"], z:["z0 z1 z2",1,"whole cube","পুরো cube"] };
-const WAY = { "r-1":["goes to your left","আপনার বাম দিকে যায়"], r1:["goes to your right","আপনার ডান দিকে যায়"], "c-1":["goes up","উপরে ওঠে"], c1:["goes down","নিচে নামে"], z1:["turns with its top going right","ঘোরে, উপরের অংশ ডানে যায়"], "z-1":["turns with its top going left","ঘোরে, উপরের অংশ বামে যায়"] };
+// [slices turned, direction, name, Bangla name, look-alike layers]
+const MV = { U:["r0",-1,"Top layer","Top layer","U u E D"], D:["r2",1,"Bottom layer","Bottom layer","D d E U"], R:["c2",-1,"Right layer","Right layer","R r M L"], L:["c0",1,"Left layer","Left layer","L l M R"], F:["z0",1,"Front face","Front face","F f S B"], B:["z2",-1,"Back face","Back face","B b S F"],
+  M:["c1",1,"Middle layer (Left-Right)","মাঝের layer (Left-Right)","M R L r"], E:["r1",1,"Middle layer (Top-Bottom)","মাঝের layer (Top-Bottom)","E U D u"], S:["z1",1,"Middle layer (Front-Back)","মাঝের layer (Front-Back)","S F B f"],
+  u:["r0 r1",-1,"Top two layers","Top-এর দুই layer","u U d E"], d:["r1 r2",1,"Bottom two layers","Bottom-এর দুই layer","d D u E"], r:["c1 c2",-1,"Right two layers","Right-এর দুই layer","r R l M"], l:["c0 c1",1,"Left two layers","Left-এর দুই layer","l L r M"], f:["z0 z1",1,"Front two layers","Front-এর দুই layer","f F b S"], b:["z1 z2",-1,"Back two layers","Back-এর দুই layer","b B f S"],
+  x:["c0 c1 c2",-1,"Whole cube","পুরো cube","x R r M"], y:["r0 r1 r2",-1,"Whole cube","পুরো cube","y U u E"], z:["z0 z1 z2",1,"Whole cube","পুরো cube","z F f S"] };
+const WAY = { "r-1":["goes to your left","আপনার বাম দিকে যায়"], r1:["goes to your right","আপনার ডান দিকে যায়"], "c-1":["goes up","উপরে যায়"], c1:["goes down","নিচে যায়"], z1:["turns to your right","আপনার ডান দিকে ঘোরে"], "z-1":["turns to your left","আপনার বাম দিকে ঘোরে"] };
+const TILT = { z1:["tips over to your right","আপনার ডান দিকে কাত হয়"], "z-1":["tips over to your left","আপনার বাম দিকে কাত হয়"] };
+const WQ = { left:["Which moves turn towards your left?","কোন কোন চালে আপনার বাম দিকে ঘোরে?"], right:["Which moves turn towards your right?","কোন কোন চালে আপনার ডান দিকে ঘোরে?"], up:["Which moves go up?","কোন কোন চালে layer উপরে যায়?"], down:["Which moves go down?","কোন কোন চালে layer নিচে যায়?"] };
 const LEVEL = { simple:"UDRLFB".split(""), advanced:"MESudrlfbxyz".split("") };
+const advancedOn = () => store.pref.levels.includes("advanced");
 const moves = () => store.pref.levels.flatMap(k => LEVEL[k]).flatMap(m => [m, m + "'"]);
-const dirOf = m => MV[m[0]][1] * (m.length > 1 ? -1 : 1), way = m => MV[m[0]][0][0] + dirOf(m);
-const desc = m => T(`The ${MV[m[0]][2]} ${WAY[way(m)][0]}`, `${MV[m[0]][3]} ${WAY[way(m)][1]}`);
+const dirOf = m => MV[m[0]][1] * (m.length > 1 ? -1 : 1), code = m => MV[m[0]][0][0] + dirOf(m);
+const side = m => code(m)[0] === "c" ? (dirOf(m) < 0 ? "up" : "down") : (dirOf(m) > 0 ? "right" : "left");
+const phrase = (k, c) => { const w = (k === "z" ? TILT : WAY)[c]; return T(`${MV[k][2]} ${w[0]}`, `${MV[k][3]} ${w[1]}`); };
+const desc = m => phrase(m[0], code(m)), part = k => T(MV[k][2], MV[k][3]);
 const mv = m => `<b class="qm">${m}</b>`, alg = a => `<span class="qa">${a.split(" ").map(mv).join("")}</span>`;
+// wrong choices that look and sound like the right one
+const likeWords = m => { const base = m[0], t = MV[base][0][0], list = [phrase(base, t + -dirOf(m)), T(`${MV[base][2]} turns twice (180°)`, `${MV[base][3]} দুইবার ঘোরে (180°)`)];
+  MV[base][4].split(" ").slice(1).forEach(k => { const u = MV[k][0][0]; list.push(phrase(k, u + dirOf(m)), phrase(k, u + -dirOf(m))); }); return list; };
+const likeMoves = m => { const fam = MV[m[0]][4].split(" "), ks = advancedOn() ? fam : [m[0], fam.at(-1)];
+  return ks.flatMap(k => [k + "'", k, k + "2"]).filter(x => x !== m); };
 
-function picture(m) { // cube seen from front-top-right: the turning layer is bright, arrows show the way
-  const on = MV[m[0]][0].split(" "), dir = dirOf(m);
-  const face = (o, u, v, colour, where) => [0,1,2].flatMap(i => [0,1,2].map(j => { const at = (a, b) => [o[0] + u[0]*a + v[0]*b, o[1] + u[1]*a + v[1]*b];
-    return `<polygon points="${[at(i,j), at(i+1,j), at(i+1,j+1), at(i,j+1)]}" fill="${colour}" fill-opacity="${where(i,j).some(s => on.includes(s)) ? 1 : .18}" stroke="#16181d" stroke-width="1.8"/>`; })).join("");
-  const arrows = on.map(s => { const n = +s[1]; let a, b;
-    if (s[0] === "r") { a = [80, 63 + 26*n]; b = [14, 63 + 26*n]; if (dir > 0) [a, b] = [b, a]; }
-    else if (s[0] === "c") { a = [21 + 26*n, 122]; b = [21 + 26*n, 56]; if (dir > 0) [a, b] = [b, a]; }
-    else { const d = n + .5, x = 8 + 12*d, y = 50 - 13*d; a = [x + 6, y]; b = [x + 72, y]; if (dir < 0) [a, b] = [b, a]; }
-    const t = Math.atan2(b[1] - a[1], b[0] - a[0]), h = k => [b[0] - 9 * Math.cos(t + k), b[1] - 9 * Math.sin(t + k)];
-    const path = `M${a} L${b} M${h(.55)} L${b} L${h(-.55)}`;
-    return `<path d="${path}" stroke="#fff" stroke-width="6.5"/><path d="${path}" stroke="#111" stroke-width="3"/>`; }).join("");
-  return `<svg class="qpic" viewBox="0 0 132 134">${face([8,50], [26,0], [0,26], "#1f5fd0", (i, j) => ["c"+i, "r"+j, "z0"])}${face([8,50], [26,0], [12,-13], "#f7c81b", (i, j) => ["c"+i, "r0", "z"+j])}${face([86,50], [12,-13], [0,26], "#cf2f38", (i, j) => ["c2", "r"+j, "z"+i])}<g fill="none" stroke-linecap="round" stroke-linejoin="round">${arrows}</g></svg>`;
+function picture(m, arrow = true) { // a real 3D cube seen from front-right-above; the turning layer keeps its colours
+  const on = MV[m[0]][0].split(" "), dir = dirOf(m), ca = Math.cos(.6), sa = Math.sin(.6), cb = Math.cos(.5), sb = Math.sin(.5);
+  const pt = ([x, y, z]) => { const X = x*ca - z*sa, Z = x*sa + z*ca, Y = y*cb - Z*sb, f = 12 / (12 - y*sb - Z*cb); return [(X*f*27).toFixed(1), (-Y*f*27).toFixed(1)]; };
+  const poly = (pts, c) => `<polygon points="${pts.map(pt).join(" ")}" fill="${c}" stroke="${c}" stroke-width="2.4" stroke-linejoin="round"/>`;
+  const face = (at, colour, where) => poly([at(-1.5,-1.5), at(1.5,-1.5), at(1.5,1.5), at(-1.5,1.5)], "#15171c") + [0,1,2].flatMap(i => [0,1,2].map(j => {
+    const a = i - 1.5 + .09, b = i - .5 - .09, c = 1.5 - j - .09, d = .5 - j + .09;
+    return poly([at(a,c), at(b,c), at(b,d), at(a,d)], where(i, j).some(s => on.includes(s)) ? colour : "#a3a9b4"); })).join("");
+  const arrows = arrow ? on.map(s => { const n = +s[1], t = 1 - n, x = n - 1, e = 1.58, k = 1.45;
+    const p = s[0] === "r" ? [[-1.2,t,e], [k,t,e], [e,t,k], [e,t,-1.1]] : s[0] === "c" ? [[x,-1.2,e], [x,k,e], [x,e,k], [x,e,-1.1]] : [[-1.2,e,t], [k,e,t], [e,k,t], [e,-1.1,t]];
+    if (s[0] === "c" ? dir > 0 : dir < 0) p.reverse();
+    const q = p.map(pt).map(v => v.map(Number)), [a, b] = q.slice(-2), g = Math.atan2(b[1] - a[1], b[0] - a[0]), h = o => [b[0] - 10 * Math.cos(g + o), b[1] - 10 * Math.sin(g + o)];
+    const d = `M${q.join(" L")} M${h(.55)} L${b} L${h(-.55)}`;
+    return `<path d="${d}" stroke="#fff" stroke-width="7"/><path d="${d}" stroke="#111" stroke-width="3.2"/>`; }).join("") : "";
+  return `<svg class="qpic" viewBox="-78 -70 156 146">${face((u, v) => [u, v, 1.5], "#1f5fd0", (i, j) => ["c"+i, "r"+j, "z0"])}${face((u, v) => [u, 1.5, -v], "#f7c81b", (i, j) => ["c"+i, "r0", "z"+(2-j)])}${face((u, v) => [1.5, v, -u], "#cf2f38", (i, j) => ["c2", "r"+j, "z"+i])}<g fill="none" stroke-linecap="round" stroke-linejoin="round">${arrows}</g></svg>`;
 }
 
-const FM = [["Right-hand trigger","R U R' U'","Step 2: place a white corner","ধাপ ২: white corner বসানো"], ["Left-hand trigger","L' U' L U","Step 3: the left-hand part of an insert","ধাপ ৩: insert-এর বাম হাতের অংশ"],
-  ["Cross sandwich","F R U R' U' F'","Step 4: build the yellow cross","ধাপ ৪: yellow cross বানানো"], ["Sune","R U R' U R U2 R'","Step 5: match the yellow edges","ধাপ ৫: yellow edge মেলানো"], ["Niklas","U R U' L' U R' U' L","Step 6: move yellow corners home","ধাপ ৬: yellow corner ঘরে আনা"],
-  ["Corner turner","R' D' R D","Step 7: turn the last corners","ধাপ ৭: শেষ corner ঘোরানো"], ["3A right insert","U R U R' U' y L' U' L U","Step 3: middle edge goes right","ধাপ ৩: মাঝের edge ডানে"], ["3B left insert","U' L' U' L U y' R U R' U'","Step 3: middle edge goes left","ধাপ ৩: মাঝের edge বামে"],
-  ["L-shape shortcut","F U R U' R' F'","Step 4: L-shape straight to the cross","ধাপ ৪: L-shape থেকে সরাসরি cross"], ["Corner shortcut","U R U' R'","Step 2: white facing the front","ধাপ ২: white সামনের দিকে"]];
+// name, moves, where it is used (English, Bangla), step, memory tip (English, Bangla)
+const FM = [["Right-hand trigger","R U R' U'","Step 2: placing a white corner","Step 2: white corner বসাতে",2,"Right up, top left, right down, top right.","Right উপরে, Top বামে, Right নিচে, Top ডানে।"],
+  ["Left-hand trigger","L' U' L U","Step 3: left-hand part while placing a middle edge","Step 3: মাঝের edge বসাতে বাম হাতের trigger",3,"Left up, top right, left down, top left.","Left উপরে, Top ডানে, Left নিচে, Top বামে।"],
+  ["Cross sandwich","F R U R' U' F'","Step 4: making the yellow cross","Step 4: yellow cross বানাতে",4,"F opens, the right-hand trigger works inside, F' closes.","F দিয়ে খোলা, মাঝে right-hand trigger, F' দিয়ে বন্ধ।"],
+  ["Sune","R U R' U R U2 R'","Step 5: matching the yellow edges","Step 5: yellow edge মেলাতে",5,"R U R' U first, then R U2 R'.","আগে R U R' U, তারপর R U2 R'।"],
+  ["Niklas","U R U' L' U R' U' L","Step 6: bringing yellow corners home","Step 6: yellow corner নিজের জায়গায় আনতে",6,"Right and left take turns.","Right আর left পালা করে চলে।"],
+  ["Corner turner","R' D' R D","Step 7: fixing the last yellow corners","Step 7: শেষ yellow corner ঠিক করতে",7,"Repeat until yellow is up, then turn only U.","Yellow উপরে না আসা পর্যন্ত করুন, তারপর শুধু U।"],
+  ["3A right insert","U R U R' U' y L' U' L U","Step 3: placing a middle edge on the right","Step 3: মাঝের edge ডান পাশে বসাতে",3,"Move the edge away, right trigger, turn the cube (y), left trigger.","Edge সরান, right trigger, cube ঘোরান (y), left trigger।"],
+  ["3B left insert","U' L' U' L U y' R U R' U'","Step 3: placing a middle edge on the left","Step 3: মাঝের edge বাম পাশে বসাতে",3,"The mirror of 3A: it starts with U'.","3A-এর উল্টো দিক: শুরু হয় U' দিয়ে।"],
+  ["L-shape shortcut","F U R U' R' F'","Step 4: from the L-shape straight to the cross","Step 4: L-shape থেকে সরাসরি cross করতে",4,"Like the cross sandwich, but U and R swap places.","Cross sandwich-এর মতোই, শুধু U আর R জায়গা বদলায়।"],
+  ["Corner shortcut","U R U' R'","Step 2: white sticker facing the front","Step 2: white sticker সামনে থাকলে",2,"Four moves instead of five rounds.","পাঁচ round-এর বদলে মাত্র চার চাল।"]];
 const BANK = ["R","R'","U","U'","U2","F","F'","L","L'","D","D'","y","y'"];
-const yes = ["Yes","হ্যাঁ"], no = ["No","না"];
-const KNOW = [["How many centre pieces are there?","Center piece কয়টি?",["6"],["4",["8","8 (আট)"],"12","9","26"]], ["How many edge pieces are there?","Edge piece কয়টি?",["12"],["6",["8","8 (আট)"],"10","16","24"]], ["How many corner pieces are there?","Corner piece কয়টি?",[["8","8 (আট)"]],["4","6","12","10"]],
-  ["Which piece has 3 stickers?","কোন piece-এ ৩টি sticker?",["Corner"],["Edge","Center","Middle layer edge","White edge","Yellow center"]], ["Which pieces never move relative to each other?","কোন piece একে অপরের সাপেক্ষে সরে না?",["Center"],["Edge","Corner","White edge","Yellow corner","Middle layer edge"]],
-  ["Which colour is opposite white?","White-এর বিপরীত দিকে কোন রং?",["yellow"],["red","blue","green","orange"]], ["Which colour is opposite blue?","Blue-এর বিপরীত দিকে কোন রং?",["green"],["red","yellow","white","orange"]], ["Which colour is opposite red?","Red-এর বিপরীত দিকে কোন রং?",["orange"],["blue","green","white","yellow"]],
-  ["Choose every yellow shape you may see before the cross.","Cross-এর আগে যে yellow shape দেখা যেতে পারে, সব বাছুন।",["Dot","L-shape","Line"],["Three edges","One edge"]], ["What do you build in Step 1?","ধাপ ১-এ কী বানান?",["White cross"],["Yellow cross","White corners","Middle edges","Yellow corners"]],
-  ["What comes right after the white cross?","White cross-এর ঠিক পরে কী?",["White corners"],["Middle edges","Yellow cross","Yellow corners","Yellow edges"]], ["In Step 7, what do you turn to bring the next corner?","ধাপ ৭-এ পরের corner আনতে কী ঘোরান?",["U"],["y","R","D","F"]],
-  ["A corner is in its own place but twisted. Is it solved?","Corner নিজের ঘরে আছে কিন্তু ঘুরে আছে। সমাধান হয়েছে?",[no],[yes, ["Yes, if white shows","হ্যাঁ, white দেখা গেলে"], ["Yes, after U","হ্যাঁ, U-এর পরে"], ["Yes, in Step 7","হ্যাঁ, ধাপ ৭-এ"]]]];
-const CATS = { n2d:["Notation → direction","Notation → দিক"], d2n:["Direction → notation","দিক → notation"], way:["Pick all that match","মিলে যায় সব বাছুন"], pic:["Cube picture → notation","Cube ছবি → notation"], build:["Build the formula","Formula সাজান"], name:["Formula ↔ name","Formula ↔ নাম"], use:["Which step uses it","কোন ধাপে লাগে"], know:["Cube knowledge","Cube জ্ঞান"] };
+const mutate = a => { const t = a.split(" "), i = R(t.length), j = (i + 1) % t.length; if (R(2)) [t[i], t[j]] = [t[j], t[i]]; else t[i] = t[i].length > 1 ? t[i][0] : t[i] + "'"; return t.join(" "); };
+const yes = ["Yes","হ্যাঁ"], no = ["No","না"], opp = ["White and yellow, blue and green, red and orange are opposites.","White-Yellow, Blue-Green আর Red-Orange একে অপরের উল্টো পাশে থাকে।"];
+const KNOW = [["How many centre pieces are there?","Center piece কয়টি?",["6"],["4",["8","8 (আট)"],"12","9","26"],["One in the middle of each of the 6 faces.","৬টি পাশের প্রতিটির মাঝখানে একটি করে।"]],
+  ["How many edge pieces are there?","Edge piece কয়টি?",["12"],["6",["8","8 (আট)"],"10","16","24"],["An edge has 2 stickers and sits between two centres.","Edge-এ ২টি sticker থাকে, দুই center-এর মাঝে বসে।"]],
+  ["How many corner pieces are there?","Corner piece কয়টি?",[["8","8 (আট)"]],["4","6","12","10","24"],["One at each corner of the cube, with 3 stickers.","Cube-এর প্রতি কোণায় একটি, তাতে ৩টি sticker।"]],
+  ["Which piece has 3 stickers?","কোন piece-এ ৩টি sticker থাকে?",["Corner"],["Edge","Center","Middle layer edge","White edge","Yellow center"],["Three faces meet at a corner.","কোণায় তিনটি পাশ মিলে।"]],
+  ["Which pieces never change places with each other?","কোন piece-গুলো একে অপরের থেকে কখনো জায়গা বদলায় না?",["Center"],["Edge","Corner","White edge","Yellow corner","Middle layer edge"],["A centre only spins where it is.","Center নিজের জায়গাতেই ঘোরে।"]],
+  ["Which colour is opposite white?","White-এর উল্টো পাশে কোন রং থাকে?",["yellow"],["red","blue","green","orange"],opp], ["Which colour is opposite blue?","Blue-এর উল্টো পাশে কোন রং থাকে?",["green"],["red","yellow","white","orange"],opp], ["Which colour is opposite red?","Red-এর উল্টো পাশে কোন রং থাকে?",["orange"],["blue","green","white","yellow"],opp],
+  ["Choose every yellow shape you may see before the cross.","Yellow cross হওয়ার আগে কোন কোন shape দেখা যেতে পারে?",["Dot","L-shape","Line"],["Three edges","One edge"],["Step 4 starts from a Dot, L-shape or Line.","Step 4 শুরু হয় Dot, L-shape বা Line থেকে।"]],
+  ["What do you build in Step 1?","Step 1-এ কী বানাতে হয়?",["White cross"],["Yellow cross","White corners","Middle edges","Yellow corners"],["Four white edges around the white centre.","White center-এর চারপাশে ৪টি white edge।"]],
+  ["What comes right after the white cross?","White cross-এর ঠিক পরে কী করবেন?",["White corners"],["Middle edges","Yellow cross","Yellow corners","Yellow edges"],["Step 2 completes the first layer.","Step 2-এ প্রথম layer পুরো হয়।"]],
+  ["In Step 7, what do you turn to bring the next corner?","Step 7-এ পরের corner আনতে কী ঘোরাবেন?",["U"],["y","R","D","F"],["Turning the whole cube would spoil it.","পুরো cube ঘোরালে সব নষ্ট হয়ে যাবে।"]],
+  ["A corner is in its own place but twisted. Is it solved?","Corner নিজের ঘরে আছে কিন্তু ঘুরে আছে। এটা কি solve হয়েছে?",[no],[yes, ["Yes, if white shows","হ্যাঁ, white দেখা গেলে"], ["Yes, after U","হ্যাঁ, U-এর পরে"], ["Yes, in Step 7","হ্যাঁ, Step 7-এ"]],["It needs the right place and the right way round.","সঠিক ঘর আর সঠিক দিক, দুটোই লাগে।"]]];
+const CATS = { n2d:["Notation → direction","Notation দেখে দিক"], d2n:["Direction → notation","দিক দেখে Notation"], way:["Multiple answers possible","একাধিক উত্তর সম্ভব"], pic:["Cube picture → notation","ছবি দেখে Notation"], layer:["Layer name","Layer-এর নাম"], build:["Build the formula","Formula সাজান"], name:["Formula ↔ name","Formula আর নাম"], use:["Which step uses it","কোন Step-এ লাগে"], know:["Cube knowledge","Cube Knowledge"], mix:["My most-missed (mix)","বারবার ভুল হওয়া প্রশ্ন"] };
 
-function options(q, right, wrong) { // 4 or 6 choices, the last always "None of these"
+function options(q, right, wrong) { // 4 or 6 choices, the last always "None of these"; earlier wrong choices are the trickiest
   const n = store.pref.opts || pick([4, 6]), multi = right.length > 1;
   let good = sh(right).slice(0, n - 1); if (!multi && !R(8) && wrong.length >= n - 1) good = [];
-  q.o = sh([...good.map(h => ({ h, ok:true })), ...sh(wrong).slice(0, n - 1 - good.length).map(h => ({ h, ok:false }))]);
-  q.o.push({ h:T("None of these", "এর কোনোটিই নয়"), ok:!q.o.some(o => o.ok), none:true });
-  q.multi = multi; q.ans = good.length || multi ? right.join(", ") : `${right.join(", ")} (${T("not listed, so None of these", "তালিকায় নেই, তাই এর কোনোটিই নয়")})`;
+  q.o = sh([...good.map(h => ({ h, ok:true })), ...wrong.slice(0, n - 1 - good.length).map(h => ({ h, ok:false }))]);
+  q.o.push({ h:T("None of these", "এর কোনোটিই না"), ok:!q.o.some(o => o.ok), none:true });
+  q.multi = multi; q.ans = good.length || multi ? right.join(", ") : `${right.join(", ")} (${T("not listed, so None of these", "option-এ নেই, তাই “এর কোনোটিই না”")})`;
   return q;
 }
 function make(cat, item) {
   const q = { cat };
-  if (cat === "n2d") { const m = item ?? pick(moves()); Object.assign(q, { item:m, q:T(`What does ${m} do?`, `${m} চাল দিলে কী হয়?`) }); return options(q, [desc(m)], moves().filter(x => x !== m).map(desc)); }
-  if (cat === "d2n") { const m = item ?? pick(moves()); Object.assign(q, { item:m, q:T("Which move is this?", "এটি কোন চাল?") + `<em>${desc(m)}</em>` }); return options(q, [mv(m)], moves().filter(x => x !== m).map(mv)); }
-  if (cat === "pic") { const m = item ?? pick(moves()); Object.assign(q, { item:m, q:T("Which move does the picture show?", "ছবিতে কোন চাল দেখানো হয়েছে?"), pic:picture(m) }); return options(q, [mv(m)], moves().filter(x => x !== m).map(mv)); }
-  if (cat === "way") { const w = item ?? way(pick(moves())), n = (store.pref.opts || pick([4, 6])) - 1, all = sh(moves()), fit = all.filter(m => way(m) === w), rest = all.filter(m => way(m) !== w);
-    const good = R(8) ? fit.slice(0, 1 + R(Math.min(3, fit.length))) : [];
-    q.o = sh([...good.map(m => ({ h:mv(m), ok:true })), ...rest.slice(0, n - good.length).map(m => ({ h:mv(m), ok:false }))]); q.o.push({ h:T("None of these", "এর কোনোটিই নয়"), ok:!good.length, none:true });
-    return Object.assign(q, { item:w, multi:true, ans:good.length ? good.join(", ") : T("None of these", "এর কোনোটিই নয়"), q:T("Choose every move where the turning part", "যে সব চালে ঘোরা অংশটি") + `<em>${T(...WAY[w])}</em>` }); }
-  if (cat === "know") { const k = item ?? R(KNOW.length), [en, bn, right, wrong] = KNOW[k]; Object.assign(q, { item:k, q:T(en, bn) }); return options(q, right.map(P), wrong.map(P)); }
-  const k = item ?? R(FM.length), [name, a, en, bn] = FM[k]; q.item = k;
-  if (cat === "build") return Object.assign(q, { q:T("Build this formula, one move at a time", "একটি একটি চাল বেছে formula-টি সাজান") + `<em>${name}: ${T(en, bn)}</em>`, build:a.split(" "), got:[], ans:alg(a) });
-  if (cat === "use") { q.q = T("Where do you use this?", "এটি কোথায় ব্যবহার করেন?") + alg(a); return options(q, [T(en, bn)], FM.filter((f, i) => i !== k).map(f => T(f[2], f[3]))); }
-  if (R(2)) { q.q = T("What is this formula called?", "এই formula-র নাম কী?") + alg(a); return options(q, [name], FM.filter((f, i) => i !== k).map(f => f[0])); }
-  q.q = T("Which formula is", "কোনটি সেই formula") + `<em>${name}</em>`; return options(q, [alg(a)], FM.filter((f, i) => i !== k).map(f => alg(f[1])));
+  if (cat === "n2d") { const m = item ?? pick(moves()); Object.assign(q, { item:m, q:T(`What does ${m} do?`, `${m} দিলে কী হয়?`) }); return options(q, [desc(m)], likeWords(m)); }
+  if (cat === "d2n") { const m = item ?? pick(moves()); Object.assign(q, { item:m, q:T("Which notation is this?", "এটা কোন Notation?") + `<em>${desc(m)}</em>` }); return options(q, [mv(m)], likeMoves(m).map(mv)); }
+  if (cat === "pic") { const m = item ?? pick(moves()); Object.assign(q, { item:m, q:T("Which move does the picture show?", "ছবিতে কোন চাল দেখাচ্ছে?"), pic:picture(m) }); return options(q, [mv(m)], likeMoves(m).map(mv)); }
+  if (cat === "layer") { const all = advancedOn() ? "UDRLFBMES" : "UDRLFB", k = item ?? pick(all.split("")); Object.assign(q, { item:k, q:T("Which layer is coloured?", "ছবিতে কোন layer-টা রঙিন?"), pic:picture(k, false) });
+    const near = MV[k][4].split(" ").slice(1), rest = sh("UDRLFBMES".split("").filter(x => x !== k && !near.includes(x))); return options(q, [part(k)], [...near, ...rest].map(part)); }
+  if (cat === "way") { const w = item ?? side(pick(moves())), n = (store.pref.opts || pick([4, 6])) - 1, all = sh(moves()), fit = all.filter(m => side(m) === w), rest = all.filter(m => side(m) !== w);
+    const near = [...fit.map(m => m.length > 1 ? m[0] : m + "'").filter(m => rest.includes(m)), ...rest], good = R(8) ? fit.slice(0, 1 + R(Math.min(3, fit.length))) : [];
+    q.o = sh([...good.map(m => ({ h:mv(m), ok:true })), ...[...new Set(near)].slice(0, n - good.length).map(m => ({ h:mv(m), ok:false }))]); q.o.push({ h:T("None of these", "এর কোনোটিই না"), ok:!good.length, none:true });
+    return Object.assign(q, { item:w, multi:true, ans:good.length ? good.join(", ") : T("None of these", "এর কোনোটিই না"), q:T(...WQ[w]) }); }
+  if (cat === "know") { const k = item ?? R(KNOW.length), [en, bn, right, wrong] = KNOW[k]; Object.assign(q, { item:k, q:T(en, bn) }); return options(q, right.map(P), sh(wrong).map(P)); }
+  const k = item ?? R(FM.length), [name, a, en, bn, step] = FM[k]; q.item = k;
+  if (cat === "build") return Object.assign(q, { q:T("Build this formula, one move at a time", "একটা একটা করে চাল বেছে formula-টা সাজান") + `<em>${name}: ${T(en, bn)}</em>`, build:a.split(" "), got:[], ans:alg(a) });
+  const others = sh(FM.filter((f, i) => i !== k)).sort((x, y) => (y[4] === step) - (x[4] === step)), fakes = [...new Set([mutate(a), mutate(a), mutate(a)])].filter(x => !FM.some(f => f[1] === x));
+  if (cat === "use") { q.q = T("When do you use this formula?", "এই formula কখন ব্যবহার করবেন?") + alg(a); return options(q, [T(en, bn)], others.map(f => T(f[2], f[3]))); }
+  if (R(2)) { q.q = T("What is this formula called?", "এই formula-র নাম কী?") + alg(a); return options(q, [name], others.map(f => f[0])); }
+  q.q = T("Which one is", "নিচের কোনটা") + `<em>${name}?</em>`; return options(q, [alg(a)], [...fakes, ...others.map(f => f[1])].map(alg));
+}
+function explain(q) { // the teaching part of the feedback card
+  const k = q.item;
+  if (["n2d","d2n","pic","layer"].includes(q.cat)) return `<div class="qfx">${picture(k, q.cat !== "layer")}<p>${q.cat === "layer" ? `${mv(k)} = ${part(k)}` : `${mv(k)} = ${desc(k)}`}<br>${T("A prime (') reverses the direction; 2 means turn twice.", "Prime (') দিলে দিক উল্টে যায়, আর 2 মানে দুইবার।")}</p></div>`;
+  if (q.cat === "way") return `<p>${T("Remember: R goes up, L goes down, U goes left, D goes right, F turns right. A prime reverses each.", "মনে রাখুন: R উপরে, L নিচে, U বামে, D ডানে, F ডান দিকে ঘোরে। Prime দিলে প্রতিটা উল্টে যায়।")}</p>`;
+  if (q.cat === "know") return `<p>${T(...KNOW[k][4])}</p>`;
+  const f = FM[k]; return `<p><b>${f[0]}</b> ${alg(f[1])}</p><p>${T(f[2], f[3])}</p><p><b>${T("Tip", "মনে রাখার উপায়")}:</b> ${T(f[5], f[6])}</p>`;
 }
 
 // ---------- quiz screen ----------
@@ -76,16 +111,26 @@ const scr = document.createElement("div"); scr.className = "qz"; scr.hidden = tr
 let S = null, timer;
 const close = () => { clearInterval(timer); S = null; scr.hidden = true; document.body.classList.remove("quizzing"); render(); };
 const weak = () => { const last = {}; store.log.forEach(l => (last[l[1] + "|" + JSON.stringify(l[2])] ||= []).push(l[3]));
-  return Object.entries(last).filter(([, v]) => v.slice(-3).includes(0)).map(([k]) => { const [c, i] = k.split("|"); return [c, JSON.parse(i)]; }); };
+  return Object.entries(last).filter(([, v]) => v.slice(-3).includes(0)).map(([k]) => { const [c, i] = k.split("|"); return [c, JSON.parse(i)]; }).filter(([c, i]) => CATS[c] && (c !== "way" || WQ[i])); };
+const STEPS = { 2:[0,9], 3:[1,6,7], 4:[2,8], 5:[3], 6:[4], 7:[5] };
+function lessonWeak() { // lessons the learner marked as "still learning" or "can't yet"
+  let marks = {}; try { marks = JSON.parse(localStorage.getItem("cube-progress")).marks || {}; } catch {}
+  return Object.entries(marks).filter(([, v]) => v === "cannot" || v === "practice").flatMap(([k]) => { const n = /Step (\d)/.exec(k)?.[1];
+    return n ? (STEPS[n] || []).flatMap(i => [["use", i], ["build", i]]) : /^Notation/.test(k) ? [["n2d", pick(moves())], ["d2n", pick(moves())]] : /^Piece/.test(k) ? [["know", 3], ["know", 4]] : []; });
+}
 function start(list) {
-  const cats = store.pref.cats, bad = weak().filter(w => cats.includes(w[0]) && (!"n2d d2n pic".includes(w[0]) || moves().includes(w[1])));
+  const cats = store.pref.cats, others = cats.filter(c => c !== "mix"), missed = [...weak(), ...lessonWeak()];
+  if (!list && !others.length && !missed.length) { quizSec.querySelector(".qwarn").innerHTML = T("No mistakes recorded yet. Choose another type as well.", "এখনো কোনো ভুল জমা হয়নি। সঙ্গে আরেকটা ধরন বেছে নিন।"); return; }
+  const bad = weak().filter(w => others.includes(w[0]));
   const qs = list ? sh(list).slice(0, 40).map(([c, i]) => make(c, i)) : [];
-  if (!list) for (let k = 0, prev = ""; k < store.pref.count; k++) { let q, tries = 0; do q = bad.length && R(4) === 0 ? make(...pick(bad)) : make(pick(cats)); while (q.cat + q.item === prev && tries++ < 9); prev = q.cat + q.item; qs.push(q); }
+  if (!list) for (let k = 0, prev = ""; k < store.pref.count; k++) { let q, tries = 0;
+    do { let c = pick(cats); if (c === "mix" && !missed.length) c = pick(others); q = c === "mix" ? make(...pick(missed)) : bad.length && R(4) === 0 ? make(...pick(bad)) : make(c); } while (q.cat + q.item === prev && tries++ < 9);
+    prev = q.cat + q.item; qs.push(q); }
   S = { qs, i:0, res:[], id:Date.now() }; scr.hidden = false; document.body.classList.add("quizzing"); show();
 }
 function show() {
   const q = S.qs[S.i]; clearInterval(timer); q.done = false; q.sel = new Set(); S.t0 = Date.now();
-  scr.innerHTML = `<div class="qzh"><button class="qx">${T("End", "শেষ")}</button><progress max="${S.qs.length}" value="${S.i}"></progress><span>${S.i + 1}/${S.qs.length}</span><b class="qt"></b></div>
+  scr.classList.remove("graded"); scr.innerHTML = `<div class="qzh"><button class="qx">${T("End", "শেষ")}</button><progress max="${S.qs.length}" value="${S.i}"></progress><span>${S.i + 1}/${S.qs.length}</span><b class="qt"></b></div>
   <div class="qzm"><div class="qzq"><div class="qtx">${q.q}</div>${q.pic || ""}${q.build ? `<div class="qslots"></div>` : ""}<p class="qhint">${q.multi ? T("More than one may be right.", "একাধিক উত্তর সঠিক হতে পারে।") : ""}</p></div>
   <div class="${q.build ? "qbank" : "qzo n" + q.o.length}">${q.build ? BANK.map(m => `<button data-b="${m}">${m}</button>`).join("") : q.o.map((o, k) => `<button data-o="${k}">${o.h}</button>`).join("")}</div></div>
   <div class="qzf"><button class="qskip">${T("I don’t know", "জানি না")}</button><button class="qgo">${T("Check answer", "উত্তর দেখুন")}</button></div>`;
@@ -98,7 +143,7 @@ function show() {
   $$("[data-o]", scr).forEach(b => b.onclick = () => { if (q.done) return; const k = +b.dataset.o;
     if (q.multi) { if (q.o[k].none) q.sel.clear(); else q.sel.delete(q.o.length - 1); q.sel.has(k) ? q.sel.delete(k) : q.sel.add(k); $$("[data-o]", scr).forEach((x, n) => x.classList.toggle("sel", q.sel.has(n))); }
     else { q.sel = new Set([k]); grade(); } });
-  if (store.pref.time) { let left = store.pref.time * (q.build ? 3 : 1); const t = scr.querySelector(".qt"); t.textContent = left + "s"; timer = setInterval(() => { t.textContent = --left + "s"; if (left <= 0) grade(true); }, 1000); }
+  if (store.pref.time) { let left = store.pref.time * (q.build ? 3 : 1); const t = scr.querySelector(".qt"); t.textContent = left + "s"; timer = setInterval(() => { t.textContent = --left + "s"; if (left <= 0) grade("time"); }, 1000); }
 }
 function grade(skip) {
   const q = S.qs[S.i]; if (q.done) return; if (!skip && ((q.multi && !q.sel.size) || (q.build && q.got.length < q.build.length))) return;
@@ -106,17 +151,19 @@ function grade(skip) {
   const ok = !skip && (q.build ? q.got.join(" ") === q.build.join(" ") : q.o.every((o, k) => o.ok === q.sel.has(k)));
   if (!q.build) $$("[data-o]", scr).forEach((b, k) => { const o = q.o[k], s = q.sel.has(k); b.classList.remove("sel"); b.classList.add(o.ok ? (s ? "ok" : "miss") : (s ? "bad" : "off")); });
   else $$(".qslots button", scr).forEach((b, k) => b.classList.add(q.got[k] === q.build[k] ? "ok" : "bad"));
-  scr.querySelector(".qhint").innerHTML = ok ? `<b class="good">✓ ${T("Correct", "সঠিক")}</b>` : `<b class="wrong">✕ ${T("Answer", "সঠিক উত্তর")}:</b> ${q.ans}`;
   const picked = q.build ? q.got.join(" ") : [...q.sel].map(k => q.o[k].h).join(" + ");
   S.res.push({ q, ok }); store.log.push([Date.now(), q.cat, q.item, ok ? 1 : 0, Date.now() - S.t0, S.id, ok ? "" : picked]);
   let e = store.ses.find(x => x.id === S.id); if (!e) store.ses.push(e = { id:S.id, n:S.qs.length, ans:0, ok:0, cats:[...new Set(S.qs.map(x => x.cat))] }); e.ans++; e.ok += ok; save();
+  const missed = store.log.filter(l => l[1] === q.cat && l[2] === q.item && !l[3]).length, card = document.createElement("div"); card.className = "qfb " + (ok ? "yes" : "nope");
+  card.innerHTML = `<strong>${ok ? "✓ " + T("Correct", "সঠিক হয়েছে") : skip === "time" ? "⏱ " + T("Time is up", "সময় শেষ") : "✕ " + T("Not quite", "হয়নি")}</strong>${ok ? "" : `${picked ? `<p><b>${T("Your answer", "আপনার উত্তর")}:</b> ${picked}</p>` : ""}<p><b>${T("Correct answer", "সঠিক উত্তর")}:</b> ${q.ans}</p>`}${explain(q)}<small>${T(`${((Date.now() - S.t0) / 1000).toFixed(1)} s${missed ? `. Missed ${missed} time(s) so far.` : ""}`, `${((Date.now() - S.t0) / 1000).toFixed(1)} সেকেন্ড${missed ? `। এ পর্যন্ত ${missed} বার ভুল।` : ""}`)}</small>`;
+  scr.querySelector(".qzf").before(card); scr.classList.add("graded"); scr.querySelector(".qhint").textContent = "";
   scr.querySelector(".qskip").hidden = true; const go = scr.querySelector(".qgo"); go.hidden = false; go.innerHTML = S.i + 1 < S.qs.length ? T("Next question", "পরের প্রশ্ন") : T("See result", "ফল দেখুন");
 }
 const bars = rows => rows.map(([label, ok, all]) => `<div class="qbar"><span>${label}</span><progress max="${all}" value="${ok}"></progress><b>${ok}/${all}</b></div>`).join("");
-const note = () => `<p class="fill">${T("This on-screen practice builds theory only. To truly get good at solving, practise on a real Rubik’s Cube so your hands build muscle memory.", "Screen-এর এই অনুশীলন শুধু তত্ত্বের জ্ঞান বাড়ায়। সত্যিকার দক্ষতার জন্য হাতে আসল Rubik’s Cube নিয়ে অনুশীলন করুন, যাতে হাতে muscle memory তৈরি হয়।")}</p>`;
+const note = () => `<p class="fill">${T("This on-screen practice builds theoretical knowledge only. To become truly skilled, practise with a real Rubik’s Cube in your hands, so that muscle memory slowly builds up.", "Screen-এর এই প্র্যাকটিস শুধুই থিওরিটিকাল জ্ঞান বাড়ায়। সত্যিকার দক্ষতার জন্য আপনার হাতে আসল Rubik’s Cube নিয়ে প্র্যাকটিস করা উচিৎ, যাতে ধীরে ধীরে আপনার হাতে muscle memory তৈরি হয়।")}</p>`;
 function result() {
   clearInterval(timer); const res = S.res, ok = res.filter(r => r.ok).length, pc = Math.round(ok * 100 / res.length), miss = res.filter(r => !r.ok);
-  scr.innerHTML = `<div class="qres"><div class="qring" style="--p:${pc}"><b>${pc}%</b><small>${ok}/${res.length}</small></div>${bars(Object.keys(CATS).map(c => [T(...CATS[c]), res.filter(r => r.q.cat === c && r.ok).length, res.filter(r => r.q.cat === c).length]).filter(r => r[2]))}${note()}
+  scr.innerHTML = `<div class="qres"><div class="qring" style="--p:${pc}"><b>${pc}%</b><small>${ok}/${res.length}</small></div>${bars(Object.keys(CATS).map(c => [T(...CATS[c]), res.filter(r => r.q.cat === c && r.ok).length, res.filter(r => r.q.cat === c).length]).filter(r => r[2]))}
   ${miss.map(r => `<div class="qmiss"><div>${r.q.q}</div>${r.q.pic || ""}<div><b class="good">✓</b> ${r.q.ans}</div></div>`).join("")}
   <div class="qzf">${miss.length ? `<button class="qagain">${T("Practise the missed ones", "ভুলগুলো আবার করুন")}</button>` : ""}<button class="qgo">${T("Done", "শেষ করুন")}</button></div></div>`;
   scr.querySelector(".qgo").onclick = close; const again = scr.querySelector(".qagain"); if (again) again.onclick = () => start(miss.map(r => [r.q.cat, r.q.item]));
@@ -134,11 +181,12 @@ function setup() {
   <strong>${T("Notation level", "Notation-এর স্তর")}</strong>${chips("levels", [["simple", T("Simple: U D R L F B", "সহজ: U D R L F B")], ["advanced", T("Advanced: M E S, x y z, small letters", "Advanced: M E S, x y z, ছোট হাতের")]], p.levels)}
   <strong>${T("Choices per question", "প্রতি প্রশ্নে কয়টি option")}</strong>${chips("opts", [[4, "4"], [6, "6"], [0, T("Mixed", "মিশ্র")]], [p.opts])}
   <strong>${T("Time per question", "প্রতি প্রশ্নে সময়")}</strong>${chips("time", [[0, T("No timer", "Timer ছাড়া")], [10, "10s"], [15, "15s"], [20, "20s"], [30, "30s"]], [p.time])}
-  <strong>${T("Questions", "প্রশ্ন সংখ্যা")}</strong>${chips("count", [5, 10, 20, 40].map(n => [n, String(n)]), [p.count])}
+  <strong>${T("Questions", "প্রশ্ন সংখ্যা")}</strong>${chips("count", [5, 10, 15, 20, 25, 30].map(n => [n, String(n)]), [p.count])}<label class="qcus">${T("Custom number", "নিজের মতো সংখ্যা")}<input type="number" min="1" max="100" inputmode="numeric" value="${[5,10,15,20,25,30].includes(p.count) ? "" : p.count}"></label><p class="qwarn"></p>
   <button type="button" class="cta solvebtn qstart">${T("Start quiz", "কুইজ শুরু করুন")}</button></div>`;
   $$(".qchips button", body).forEach(b => b.onclick = () => { const n = b.parentNode.dataset.n, v = isNaN(b.dataset.v) ? b.dataset.v : +b.dataset.v;
     if (Array.isArray(p[n])) { const next = p[n].includes(v) ? p[n].filter(x => x !== v) : [...p[n], v]; if (next.length) p[n] = next; } else p[n] = v; save(); setup(); });
   body.querySelector(".qstart").onclick = () => start();
+  body.querySelector(".qcus input").oninput = e => { const n = Math.min(100, Math.max(0, Math.round(+e.target.value))); if (!n) return; p.count = n; save(); $$('[data-n="count"] button', body).forEach(b => b.setAttribute("aria-pressed", +b.dataset.v === n)); };
 }
 function analysis() {
   const body = anaSec.querySelector(".qbody"), log = store.log;
@@ -146,7 +194,7 @@ function analysis() {
   const pct = l => l.length ? Math.round(l.filter(x => x[3]).length * 100 / l.length) : 0, all = pct(log), grade = all >= 90 ? "A" : all >= 75 ? "B" : all >= 60 ? "C" : "D";
   const tone = l => !l.length ? "none" : pct(l) >= 80 ? "good" : pct(l) >= 50 ? "mid" : "low", byMove = m => log.filter(l => "n2d d2n pic".includes(l[1]) && l[2] === m);
   const wrong = {}; log.filter(l => !l[3]).forEach(l => { const k = l[1] + "|" + JSON.stringify(l[2]); (wrong[k] ||= []).push(l); });
-  const label = (c, i) => ["build", "name", "use"].includes(c) ? FM[i][0] : c === "know" ? T(KNOW[i][0], KNOW[i][1]) : c === "way" ? T(...WAY[i]) : mv(i);
+  const label = (c, i) => ["build", "name", "use"].includes(c) ? FM[i][0] : c === "know" ? T(KNOW[i][0], KNOW[i][1]) : c === "way" ? T(...(WQ[i] || ["", ""])) : c === "layer" ? mv(i) : mv(i);
   const w = weak();
   body.innerHTML = `<div class="card qhero"><div class="qring" style="--p:${all}"><b>${grade}</b><small>${all}%</small></div><p>${T(`${log.length} answers, ${(log.reduce((s, l) => s + l[4], 0) / log.length / 1000).toFixed(1)} seconds each on average.`, `${log.length}টি উত্তর, গড়ে প্রতিটিতে ${(log.reduce((s, l) => s + l[4], 0) / log.length / 1000).toFixed(1)} সেকেন্ড।`)}</p></div>
   <div class="card"><strong>${T("Recent quizzes", "সাম্প্রতিক কুইজ")}</strong><div class="qtrend">${store.ses.slice(-12).map(s => `<i style="height:${Math.max(4, s.ok * 100 / s.ans)}%" title="${s.ok}/${s.ans}"></i>`).join("")}</div></div>
@@ -176,7 +224,7 @@ document.querySelectorAll(".dock button")[1].addEventListener("click", () => {
     const d = JSON.parse(await e.target.files[0].text()); if (d.app !== "cube-guide") throw 0;
     // only accept well-formed entries: a backup file must never be able to inject markup
     const clean = x => String(x || "").replace(/&(?!lt;|amp;)/g, "&amp;").replace(/</g, "&lt;").replace(/&lt;(\/?(?:span|b))( class="(?:ui has-bn|en|bn|qa|qm)")?>/g, "<$1$2>");
-    const valid = l => Array.isArray(l) && CATS[l[1]] && (["n2d","d2n","pic"].includes(l[1]) ? MV[String(l[2])[0]] && /^[A-Za-z]'?$/.test(l[2]) : l[1] === "way" ? !!WAY[l[2]] : Number.isInteger(l[2]) && !!(l[1] === "know" ? KNOW : FM)[l[2]]);
+    const valid = l => Array.isArray(l) && CATS[l[1]] && (["n2d","d2n","pic","layer"].includes(l[1]) ? MV[String(l[2])[0]] && /^[A-Za-z]'?$/.test(l[2]) : l[1] === "way" ? !!WQ[l[2]] : Number.isInteger(l[2]) && !!(l[1] === "know" ? KNOW : FM)[l[2]]);
     store.log = unique([...store.log, ...(d.quiz?.log || []).filter(valid).map(l => [+l[0], l[1], l[2], l[3] ? 1 : 0, +l[4] || 0, +l[5] || 0, clean(l[6])])], l => l[0] + l[1]).sort((a, b) => a[0] - b[0]);
     store.ses = unique([...store.ses, ...(d.quiz?.ses || []).filter(x => +x.id && +x.ans > 0).map(x => ({ id:+x.id, n:+x.n, ans:+x.ans, ok:+x.ok, cats:[] }))], x => x.id).sort((a, b) => a.id - b.id); save();
     const mine = read("cube-progress") || { marks:{}, runs:[], current:null }, p = d.progress && JSON.parse(JSON.stringify(d.progress).replace(/</g, ""));

@@ -70,7 +70,7 @@ const group = (title, list) => { make("h3", "", title, cheat); list.forEach(x =>
 group(T("Sequences","চালের ক্রম"), [["R U R' U'","Right trigger","ডান ট্রিগার"],["L' U' L U","Left trigger","বাম ট্রিগার"],["F R U R' U' F'","Cross sandwich","ক্রস স্যান্ডউইচ"],["R U R' U R U2 R'","Sune: yellow edges","সুনে: হলুদ এজ"],["U R U' L' U R' U' L","Niklas: yellow corners","নিকলাস: হলুদ কর্নার"],["R' D' R D","Corner turner","Corner turner"],["D' R' D R x2","Shortcut: four corner turns in eight moves","চারটি corner turn আট চালে"],["F U R U' R' F'","L-shape to cross","L-আকৃতি থেকে ক্রস"]]);
 group(T("Step 2: where does white face?","ধাপ ২: সাদা কোন দিকে?"), [["R U R' U'","Right","ডানে"],["U R U' R'","Front","সামনে"],["R U R' U' x3","Top","উপরে"]]);
 group(T("Step 7: where does yellow face?","ধাপ ৭: হলুদ কোন দিকে?"), [["R' D' R D x2","Right","ডানে"],["D' R' D R x2","Front","সামনে"]]);
-make("button", "", T("Cheatsheet","সংকেত তালিকা"), $(".dock")).onclick = toggleCheat;
+make("button", "", T("Cheatsheet","চিটশীট"), $(".dock")).onclick = toggleCheat;
 document.addEventListener("keydown", e => {
   if (e.target.matches?.("input,textarea,select") || e.ctrlKey || e.metaKey) return;
   if (e.key === "c") toggleCheat(); else if (e.key === "Escape") cheat.hidden = true;

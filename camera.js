@@ -137,7 +137,7 @@ function drawNet() {
   check();
 }
 const STAGE = [["Yellow cross","Yellow cross"], ["Turn all yellow up","সব yellow উপরে আনা"], ["Place the corners","Corner জায়গায় বসানো"], ["Place the edges","Edge জায়গায় বসানো"]];
-const STEPS = [["White cross", "White Cross"], ["White corners", "White Corners"], ["Middle layer edges", "মাঝের Layer-এর Edge"], ["Yellow cross", "Yellow Cross"], ["Align yellow edges", "Yellow Edge মেলানো"], ["Position yellow corners", "Yellow Corner জায়গায় বসানো"], ["Finish the last corners", "শেষ Corner-গুলো সঠিকভাবে বসানো"]];
+const STEPS = [["White cross", "White Cross"], ["White corners", "White Corners"], ["Middle layer edges", "মাঝের Layer-এর Edge"], ["Yellow cross", "Yellow Cross"], ["Align yellow edges", "Yellow Edge মেলানো"], ["Position yellow corners", "Yellow Corner-গুলো নিজের সঠিক স্থানে বসানো"], ["Finish the last corners", "শেষ Corner-গুলো সঠিকভাবে বসানো"]];
 const stateMap = arr => Object.fromEntries(CubeSolver.S.map(([p, n], i) => [CubeSolver.K(p, n), SHOW[arr[i]]]));
 function solveIt() {
   const labels = Array(54); ORDER.forEach(f => net[f].forEach((l, i) => { const [p, n] = keyOf(f, i); labels[CubeSolver.IDX[p + "|" + n]] = l; }));
