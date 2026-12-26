@@ -5,7 +5,7 @@ const make = (tag, cls, html, parent) => { const el = document.createElement(tag
 const button = (parent, cls, html, run) => { const b = make("button", cls, html, parent); b.type = "button"; b.onclick = run; return b; };
 const sections = [...guide.querySelectorAll(":scope > section")], links = [...toc.children];
 const UNITS = [["Unit 1: Know your cube", "ইউনিট ১: Cube চিনুন", "#1f5fd0", 0, 3], ["Unit 2: First layer", "ইউনিট ২: প্রথম layer", "#5b6b86", 3, 5], ["Unit 3: Middle layer", "ইউনিট ৩: মাঝের layer", "#12805c", 5, 6],
-  ["Unit 4: Last layer", "ইউনিট ৪: শেষ layer", "#a56a00", 6, 10], ["Extras", "বাড়তি", "#7040b8", 10, sections.length]];
+  ["Unit 4: Last layer", "ইউনিট ৪: শেষ layer", "#a56a00", 6, 10], ["Extras", "বাড়তি", "#7040b8", 10, 14], ["Quiz practice", "কুইজ অনুশীলন", "#0f7a8a", 14, sections.length]];
 const num = n => n.toLocaleString("bn-BD");
 const name = k => `<span class="has-bn">${sections[k].querySelector(":scope > h2").innerHTML}</span>`;
 const go = k => { showTab(sections[k]); scrollTo(0, 0); };
