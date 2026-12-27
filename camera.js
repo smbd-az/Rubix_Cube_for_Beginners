@@ -175,6 +175,9 @@ function solveIt() {
   const allb = solveBox.querySelector("#allb");
   if (allb) allb.onclick = () => begin(labels, all.map(x => x[0]), { phase:all.map(([, k]) => { const c = basic[k]; return say(`Step ${c.step}: ${c.title[0]}`, `ধাপ ${"১২৩৪৫৬৭"[c.step - 1]}: ${c.title[1]}`); }) });
   const btns = [...solveBox.querySelectorAll("[data-s]")];
+  btns.forEach((b, n) => { const c = plan[+b.dataset.s], d = btns[n + 1] && plan[+btns[n + 1].dataset.s]; if (!d || !c.step !== !d.step) return;
+    const a = c.moves.at(-1), z = d.moves[0]; if (a[0] !== z[0]) return; const one = CubeSolver.tidy([[a], [z]]).map(x => x[0]).join("");
+    b.closest(".solvechunk").insertAdjacentHTML("afterend", `<p class="same">${T(`Joining tip: this part ends with ${a} and the next begins with ${z}. Together they are ${one || "nothing, so skip both"}.`, `জোড়া লাগানোর tip: এই অংশ ${a} দিয়ে শেষ আর পরেরটা ${z} দিয়ে শুরু। দুটো মিলে ${one || "কিছুই না, তাই দুটোই বাদ দিন"}।`)}</p>`); });
   btns.forEach((b, n) => b.onclick = () => { const c = plan[+b.dataset.s], d = btns[n + 1] && plan[+btns[n + 1].dataset.s];
     begin(c.from, c.moves, { next:d && !c.step === !d.step ? () => btns[n + 1].click() : null }); });
 }

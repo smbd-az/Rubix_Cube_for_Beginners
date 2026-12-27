@@ -74,7 +74,7 @@ const CATS = { n2d:["Notation → direction","Notation দেখে দিক"],
 function comboSeq() { const F = "RULFD", s = () => pick(["", "'", "2"]);
   for (;;) { const a = pick(F), b = pick(F), x = [a + s(), b + s(), b + s(), pick([a, b, pick(F)]) + s()].join(" "); if (simplifyMoves(x.split(" ")).length < 3) return x; } }
 function options(q, right, wrong) { // 4 or 6 choices, the last always "None of these"; earlier wrong choices are the trickiest
-  const n = store.pref.opts || pick([4, 6]), multi = right.length > 1;
+  const n = 6, multi = right.length > 1;
   let good = sh(right).slice(0, n - 1); if (!multi && !R(8) && wrong.length >= n - 1) good = [];
   q.o = sh([...good.map(h => ({ h, ok:true })), ...wrong.slice(0, n - 1 - good.length).map(h => ({ h, ok:false }))]);
   q.o.push({ h:T("None of these", "এর কোনোটিই না"), ok:!q.o.some(o => o.ok), none:true });
@@ -88,7 +88,7 @@ function make(cat, item) {
   if (cat === "pic") { const m = item ?? pick(moves()); Object.assign(q, { item:m, q:T("Which move does the picture show?", "ছবিতে কোন চাল দেখাচ্ছে?"), pic:picture(m) }); return options(q, [mv(m)], likeMoves(m).map(mv)); }
   if (cat === "layer") { const all = advancedOn() ? "UDRLFBMES" : "UDRLFB", k = item ?? pick(all.split("")); Object.assign(q, { item:k, q:T("Which layer is coloured?", "ছবিতে কোন layer-টা রঙিন?"), pic:picture(k, false) });
     const near = MV[k][4].split(" ").slice(1), rest = sh("UDRLFBMES".split("").filter(x => x !== k && !near.includes(x))); return options(q, [part(k)], [...near, ...rest].map(part)); }
-  if (cat === "way") { const w = item ?? side(pick(moves())), n = (store.pref.opts || pick([4, 6])) - 1, all = sh(moves()), fit = all.filter(m => side(m) === w), rest = all.filter(m => side(m) !== w);
+  if (cat === "way") { const w = item ?? side(pick(moves())), n = 5, all = sh(moves()), fit = all.filter(m => side(m) === w), rest = all.filter(m => side(m) !== w);
     const near = [...fit.map(m => m.length > 1 ? m[0] : m + "'").filter(m => rest.includes(m)), ...rest], good = R(8) ? fit.slice(0, 1 + R(Math.min(3, fit.length))) : [];
     q.o = sh([...good.map(m => ({ h:mv(m), ok:true })), ...[...new Set(near)].slice(0, n - good.length).map(m => ({ h:mv(m), ok:false }))]); q.o.push({ h:T("None of these", "এর কোনোটিই না"), ok:!good.length, none:true });
     return Object.assign(q, { item:w, multi:true, ans:good.length ? good.join(", ") : T("None of these", "এর কোনোটিই না"), q:T(...WQ[w]) }); }
@@ -105,8 +105,8 @@ function make(cat, item) {
 }
 function explain(q) { // the teaching part of the feedback card
   const k = q.item;
-  if (["n2d","d2n","pic","layer"].includes(q.cat)) return `<div class="qfx">${picture(k, q.cat !== "layer")}<p>${q.cat === "layer" ? `${mv(k)} = ${part(k)}` : `${mv(k)} = ${desc(k)}`}<br>${T("A prime (') reverses the direction; 2 means turn twice.", "Prime (') দিলে দিক উল্টে যায়, আর 2 মানে দুইবার।")}</p></div>`;
-  if (q.cat === "way") return `<p>${T("Remember: R goes up, L goes down, U goes left, D goes right, F turns right. A prime reverses each.", "মনে রাখুন: R উপরে, L নিচে, U বামে, D ডানে, F ডান দিকে ঘোরে। Prime দিলে প্রতিটা উল্টে যায়।")}</p>`;
+  if (["n2d","d2n","pic","layer"].includes(q.cat)) return `<div class="qfx">${picture(k, q.cat !== "layer")}<p>${q.cat === "layer" ? `${mv(k)} = ${part(k)}` : `${mv(k)} = ${desc(k)}`}<br>${T("A prime (') reverses the direction; 2 means turn twice.", "Prime (') দিলে দিক উল্টে যায়, আর 2 মানে দুইবার।")}</p></div>${q.cat === "layer" ? "" : dirGroup(k)}`;
+  if (q.cat === "way") return dirLists(advancedOn()) + `<p>${T("Remember: R goes up, L goes down, U goes left, D goes right, F turns right. A prime reverses each.", "মনে রাখুন: R উপরে, L নিচে, U বামে, D ডানে, F ডান দিকে ঘোরে। Prime দিলে প্রতিটা উল্টে যায়।")}</p>`;
   if (q.cat === "combine") { const r = simplifyMoves(k.split(" ")).join(" "); return `<p>${alg(k)} = ${r ? alg(r) : T("nothing", "কিছুই না")}</p><p><b>${T("Tip", "মনে রাখার উপায়")}:</b> ${T("Add up turns of the same layer. Opposite layers may swap places.", "একই layer-এর চাল যোগ করুন। বিপরীত layer-এর চাল আগে-পরে করা যায়।")}</p>`; }
   if (q.cat === "know") return `<p>${T(...KNOW[k][4])}</p>`;
   const f = FM[k]; return `<p><b>${f[0]}</b> ${alg(f[1])}</p><p>${T(f[2], f[3])}</p><p><b>${T("Tip", "মনে রাখার উপায়")}:</b> ${T(f[5], f[6])}</p>`;
@@ -124,14 +124,31 @@ function lessonWeak() { // lessons the learner marked as "still learning" or "ca
   return Object.entries(marks).filter(([, v]) => v === "cannot" || v === "practice").flatMap(([k]) => { const n = /Step (\d)/.exec(k)?.[1];
     return n ? (STEPS[n] || []).flatMap(i => [["use", i], ["build", i]]) : /^Notation/.test(k) ? [["n2d", pick(moves())], ["d2n", pick(moves())]] : /^Piece/.test(k) ? [["know", 3], ["know", 4]] : []; });
 }
+function pool(c, missed) { // every different question a type can ask
+  if (c === "mix") return missed;
+  const items = ["n2d","d2n","pic"].includes(c) ? moves() : c === "layer" ? (advancedOn() ? "UDRLFBMES" : "UDRLFB").split("") : c === "way" ? Object.keys(WQ) : c === "know" ? [...KNOW.keys()] : c === "combine" ? [...new Set(Array.from({ length:60 }, comboSeq))] : [...FM.keys()];
+  return items.map(i => [c, i]);
+}
+// no repeats in a session: often-missed questions come first (and may return once), well-known ones come last
+function plan(cats, count, missed) {
+  const hist = {}; store.log.forEach(l => (hist[l[1] + "|" + JSON.stringify(l[2])] ||= []).push(l[3]));
+  const past = x => hist[x[0] + "|" + JSON.stringify(x[1])] || [], bad = x => past(x).slice(-3).filter(v => !v).length;
+  const weight = x => !past(x).length ? 3 : bad(x) >= 2 ? 14 : bad(x) ? 8 : past(x).length >= 3 ? .2 : 1;
+  const fill = () => sh(cats).map(c => pool(c, missed).map(x => [Math.pow(Math.random(), 1 / weight(x)), x]).sort((a, b) => b[0] - a[0]).map(v => v[1])).filter(l => l.length);
+  let queues = fill(); const out = [], seen = new Set();
+  for (let k = 0; queues.length && out.length < count && k < 2000; k++) {
+    const x = queues[k % queues.length].shift();
+    if (x && !seen.has(x.join("|"))) { seen.add(x.join("|")); out.push(x); }
+    if (queues.every(l => !l.length)) { queues = fill(); seen.clear(); } // only after every question has been used
+  }
+  const res = sh(out);
+  res.filter(x => bad(x) >= 2).slice(0, Math.floor(count / 6)).forEach(r => { const at = res.indexOf(r), i = res.findIndex((x, n) => Math.abs(n - at) >= 4 && !bad(x)); if (i >= 0) res[i] = r; });
+  return res;
+}
 function start(list) {
   const cats = store.pref.cats, others = cats.filter(c => c !== "mix"), missed = [...weak(), ...lessonWeak()];
   if (!list && !others.length && !missed.length) { quizSec.querySelector(".qwarn").innerHTML = T("No mistakes recorded yet. Choose another type as well.", "এখনো কোনো ভুল জমা হয়নি। সঙ্গে আরেকটা ধরন বেছে নিন।"); return; }
-  const bad = weak().filter(w => others.includes(w[0]));
-  const qs = list ? sh(list).slice(0, 40).map(([c, i]) => make(c, i)) : [];
-  if (!list) for (let k = 0, prev = ""; k < store.pref.count; k++) { let q, tries = 0;
-    do { let c = pick(cats); if (c === "mix" && !missed.length) c = pick(others); q = c === "mix" ? make(...pick(missed)) : bad.length && R(4) === 0 ? make(...pick(bad)) : make(c); } while (q.cat + q.item === prev && tries++ < 9);
-    prev = q.cat + q.item; qs.push(q); }
+  const qs = (list ? sh(list).slice(0, 40) : plan(cats, store.pref.count, missed)).map(([c, i]) => make(c, i));
   S = { qs, i:0, res:[], id:Date.now() }; scr.hidden = false; document.body.classList.add("quizzing"); show();
 }
 function show() {
@@ -161,7 +178,7 @@ function grade(skip) {
   S.res.push({ q, ok }); store.log.push([Date.now(), q.cat, q.item, ok ? 1 : 0, Date.now() - S.t0, S.id, ok ? "" : picked]);
   let e = store.ses.find(x => x.id === S.id); if (!e) store.ses.push(e = { id:S.id, n:S.qs.length, ans:0, ok:0, cats:[...new Set(S.qs.map(x => x.cat))] }); e.ans++; e.ok += ok; save();
   const missed = store.log.filter(l => l[1] === q.cat && l[2] === q.item && !l[3]).length, card = document.createElement("div"); card.className = "qfb " + (ok ? "yes" : "nope");
-  card.innerHTML = `<strong>${ok ? "✓ " + T("Correct", "সঠিক হয়েছে") : skip === "time" ? "⏱ " + T("Time is up", "সময় শেষ") : "✕ " + T("Not quite", "হয়নি")}</strong>${ok ? "" : `${picked ? `<p><b>${T("Your answer", "আপনার উত্তর")}:</b> ${picked}</p>` : ""}<p><b>${T("Correct answer", "সঠিক উত্তর")}:</b> ${q.ans}</p>`}${explain(q)}<small>${T(`${((Date.now() - S.t0) / 1000).toFixed(1)} s${missed ? `. Missed ${missed} time(s) so far.` : ""}`, `${((Date.now() - S.t0) / 1000).toFixed(1)} সেকেন্ড${missed ? `। এ পর্যন্ত ${missed} বার ভুল।` : ""}`)}</small>`;
+  card.innerHTML = `<strong>${ok ? "✓ " + T("Correct", "সঠিক হয়েছে") : skip === "time" ? "⏱ " + T("Time is up", "সময় শেষ") : "✕ " + T("Not quite", "হয়নি")}</strong>${ok ? "" : `${picked ? `<p class="yours"><b>${T("Your answer", "আপনার উত্তর")}:</b> ${picked}</p>` : ""}<p class="right"><b>${T("Correct answer", "সঠিক উত্তর")}:</b> ${q.ans}</p>`}<div class="qwhy">${explain(q)}</div><small>${T(`${((Date.now() - S.t0) / 1000).toFixed(1)} s${missed ? `. Missed ${missed} time(s) so far.` : ""}`, `${((Date.now() - S.t0) / 1000).toFixed(1)} সেকেন্ড${missed ? `। এ পর্যন্ত ${missed} বার ভুল।` : ""}`)}</small>`;
   scr.querySelector(".qzf").before(card); scr.classList.add("graded"); scr.querySelector(".qhint").textContent = "";
   scr.querySelector(".qskip").hidden = true; const go = scr.querySelector(".qgo"); go.hidden = false; go.innerHTML = S.i + 1 < S.qs.length ? T("Next question", "পরের প্রশ্ন") : T("See result", "ফল দেখুন");
 }
@@ -185,7 +202,6 @@ function setup() {
   const p = store.pref, body = quizSec.querySelector(".qbody");
   body.innerHTML = `${note()}<div class="card qset"><strong>${T("Question types (pick one or mix several)", "প্রশ্নের ধরন (একটি বা একাধিক বাছুন)")}</strong>${chips("cats", Object.entries(CATS).map(([k, v]) => [k, T(...v)]), p.cats)}
   <strong>${T("Notation level", "Notation-এর স্তর")}</strong>${chips("levels", [["simple", T("Simple: U D R L F B", "সহজ: U D R L F B")], ["advanced", T("Advanced: M E S, x y z, small letters", "Advanced: M E S, x y z, ছোট হাতের")]], p.levels)}
-  <strong>${T("Choices per question", "প্রতি প্রশ্নে কয়টি option")}</strong>${chips("opts", [[4, "4"], [6, "6"], [0, T("Mixed", "মিশ্র")]], [p.opts])}
   <strong>${T("Time per question", "প্রতি প্রশ্নে সময়")}</strong>${chips("time", [[0, T("No timer", "Timer ছাড়া")], [10, "10s"], [15, "15s"], [20, "20s"], [30, "30s"]], [p.time])}
   <strong>${T("Questions", "প্রশ্ন সংখ্যা")}</strong>${chips("count", [5, 10, 15, 20, 25, 30].map(n => [n, String(n)]), [p.count])}<label class="qcus">${T("Custom number", "নিজের মতো সংখ্যা")}<input type="number" min="1" max="100" inputmode="numeric" value="${[5,10,15,20,25,30].includes(p.count) ? "" : p.count}"></label><p class="qwarn"></p>
   <button type="button" class="cta solvebtn qstart">${T("Start quiz", "কুইজ শুরু করুন")}</button></div>`;

@@ -169,6 +169,7 @@ let adv = false;
 const COL = { U:"#f7c81b", D:"#f4f5f2", F:"#1f5fd0", B:"#159a55", R:"#cf2f38", L:"#f07d16" };
 const LAST = "F R U R' U' F' U R U R' U R U2 R' U2 U R U' L' U R' U' L";
 const demo = (alg, ring, done, level) => {
+  alg = CubeSolver.tidy(alg.split(" ").map(m => [m])).map(x => x[0]).join(" ");
   const C = CubeSolver, undo = alg.split(" ").reverse().map(m => m.endsWith("2") ? m : m.endsWith("'") ? m.slice(0, -1) : m + "'").join(" ");
   const back = alg.split(" ").filter(m => m[0] === "y").join(" ") + " " + undo, arr = C.run(C.solvedLabels(), LAST + " " + back), map = {};
   C.S.forEach(([p, n], i) => map[C.K(p, n)] = COL[arr[i]]);

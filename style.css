@@ -277,7 +277,6 @@ header.tuck{transform:translateY(-100%)}
 
 .stage #now{order:-2}.stage #moves{order:-1}.stage #under{bottom:4px}
 #cube i.win{animation-iteration-count:24}
-#cube i.no{box-shadow:0 0 0 3px #111,0 0 0 7px #e5249a;outline:4px dashed #111;animation:none}
 #cube i.no::after{content:"✕";position:absolute;inset:14px;border-radius:50%;background:#fff;color:#111;font:900 20px/28px sans-serif;text-align:center}
 .looks .br{flex-basis:100%;height:0}
 .looks .goal{background:linear-gradient(135deg,#4338ca,#8b3fc7);box-shadow:0 6px 18px #4338ca44}
@@ -420,12 +419,6 @@ body.quizzing{overflow:hidden}
 .qrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin:8px 0;padding-bottom:6px;border-bottom:1px solid #8883}.qrow small{flex-basis:100%}
 .qdata button,.qdata .qim{display:inline-block;margin:4px 0;padding:8px 14px;font-size:.9rem;font-weight:700;border:2px solid #8886;border-radius:10px;cursor:pointer}
 
-/* highlights are drawn inside the sticker, so neighbouring stickers can never cover them */
-#cube i.ring,#cube i.ok{outline:0;box-shadow:inset 0 0 0 5px var(--hl),inset 0 0 0 8px #fff;animation:hl 1s ease-in-out infinite alternate}
-#cube i.ring{--hl:#e0262f}#cube i.ok{--hl:#0f9d58}
-#cube i.win{--hl:#10c46a;outline:0;box-shadow:inset 0 0 0 5px var(--hl),inset 0 0 0 8px #fff;animation:hl .5s ease-in-out 24 alternate}
-#cube i.no{outline:0;box-shadow:inset 0 0 0 4px #111,inset 0 0 0 9px #e5249a;animation:none}
-@keyframes hl{to{box-shadow:inset 0 0 0 9px var(--hl),inset 0 0 0 12px #fff}}
 /* arrow tabs with colour gradients inside the segmented bar */
 #toc a{opacity:.86;background:linear-gradient(135deg,color-mix(in srgb,var(--u) 22%,var(--card)),color-mix(in srgb,var(--u) 4%,var(--card)))!important}
 #toc a::after{content:"›"!important;margin-left:8px;font-size:1.3em;line-height:1;opacity:.75}
@@ -438,10 +431,22 @@ body.quizzing{overflow:hidden}
 .qz.graded .qzq .qpic{height:min(10vh,90px)}.qz.graded .qtx{font-size:.95rem}.qz.graded .qzo button{font-size:.74rem;line-height:1.2;padding:2px 4px}
 .qcus{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:.9rem}.qcus input{width:90px;padding:8px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid #8886;border-radius:10px}.qwarn{color:#c4343b;margin:8px 0}
 @media(orientation:landscape) and (max-height:600px){.qz.graded{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:auto minmax(0,1fr) auto}.qz.graded .qzh,.qz.graded .qzf{grid-column:1/-1}.qz.graded .qfb{max-height:none}.qz.graded .qzm{grid-template-columns:1fr 1.4fr}.qz.graded .qzq .qpic{height:18vh}}
-#toc a{max-width:min(240px,68vw);white-space:normal!important;line-height:1.35;text-align:left}#toc a>span{white-space:normal}
+#toc a,#toc a>span{white-space:nowrap}
 
 .rule{text-align:center}.tool{text-align:center}.toolbank{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.toolbank button{padding:8px 0;font-weight:800}
 .qtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-top:14px}.qtiles div{padding:10px;background:var(--bg);border-radius:12px}.qtiles b{display:block;font-size:1.3rem}
 .qmonths{display:flex;align-items:flex-end;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:6px}.qmonths div{display:flex;flex-direction:column;align-items:center;font-size:.72rem}.qmonths i{width:22px;background:#0f7a8a;border-radius:4px 4px 0 0}
 .qheat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,14px);gap:3px;justify-content:center;margin-top:10px}.qheat i{width:14px;background:#0f7a53;border-radius:3px}
 .qlv{border-left:6px solid #c4343b}.qlv.slipping{border-color:#e8a200}.qlv.recovered{border-color:#0f7a53}.qrow progress{flex:1 1 100%;height:6px;accent-color:#c4343b}
+
+.flow{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:10px 0}.flow span{border-radius:10px;animation:step 2.4s ease-in-out infinite}.flow span:nth-child(2){animation-delay:.3s}.flow span:nth-child(3){animation-delay:.6s}.flow span:nth-child(4){animation-delay:.9s}.flow span:nth-child(n+5){animation-delay:1.2s}
+.flow span.wall{outline:3px solid #c4343b;animation:wall 1s ease-in-out infinite alternate}@keyframes step{15%{transform:translateY(-7px)}30%{transform:none}}@keyframes wall{to{box-shadow:0 0 14px 4px #ff5a5f}}
+.rule .seq b{animation:wall 1s ease-in-out infinite alternate;border-radius:50%;padding:0 8px}
+.axes{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.axes span{padding:8px 16px;font-weight:800;border-radius:10px;border:2px solid #1f5fd0}
+.level{border-top:6px solid var(--m);text-align:center}.level em{display:block;font-style:normal;font-weight:800;color:var(--m)}.level ul{text-align:left}
+.dirs{display:grid;gap:8px;margin-top:10px}.dirs>div{display:grid;grid-template-columns:minmax(90px,auto) 1fr;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;border-left:6px solid var(--d);background:color-mix(in srgb,var(--d) 12%,var(--card))}.dirs span{display:flex;flex-wrap:wrap;gap:5px}.dirs i,.cheatdirs .dirs i{font-style:normal;font-weight:800;min-width:30px;text-align:center;border:1px solid var(--d);border-radius:6px;background:var(--card)}
+.d0{--d:#c4343b}.d1{--d:#0f7a53}.d2{--d:#1f5fd0}.d3{--d:#a56a00}.cheatdirs{margin-top:16px;font-size:.85rem}
+.qz .qzf button{min-height:60px;font-size:1.15rem}@media(min-width:900px){.qz .qzf button{min-height:74px;font-size:1.35rem}}@media(orientation:landscape) and (max-height:600px){.qz .qzf button{min-height:46px;font-size:1rem}}
+.qfb.yes{background:color-mix(in srgb,#0f7a53 13%,var(--card))}.qfb.nope{background:color-mix(in srgb,#c4343b 9%,var(--card))}.qfb.yes strong{color:#0f7a53}.qfb.nope strong{color:#c4343b}
+.qfb .yours,.qfb .right,.qwhy{padding:6px 10px;border-radius:9px;border-left:5px solid}.qfb .yours{border-color:#c4343b;background:color-mix(in srgb,#c4343b 14%,var(--card))}.qfb .right{border-color:#0f7a53;background:color-mix(in srgb,#0f7a53 16%,var(--card))}.qwhy{border-color:#1f5fd0;background:color-mix(in srgb,#1f5fd0 9%,var(--card))}.qfb .group{padding:4px 8px;border-radius:8px;background:color-mix(in srgb,var(--d) 14%,var(--card))}
+.card>.cta+.cta{margin-top:10px}@media(orientation:landscape) and (max-height:600px){.qz .qtx{font-size:.95rem}.qslots{margin:2px 0;gap:3px}.qslots button{min-width:30px;padding:0 4px}.qz .qhint{margin:0}}

@@ -169,6 +169,8 @@ draw = function () {
   }
 };
 
+{ const plain = draw; draw = function (...args) { plain.apply(this, args); stickers.forEach(s => s.el.style.transform = base(s) + (s.el.matches(".ring,.ok,.no,.win") ? " translateZ(2.5px)" : "")); }; }
+
 highlight = function (count) {
   clearInterval(spin);
   clearTimeout(timer); playing = false; clearVerdict(); pieces = PIECES[count-1]; mistake = null; level = 0; cam = [-30, -20]; i = 0; moves = []; steps = []; build();

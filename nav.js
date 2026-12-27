@@ -21,7 +21,7 @@ function show(k, jump = true) {
   $(".hero").hidden = cur !== 0;
   back.disabled = !cur; next.disabled = cur === sections.length - 1;
   count.textContent = `${cur + 1} / ${sections.length}`;
-  const t = tabs[cur]; toc.scrollTo?.({ left: t.offsetLeft - (toc.clientWidth - t.clientWidth) / 2, behavior: "smooth" }); // keep the current tab in view
+  const t = tabs[cur]; toc.scrollTo?.({ left: t.offsetLeft - Math.max(12, (toc.clientWidth - t.clientWidth) / 2), behavior: "smooth" }); // keep the current tab in view
   try { localStorage.setItem("cube-tab", cur); } catch {}
   if (jump) window.scrollTo(0, 0);
 }
