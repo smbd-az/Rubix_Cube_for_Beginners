@@ -439,3 +439,9 @@ body.quizzing{overflow:hidden}
 .qcus{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:.9rem}.qcus input{width:90px;padding:8px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid #8886;border-radius:10px}.qwarn{color:#c4343b;margin:8px 0}
 @media(orientation:landscape) and (max-height:600px){.qz.graded{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:auto minmax(0,1fr) auto}.qz.graded .qzh,.qz.graded .qzf{grid-column:1/-1}.qz.graded .qfb{max-height:none}.qz.graded .qzm{grid-template-columns:1fr 1.4fr}.qz.graded .qzq .qpic{height:18vh}}
 #toc a{max-width:min(240px,68vw);white-space:normal!important;line-height:1.35;text-align:left}#toc a>span{white-space:normal}
+
+.rule{text-align:center}.tool{text-align:center}.toolbank{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.toolbank button{padding:8px 0;font-weight:800}
+.qtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-top:14px}.qtiles div{padding:10px;background:var(--bg);border-radius:12px}.qtiles b{display:block;font-size:1.3rem}
+.qmonths{display:flex;align-items:flex-end;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:6px}.qmonths div{display:flex;flex-direction:column;align-items:center;font-size:.72rem}.qmonths i{width:22px;background:#0f7a8a;border-radius:4px 4px 0 0}
+.qheat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,14px);gap:3px;justify-content:center;margin-top:10px}.qheat i{width:14px;background:#0f7a53;border-radius:3px}
+.qlv{border-left:6px solid #c4343b}.qlv.slipping{border-color:#e8a200}.qlv.recovered{border-color:#0f7a53}.qrow progress{flex:1 1 100%;height:6px;accent-color:#c4343b}

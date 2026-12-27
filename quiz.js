@@ -4,7 +4,7 @@ const T = (en, bn) => `<span class="ui has-bn"><span class="en">${en}</span><spa
 const $$ = (s, r = document) => [...r.querySelectorAll(s)], R = n => Math.random() * n | 0, pick = a => a[R(a.length)], sh = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 let store = { log:[], ses:[], pref:{ cats:["n2d","d2n","pic"], levels:["simple"], opts:4, time:0, count:10 } };
 try { Object.assign(store, JSON.parse(localStorage.getItem("cube-quiz"))); } catch {}
-const save = () => { store.log = store.log.slice(-3000); try { localStorage.setItem("cube-quiz", JSON.stringify(store)); } catch {} };
+const save = () => { while (store.log.length > 4000) { store.old ||= {}; store.log.splice(0, 1000).forEach(l => { const m = new Date(l[0]).toISOString().slice(0, 7), k = l[1] + "|" + JSON.stringify(l[1] === "combine" ? "R R" : l[2]), v = ((store.old[m] ||= {})[k] ||= [0, 0, 0]); v[0] += l[3]; v[1]++; v[2] += l[4]; }); } try { localStorage.setItem("cube-quiz", JSON.stringify(store)); } catch {} };
 
 // [slices turned, direction, name, Bangla name, look-alike layers]
 const MV = { U:["r0",-1,"Top layer","Top layer","U u E D"], D:["r2",1,"Bottom layer","Bottom layer","D d E U"], R:["c2",-1,"Right layer","Right layer","R r M L"], L:["c0",1,"Left layer","Left layer","L l M R"], F:["z0",1,"Front face","Front face","F f S B"], B:["z2",-1,"Back face","Back face","B b S F"],
@@ -69,8 +69,10 @@ const KNOW = [["How many centre pieces are there?","Center piece কয়টি
   ["What comes right after the white cross?","White cross-এর ঠিক পরে কী করবেন?",["White corners"],["Middle edges","Yellow cross","Yellow corners","Yellow edges"],["Step 2 completes the first layer.","Step 2-এ প্রথম layer পুরো হয়।"]],
   ["In Step 7, what do you turn to bring the next corner?","Step 7-এ পরের corner আনতে কী ঘোরাবেন?",["U"],["y","R","D","F"],["Turning the whole cube would spoil it.","পুরো cube ঘোরালে সব নষ্ট হয়ে যাবে।"]],
   ["A corner is in its own place but twisted. Is it solved?","Corner নিজের ঘরে আছে কিন্তু ঘুরে আছে। এটা কি solve হয়েছে?",[no],[yes, ["Yes, if white shows","হ্যাঁ, white দেখা গেলে"], ["Yes, after U","হ্যাঁ, U-এর পরে"], ["Yes, in Step 7","হ্যাঁ, Step 7-এ"]],["It needs the right place and the right way round.","সঠিক ঘর আর সঠিক দিক, দুটোই লাগে।"]]];
-const CATS = { n2d:["Notation → direction","Notation দেখে দিক"], d2n:["Direction → notation","দিক দেখে Notation"], way:["Multiple answers possible","একাধিক উত্তর সম্ভব"], pic:["Cube picture → notation","ছবি দেখে Notation"], layer:["Layer name","Layer-এর নাম"], build:["Build the formula","Formula সাজান"], name:["Formula ↔ name","Formula আর নাম"], use:["Which step uses it","কোন Step-এ লাগে"], know:["Cube knowledge","Cube Knowledge"], mix:["My most-missed (mix)","বারবার ভুল হওয়া প্রশ্ন"] };
+const CATS = { n2d:["Notation → direction","Notation দেখে দিক"], d2n:["Direction → notation","দিক দেখে Notation"], way:["Multiple answers possible","একাধিক উত্তর সম্ভব"], pic:["Cube picture → notation","ছবি দেখে Notation"], layer:["Layer name","Layer-এর নাম"], build:["Build the formula","Formula সাজান"], name:["Formula ↔ name","Formula আর নাম"], use:["Which step uses it","কোন Step-এ লাগে"], know:["Cube knowledge","Cube Knowledge"], combine:["Combining moves","Move জোড়া আর কমানো"], mix:["My most-missed (mix)","বারবার ভুল হওয়া প্রশ্ন"] };
 
+function comboSeq() { const F = "RULFD", s = () => pick(["", "'", "2"]);
+  for (;;) { const a = pick(F), b = pick(F), x = [a + s(), b + s(), b + s(), pick([a, b, pick(F)]) + s()].join(" "); if (simplifyMoves(x.split(" ")).length < 3) return x; } }
 function options(q, right, wrong) { // 4 or 6 choices, the last always "None of these"; earlier wrong choices are the trickiest
   const n = store.pref.opts || pick([4, 6]), multi = right.length > 1;
   let good = sh(right).slice(0, n - 1); if (!multi && !R(8) && wrong.length >= n - 1) good = [];
@@ -91,6 +93,9 @@ function make(cat, item) {
     q.o = sh([...good.map(m => ({ h:mv(m), ok:true })), ...[...new Set(near)].slice(0, n - good.length).map(m => ({ h:mv(m), ok:false }))]); q.o.push({ h:T("None of these", "এর কোনোটিই না"), ok:!good.length, none:true });
     return Object.assign(q, { item:w, multi:true, ans:good.length ? good.join(", ") : T("None of these", "এর কোনোটিই না"), q:T(...WQ[w]) }); }
   if (cat === "know") { const k = item ?? R(KNOW.length), [en, bn, right, wrong] = KNOW[k]; Object.assign(q, { item:k, q:T(en, bn) }); return options(q, right.map(P), sh(wrong).map(P)); }
+  if (cat === "combine") { const s = item ?? comboSeq(), short = x => simplifyMoves(x.split(" ").filter(Boolean)).join(" "), r = short(s), view = x => x ? alg(x) : T("No moves at all", "কোনো move-ই লাগে না");
+    Object.assign(q, { item:s, q:T("What is the shortest way to do this?", "এটা সবচেয়ে ছোট করে করলে কী হবে?") + alg(s) });
+    const wrong = [...new Set([mutate(r || s), mutate(r || s), mutate(s), "", "U2", "R2", "F'", "U R", "R U'"])].filter(x => short(x) !== r); return options(q, [view(r)], wrong.map(view)); }
   const k = item ?? R(FM.length), [name, a, en, bn, step] = FM[k]; q.item = k;
   if (cat === "build") return Object.assign(q, { q:T("Build this formula, one move at a time", "একটা একটা করে চাল বেছে formula-টা সাজান") + `<em>${name}: ${T(en, bn)}</em>`, build:a.split(" "), got:[], ans:alg(a) });
   const others = sh(FM.filter((f, i) => i !== k)).sort((x, y) => (y[4] === step) - (x[4] === step)), fakes = [...new Set([mutate(a), mutate(a), mutate(a)])].filter(x => !FM.some(f => f[1] === x));
@@ -102,6 +107,7 @@ function explain(q) { // the teaching part of the feedback card
   const k = q.item;
   if (["n2d","d2n","pic","layer"].includes(q.cat)) return `<div class="qfx">${picture(k, q.cat !== "layer")}<p>${q.cat === "layer" ? `${mv(k)} = ${part(k)}` : `${mv(k)} = ${desc(k)}`}<br>${T("A prime (') reverses the direction; 2 means turn twice.", "Prime (') দিলে দিক উল্টে যায়, আর 2 মানে দুইবার।")}</p></div>`;
   if (q.cat === "way") return `<p>${T("Remember: R goes up, L goes down, U goes left, D goes right, F turns right. A prime reverses each.", "মনে রাখুন: R উপরে, L নিচে, U বামে, D ডানে, F ডান দিকে ঘোরে। Prime দিলে প্রতিটা উল্টে যায়।")}</p>`;
+  if (q.cat === "combine") { const r = simplifyMoves(k.split(" ")).join(" "); return `<p>${alg(k)} = ${r ? alg(r) : T("nothing", "কিছুই না")}</p><p><b>${T("Tip", "মনে রাখার উপায়")}:</b> ${T("Add up turns of the same layer. Opposite layers may swap places.", "একই layer-এর চাল যোগ করুন। বিপরীত layer-এর চাল আগে-পরে করা যায়।")}</p>`; }
   if (q.cat === "know") return `<p>${T(...KNOW[k][4])}</p>`;
   const f = FM[k]; return `<p><b>${f[0]}</b> ${alg(f[1])}</p><p>${T(f[2], f[3])}</p><p><b>${T("Tip", "মনে রাখার উপায়")}:</b> ${T(f[5], f[6])}</p>`;
 }
@@ -188,22 +194,35 @@ function setup() {
   body.querySelector(".qstart").onclick = () => start();
   body.querySelector(".qcus input").oninput = e => { const n = Math.min(100, Math.max(0, Math.round(+e.target.value))); if (!n) return; p.count = n; save(); $$('[data-n="count"] button', body).forEach(b => b.setAttribute("aria-pressed", +b.dataset.v === n)); };
 }
+let range = 0;
+const records = () => [...Object.entries(store.old || {}).flatMap(([m, keys]) => Object.entries(keys).map(([k, v]) => { const [c, i] = k.split("|"); return [+new Date(m + "-15"), c, JSON.parse(i), v[0], v[1], v[2]]; })), ...store.log.map(l => [l[0], l[1], l[2], l[3], 1, l[4]])].sort((a, b) => a[0] - b[0]);
 function analysis() {
-  const body = anaSec.querySelector(".qbody"), log = store.log;
-  if (!log.length) { body.innerHTML = `<div class="card"><p>${T("No answers yet. Take a quiz and your strengths, weak moves and progress will appear here.", "এখনো কোনো উত্তর নেই। কুইজ দিন, তারপর আপনার শক্তি, দুর্বল চাল আর অগ্রগতি এখানে দেখা যাবে।")}</p></div>`; return; }
-  const pct = l => l.length ? Math.round(l.filter(x => x[3]).length * 100 / l.length) : 0, all = pct(log), grade = all >= 90 ? "A" : all >= 75 ? "B" : all >= 60 ? "C" : "D";
-  const tone = l => !l.length ? "none" : pct(l) >= 80 ? "good" : pct(l) >= 50 ? "mid" : "low", byMove = m => log.filter(l => "n2d d2n pic".includes(l[1]) && l[2] === m);
-  const wrong = {}; log.filter(l => !l[3]).forEach(l => { const k = l[1] + "|" + JSON.stringify(l[2]); (wrong[k] ||= []).push(l); });
-  const label = (c, i) => ["build", "name", "use"].includes(c) ? FM[i][0] : c === "know" ? T(KNOW[i][0], KNOW[i][1]) : c === "way" ? T(...(WQ[i] || ["", ""])) : c === "layer" ? mv(i) : mv(i);
-  const w = weak();
-  body.innerHTML = `<div class="card qhero"><div class="qring" style="--p:${all}"><b>${grade}</b><small>${all}%</small></div><p>${T(`${log.length} answers, ${(log.reduce((s, l) => s + l[4], 0) / log.length / 1000).toFixed(1)} seconds each on average.`, `${log.length}টি উত্তর, গড়ে প্রতিটিতে ${(log.reduce((s, l) => s + l[4], 0) / log.length / 1000).toFixed(1)} সেকেন্ড।`)}</p></div>
-  <div class="card"><strong>${T("Recent quizzes", "সাম্প্রতিক কুইজ")}</strong><div class="qtrend">${store.ses.slice(-12).map(s => `<i style="height:${Math.max(4, s.ok * 100 / s.ans)}%" title="${s.ok}/${s.ans}"></i>`).join("")}</div></div>
-  <div class="card"><strong>${T("By question type", "প্রশ্নের ধরন অনুযায়ী")}</strong>${bars(Object.keys(CATS).map(c => { const l = log.filter(x => x[1] === c); return [T(...CATS[c]), l.filter(x => x[3]).length, l.length]; }).filter(r => r[2]))}</div>
-  <div class="card"><strong>${T("Notation mastery", "Notation দক্ষতা")}</strong><p>${T("Green: solid. Amber: shaky. Red: weak. Grey: not asked yet.", "সবুজ: পাকা। হলুদ: নড়বড়ে। লাল: দুর্বল। ধূসর: এখনো আসেনি।")}</p><div class="qmap">${[...LEVEL.simple, ...LEVEL.advanced].flatMap(m => [m, m + "'"]).map(m => `<i class="${tone(byMove(m))}">${m}</i>`).join("")}</div></div>
-  <div class="card"><strong>${T("Formula mastery", "Formula দক্ষতা")}</strong><div class="qmap">${FM.map((f, k) => `<i class="${tone(log.filter(l => ["build", "name", "use"].includes(l[1]) && l[2] === k))}">${f[0]}</i>`).join("")}</div></div>
-  <div class="card"><strong>${T("Most missed, and what you chose", "সবচেয়ে বেশি ভুল, আর কী বেছেছিলেন")}</strong>${Object.values(wrong).sort((a, b) => b.length - a.length).slice(0, 6).map(l => `<p class="qrow">${label(l[0][1], l[0][2])} <b>×${l.length}</b><small>${T("Last choice", "শেষ উত্তর")}: ${l.at(-1)[6] || T("no answer", "উত্তর দেননি")}</small></p>`).join("") || `<p>${T("No mistakes so far.", "এখনো কোনো ভুল নেই।")}</p>`}</div>
-  ${w.length ? `<button type="button" class="cta solvebtn qweak">${T("Practise my weak spots", "দুর্বল জায়গাগুলো অনুশীলন করুন")}</button>` : ""}${note()}`;
-  const b = body.querySelector(".qweak"); if (b) b.onclick = () => start(w.filter(([c, i]) => !"n2d d2n pic".includes(c) || MV[i[0]]));
+  const body = anaSec.querySelector(".qbody"), every = records();
+  if (!every.length) { body.innerHTML = `<div class="card"><p>${T("No answers yet. Take a quiz and your progress will appear here.", "এখনো কোনো উত্তর নেই। একটা কুইজ দিন, আপনার অগ্রগতি এখানে দেখা যাবে।")}</p></div>${note()}`; return; }
+  const data = every.filter(r => !range || r[0] >= Date.now() - range * 864e5);
+  const sum = l => l.reduce((s, r) => [s[0] + r[3], s[1] + r[4], s[2] + r[5]], [0, 0, 0]), pct = l => { const [o, n] = sum(l); return n ? Math.round(o * 100 / n) : 0; };
+  const [ok, n, ms] = sum(data), acc = pct(data), grade = acc >= 90 ? "A" : acc >= 75 ? "B" : acc >= 60 ? "C" : "D", day = t => new Date(t).toDateString();
+  const perDay = {}; store.ses.forEach(s => perDay[day(s.id)] = (perDay[day(s.id)] || 0) + s.ans);
+  let streak = 0; for (let t = perDay[day(Date.now())] ? Date.now() : Date.now() - 864e5; perDay[day(t)]; t -= 864e5) streak++;
+  const label = (c, i) => ["build", "name", "use"].includes(c) ? FM[i][0] : c === "know" ? T(KNOW[i][0], KNOW[i][1]) : c === "way" ? T(...(WQ[i] || ["", ""])) : c === "combine" ? alg(i) : mv(i);
+  const groups = {}; data.forEach(r => (groups[r[1] + "|" + JSON.stringify(r[2])] ||= []).push(r));
+  const items = Object.values(groups).map(l => { const [o, t] = sum(l), recent = l.slice(-3), slips = recent.reduce((s, r) => s + r[4] - r[3], 0), last = l.filter(r => r[3] < r[4]).at(-1)?.[0];
+    return { c:l[0][1], i:l[0][2], wrong:t - o, total:t, last, level:t === o ? "" : slips >= 2 ? "urgent" : recent.at(-1)[3] < recent.at(-1)[4] ? "slipping" : "recovered" }; })
+    .filter(x => x.level).sort((a, b) => b.wrong / b.total - a.wrong / a.total || b.wrong - a.wrong);
+  const LV = { urgent:["Needs work now", "এখনই অনুশীলন দরকার"], slipping:["Missed last time", "শেষবার ভুল হয়েছে"], recovered:["Recovered, keep an eye on it", "ঠিক হয়েছে, তবে খেয়াল রাখুন"] };
+  const months = {}; every.forEach(r => (months[new Date(r[0]).toISOString().slice(0, 7)] ||= []).push(r));
+  const tone = l => !l.length ? "none" : pct(l) >= 80 ? "good" : pct(l) >= 50 ? "mid" : "low", tile = (v, en, bn) => `<div><b>${v}</b><small>${T(en, bn)}</small></div>`, box = (en, bn, html) => `<div class="card"><strong>${T(en, bn)}</strong>${html}</div>`;
+  body.innerHTML = `${chips("range", [[7, T("7 days", "৭ দিন")], [30, T("30 days", "৩০ দিন")], [365, T("1 year", "১ বছর")], [0, T("All time", "শুরু থেকে")]], [range])}
+  <div class="card qhero"><div class="qring" style="--p:${acc}"><b>${n ? grade : "–"}</b><small>${acc}%</small></div><div class="qtiles">${tile(n, "answers", "উত্তর")}${tile(n - ok, "mistakes", "ভুল")}${tile(Object.keys(perDay).length, "days practised", "দিন অনুশীলন")}${tile(streak, "day streak", "টানা দিন")}${tile(n ? (ms / n / 1000).toFixed(1) + "s" : "–", "per answer", "প্রতি উত্তরে")}</div></div>
+  ${box("Month by month", "মাস অনুযায়ী", `<div class="qmonths">${Object.entries(months).map(([m, l]) => `<div><b>${pct(l)}%</b><i style="height:${Math.max(3, pct(l) * .7)}px"></i><small>${m.slice(5)}/${m.slice(2, 4)}</small></div>`).join("")}</div>`)}
+  ${box("Last 12 weeks", "শেষ ১২ সপ্তাহ", `<div class="qheat">${[...Array(84)].map((_, k) => { const t = Date.now() - (83 - k) * 864e5, c = perDay[day(t)] || 0; return `<i style="opacity:${c ? Math.min(1, .35 + c / 60) : .12}" title="${day(t)}: ${c}"></i>`; }).join("")}</div>`)}
+  ${box("By question type: score and speed", "প্রশ্নের ধরন: score আর গতি", bars(Object.keys(CATS).map(c => { const l = data.filter(r => r[1] === c), [o, t, time] = sum(l); return [`${T(...CATS[c])} <small>${t ? (time / t / 1000).toFixed(1) + "s" : ""}</small>`, o, t]; }).filter(r => r[2])))}
+  ${Object.entries(LV).map(([key, title]) => { const l = items.filter(x => x.level === key); return l.length ? `<div class="card qlv ${key}"><strong>${T(...title)} (${l.length})</strong>${l.slice(0, 8).map(x => { const chose = store.log.filter(g => g[1] === x.c && g[2] === x.i && !g[3]).at(-1)?.[6]; return `<div class="qrow">${label(x.c, x.i)}<b>${x.wrong}/${x.total} ✕</b><progress max="${x.total}" value="${x.wrong}"></progress><small>${T("Last missed", "শেষ ভুল")}: ${new Date(x.last).toLocaleDateString()}${chose ? ` | ${T("you chose", "বেছেছিলেন")} ${chose}` : ""}</small></div>`; }).join("")}<button type="button" class="cta qweak" data-l="${key}">${T("Practise these", "এগুলো অনুশীলন করুন")}</button></div>` : ""; }).join("")}
+  ${box("Notation mastery (green strong, amber shaky, red weak, grey not asked)", "Notation দক্ষতা (সবুজ ভালো, হলুদ মোটামুটি, লাল দুর্বল, ধূসর এখনো আসেনি)", `<div class="qmap">${[...LEVEL.simple, ...LEVEL.advanced].flatMap(m => [m, m + "'"]).map(m => `<i class="${tone(data.filter(r => ["n2d","d2n","pic"].includes(r[1]) && r[2] === m))}">${m}</i>`).join("")}</div>`)}
+  ${box("Formula mastery", "Formula দক্ষতা", `<div class="qmap">${FM.map((f, k) => `<i class="${tone(data.filter(r => ["build","name","use"].includes(r[1]) && r[2] === k))}">${f[0]}</i>`).join("")}</div>`)}${note()}`;
+  const chart = body.querySelector(".qmonths"); chart.scrollLeft = chart.scrollWidth;
+  $$('[data-n="range"] button', body).forEach(b => b.onclick = () => { range = +b.dataset.v; analysis(); });
+  $$(".qweak", body).forEach(b => b.onclick = () => start(items.filter(x => x.level === b.dataset.l && !(x.c === "combine" && x.i === "R R") && (!"n2d d2n pic layer".includes(x.c) || MV[x.i[0]])).map(x => [x.c, x.i])));
 }
 const render = () => { if (!quizSec.hidden) setup(); if (!anaSec.hidden) analysis(); };
 new MutationObserver(render).observe(quizSec, { attributes:true, attributeFilter:["hidden"] });
@@ -218,13 +237,15 @@ document.querySelectorAll(".dock button")[1].addEventListener("click", () => {
   const box = document.createElement("div"); box.className = "qdata"; sheet.append(box);
   box.innerHTML = `<h3>${T("Quiz history", "কুইজের ইতিহাস")}</h3>${store.ses.slice(-15).reverse().map(s => `<p class="qrow">${new Date(s.id).toLocaleString()} <b>${s.ok}/${s.ans}</b></p>`).join("") || `<p>${T("No quizzes yet.", "এখনো কোনো কুইজ নেই।")}</p>`}
   <h3>${T("Backup and restore", "Backup ও restore")}</h3><p>${T("Save your progress and quiz history as a file, or bring one from another device. Importing adds to what is here.", "অগ্রগতি আর কুইজের ইতিহাস file হিসেবে রাখুন, বা অন্য device থেকে আনুন। Import করলে আগের তথ্যের সঙ্গে যোগ হয়।")}</p>
-  <button type="button" class="qex">${T("Export backup", "Backup export")}</button> <label class="qim">${T("Import backup", "Backup import")}<input type="file" accept=".json,application/json" hidden></label> <button type="button" class="qclear">${T("Clear quiz history", "কুইজ ইতিহাস মুছুন")}</button><p class="qmsg"></p>`;
-  box.querySelector(".qex").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app:"cube-guide", progress:read("cube-progress"), quiz:store })], { type:"application/json" })); a.download = "rubiks-cube-backup.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+  <button type="button" class="qex">${T("Export backup", "Backup export")}</button> <label class="qim">${T("Import backup", "Backup import")}<input type="file" accept=".json,application/json" hidden></label> <button type="button" class="qclear">${T("Clear quiz history", "কুইজ ইতিহাস মুছুন")}</button><p class="qmsg"></p><p class="fill">${T(`Last backup: ${store.backup ? new Date(store.backup).toLocaleDateString() : "never"}. Browsers can clear saved data, especially iPhone Safari after a long break, so export a backup every few weeks and keep the file safe.`, `শেষ backup: ${store.backup ? new Date(store.backup).toLocaleDateString() : "কখনো না"}। Browser নিজে থেকে data মুছে ফেলতে পারে, বিশেষ করে iPhone-এর Safari অনেকদিন না খুললে। তাই কয়েক সপ্তাহ পরপর backup export করে file-টা যত্নে রাখুন।`)}</p>`;
+  navigator.storage?.persist?.();
+  box.querySelector(".qex").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app:"cube-guide", progress:read("cube-progress"), quiz:store })], { type:"application/json" })); a.download = `rubiks-cube-backup-${new Date().toISOString().slice(0, 10)}.json`; store.backup = Date.now(); save(); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
   box.querySelector("input").onchange = async e => { try {
     const d = JSON.parse(await e.target.files[0].text()); if (d.app !== "cube-guide") throw 0;
     // only accept well-formed entries: a backup file must never be able to inject markup
     const clean = x => String(x || "").replace(/&(?!lt;|amp;)/g, "&amp;").replace(/</g, "&lt;").replace(/&lt;(\/?(?:span|b))( class="(?:ui has-bn|en|bn|qa|qm)")?>/g, "<$1$2>");
-    const valid = l => Array.isArray(l) && CATS[l[1]] && (["n2d","d2n","pic","layer"].includes(l[1]) ? MV[String(l[2])[0]] && /^[A-Za-z]'?$/.test(l[2]) : l[1] === "way" ? !!WQ[l[2]] : Number.isInteger(l[2]) && !!(l[1] === "know" ? KNOW : FM)[l[2]]);
+    const valid = l => Array.isArray(l) && CATS[l[1]] && (l[1] === "combine" ? /^[RULDFB]['2]?( [RULDFB]['2]?)*$/.test(l[2]) : ["n2d","d2n","pic","layer"].includes(l[1]) ? MV[String(l[2])[0]] && /^[A-Za-z]'?$/.test(l[2]) : l[1] === "way" ? !!WQ[l[2]] : Number.isInteger(l[2]) && !!(l[1] === "know" ? KNOW : FM)[l[2]]);
+    for (const [m, keys] of Object.entries(d.quiz?.old || {})) for (const [k, v] of Object.entries(keys)) { const [c, i] = k.split("|"); if (!/^\d{4}-\d\d$/.test(m) || !valid([0, c, JSON.parse(i)])) continue; const mine = ((store.old ||= {})[m] ||= {}); if (!mine[k] || mine[k][1] < +v[1]) mine[k] = [+v[0] || 0, +v[1] || 0, +v[2] || 0]; }
     store.log = unique([...store.log, ...(d.quiz?.log || []).filter(valid).map(l => [+l[0], l[1], l[2], l[3] ? 1 : 0, +l[4] || 0, +l[5] || 0, clean(l[6])])], l => l[0] + l[1]).sort((a, b) => a[0] - b[0]);
     store.ses = unique([...store.ses, ...(d.quiz?.ses || []).filter(x => +x.id && +x.ans > 0).map(x => ({ id:+x.id, n:+x.n, ans:+x.ans, ok:+x.ok, cats:[] }))], x => x.id).sort((a, b) => a.id - b.id); save();
     const mine = read("cube-progress") || { marks:{}, runs:[], current:null }, p = d.progress && JSON.parse(JSON.stringify(d.progress).replace(/</g, ""));
