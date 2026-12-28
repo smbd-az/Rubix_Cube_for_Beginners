@@ -27,7 +27,7 @@ function show(k, jump = true) {
 }
 window.showTab = s => show(sections.indexOf(s), false);
 window.addTab = (s, a, at = sections.length) => { sections.splice(at, 0, s); tabs.splice(at, 0, a); if (at < sections.length - 1 || saved === sections.length - 1) show(saved || 0, false); };
-tabs.forEach((a, j) => a.onclick = e => { e.preventDefault(); show(j); });
+tabs.forEach(a => a.onclick = e => { e.preventDefault(); show(tabs.indexOf(a)); });
 back.onclick = () => show(cur - 1); next.onclick = () => show(cur + 1);
 $(".hero .main").onclick = () => show(1);
 [$(".logo"), $("h1")].forEach(el => { el.style.cursor = "pointer"; el.onclick = () => show(0); });

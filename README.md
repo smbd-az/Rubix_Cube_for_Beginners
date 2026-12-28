@@ -54,6 +54,7 @@ Use an up-to-date Chrome, Edge, Firefox, Samsung Internet or Safari. The camera 
 | `playground.js`, `extras.js`, `progress.js` | Formula playground, cheatsheet and settings, progress |
 | `camera.js`, `solver.js`, `short.js` | Photo solver and both solving engines |
 | `quiz.js` | Quiz, analysis and backup |
+| `desktop.js` | Keeps the phone layout when a phone uses “Desktop site” |
 
 ---
 
@@ -64,7 +65,7 @@ Use an up-to-date Chrome, Edge, Firefox, Samsung Internet or Safari. The camera 
 ## এখানে কী কী আছে
 
 **শেখার অংশ (ক্রম অনুযায়ী)**
-1. *Cube চেনা:* এখান থেকে শুরু করুন, Notation (ঘড়ির ছবি আর কোন চাল কোন দিকে তার সারাংশ, চিটশীটেও আছে), Piece-এর নাম (ঠিক বা ভুল ঘর আর দিকসহ), Move জোড়া লাগানো (কোন চাল কেটে যায়, কোনটা যোগ হয়)।
+1. *Cube চেনা:* এখান থেকে শুরু করুন, Notation (ঘড়ির ছবি আর কোন চাল কোন দিকে তার সারাংশ, চিটশীটেও আছে), Piece-এর নাম (ঠিক বা ভুল ঘর আর দিকসহ), একাধিক move জুড়ে দেওয়া (কোন চাল কেটে যায়, কোনটা যোগ হয়)।
 2. *প্রথম layer:* Step 1 White cross (মুখস্থ না করে বুঝে করা), Step 2 White corners।
 3. *মাঝের layer:* Step 3 মাঝের layer-এর edge।
 4. *শেষ layer:* Step 4 Yellow cross, Step 5 Yellow edge মেলানো, Step 6 Yellow corner নিজের জায়গায় বসানো, Step 7 শেষ corner ঠিক করা।

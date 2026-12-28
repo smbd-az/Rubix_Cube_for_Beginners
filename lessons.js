@@ -114,13 +114,13 @@ make("p", "card", T("Shortcuts are explained inside Step 2, Step 4 and Step 7, e
 sec("s2").append(sec("s2").querySelector(".check"));
 
 const lower = (s, d) => d && s.p[1] >= 0;
-const ONLY = { "U' R U R' U' y L' U' L U": lower, "F R U R' U'": lower, "R' D' R D R' D' R U": lower,
+const ONLY = { "R U R' U' R U": lower, "U' R U R' U' y L' U' L U": lower, "F R U R' U'": lower, "R' D' R D R' D' R U": lower,
   "F U R U' R' F'": (s, d) => d && s.p[1] === -1 && size(s) === 2 && s.n[1] === -1,
   "R U R' U y R U2 R'": (s, d) => d && low(s),
   "U R U' L' U R' U' L U": (s, d) => d && s.p[1] === -1 && size(s) === 2 && s.n[1] === 0,
   "R' D' R D R' D' R D y": s => String(s.p) === "0,0,1" };
 // What not to do: plays the mistake, then shows a cross
-[["s5", "R U R' U' R U R' U' R U R'", "R U R' U' x3", "White already faces down, but the last move (U') is still missing, so the top layer is wrong. Finish every round.", "White নিচে চলে এসেছে, কিন্তু শেষ চাল (U') বাকি, তাই উপরের layer ভুল। প্রতিটি round শেষ করুন।"],
+[["s5", "R U R' U' R U", "R U R' U' x3", "Stopping in the middle of a round leaves the right side turned, so your white cross is broken. Always finish all four moves.", "Round-এর মাঝখানে থেমে গেলে ডান পাশ ঘুরেই থাকে, তাই white cross ভেঙে যায়। সবসময় ৪টি চালই শেষ করুন।"],
  ["s6", "U' R U R' U' y L' U' L U", "U R U R' U' y L' U' L U", "Moving the edge towards its slot, instead of away, sends it to the wrong place.", "Edge-টিকে ঘরের দিকে সরালে সেটি ভুল জায়গায় যায়। আগে দূরে সরাতে হবে।"],
  ["s7", "F R U R' U'", "F R U R' U' F'", "Forgetting F' leaves the front face turned and breaks the white layer.", "F' ভুলে গেলে front face ঘোরানো থেকে যায় আর white layer ভেঙে যায়।"],
  ["s7", "F U R U' R' F'", "U2 F U R U' R' F'", "Wrong L-shape angle: turn U2 first, so the L-shape sits at the back-left.", "L-shape-এর কোণ ভুল: আগে U2 করে L-shape পেছনে-বামে আনুন।"],

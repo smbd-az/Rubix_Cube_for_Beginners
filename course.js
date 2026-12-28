@@ -138,4 +138,4 @@ document.addEventListener("pointerup", sync);
 hits.forEach(n => { const mid = n.splitText(n.data.indexOf("সঠিকভাবে")); mid.splitText("সঠিকভাবে".length); const b = document.createElement("b"); b.className = "hl"; mid.before(b); b.append(mid); }); })();
 
 // on opening the site, bring the current lesson's tab into view
-setTimeout(() => { const a = toc.querySelector('[aria-current="true"]'); if (a) { const r = a.getBoundingClientRect(), t = toc.getBoundingClientRect(); toc.scrollLeft += r.left - t.left - Math.max(12, (t.width - r.width) / 2); } }, 350);
+setTimeout(() => { const a = toc.querySelector('[aria-current="true"]'); if (a) toc.scrollLeft = a.offsetLeft - toc.offsetLeft - Math.max(12, (toc.clientWidth - a.offsetWidth) / 2); }, 350);

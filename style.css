@@ -450,3 +450,11 @@ body.quizzing{overflow:hidden}
 .qfb.yes{background:color-mix(in srgb,#0f7a53 13%,var(--card))}.qfb.nope{background:color-mix(in srgb,#c4343b 9%,var(--card))}.qfb.yes strong{color:#0f7a53}.qfb.nope strong{color:#c4343b}
 .qfb .yours,.qfb .right,.qwhy{padding:6px 10px;border-radius:9px;border-left:5px solid}.qfb .yours{border-color:#c4343b;background:color-mix(in srgb,#c4343b 14%,var(--card))}.qfb .right{border-color:#0f7a53;background:color-mix(in srgb,#0f7a53 16%,var(--card))}.qwhy{border-color:#1f5fd0;background:color-mix(in srgb,#1f5fd0 9%,var(--card))}.qfb .group{padding:4px 8px;border-radius:8px;background:color-mix(in srgb,var(--d) 14%,var(--card))}
 .card>.cta+.cta{margin-top:10px}@media(orientation:landscape) and (max-height:600px){.qz .qtx{font-size:.95rem}.qslots{margin:2px 0;gap:3px}.qslots button{min-width:30px;padding:0 4px}.qz .qhint{margin:0}}
+
+@keyframes lessonIn{from{opacity:0;transform:translate3d(0,10px,0)}}
+#guide>section:not([hidden]){animation:lessonIn .32s cubic-bezier(.22,.61,.36,1)}
+button,#toc a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#toc a{transition:opacity .25s ease,box-shadow .25s ease,transform .12s ease}#toc a:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){#guide>section:not([hidden]){animation:none}}
+.tool .kb{display:block;text-align:left}.tool .pggroup{margin-bottom:10px}.tool .pggroup small{display:block;font-weight:800}.tool .toolbank{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tool .toolbank button{min-width:46px;min-height:46px;padding:4px 10px;font-weight:800;color:var(--ink);background:var(--card);border:0;border-radius:10px}.tool .toolbank .danger{background:#c4343b;color:#fff}
+.toolrun{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0}.toolrun .cta{margin:0}.toolrun .same{flex-basis:100%}

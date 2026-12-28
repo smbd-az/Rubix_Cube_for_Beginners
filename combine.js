@@ -2,8 +2,8 @@
 (() => {
 const T = (en, bn) => `<span class="ui has-bn"><span class="en">${en}</span><span class="bn">${bn}</span></span>`;
 const mk = (tag, cls, html, parent) => { const el = document.createElement(tag); el.className = cls; el.innerHTML = html || ""; parent?.append(el); return el; };
-const OPP = { U:"D", D:"U", R:"L", L:"R", F:"B", B:"F" }, amount = m => m.endsWith("2") ? 2 : m.endsWith("'") ? 3 : 1;
-window.simplifyMoves = list => { const out = []; for (const m of list) { let i = out.length - 1; while (i >= 0 && out[i][0] === OPP[m[0]]) i--; // opposite layers never disturb each other
+const AXIS = m => "UEDudy".includes(m[0]) ? 0 : "RMLrlx".includes(m[0]) ? 1 : 2, amount = m => m.endsWith("2") ? 2 : m.endsWith("'") ? 3 : 1;
+window.simplifyMoves = list => { const out = []; for (const m of list) { let i = out.length - 1; while (i >= 0 && out[i][0] !== m[0] && AXIS(out[i]) === AXIS(m)) i--; // opposite layers never disturb each other
   if (i >= 0 && out[i][0] === m[0]) { const t = (amount(out[i]) + amount(m)) % 4; t ? out[i] = m[0] + ["", "", "2", "'"][t] : out.splice(i, 1); } else out.push(m); } return out; };
 const DIR = [["Goes down","নিচে নামে","L R'","M l r' x'"], ["Goes up","উপরে উঠে","L' R","M' l' r x"], ["Turns left","বাম দিকে ঘুরে","U D' F' B y","u d' E' f' b S' z'"], ["Turns right","ডান দিকে ঘুরে","U' D F B' y'","u' d E f b' S z"]];
 const rows = col => `<div class="dirs">${DIR.map((d, n) => `<div class="d${n}"><b>${T(d[0], d[1])}</b><span>${d[col].split(" ").map(m => `<i>${m}</i>`).join("")}</span></div>`).join("")}</div>`;
@@ -13,7 +13,7 @@ window.dirGroup = m => { const n = DIR.findIndex(d => `${d[2]} ${d[3]}`.split(" 
 const chips = a => a ? a.split(" ").map(m => chip(m)).join("") : T("nothing", "কিছুই না");
 const sec = mk("section", ""); sec.id = "s17"; sec.hidden = true; sec.style.setProperty("--u", "#1f5fd0");
 document.querySelector("#s3").after(sec);
-mk("h2", "", T("Combining moves: feel the solve", "Move জোড়া লাগানো: solving-টা অনুভব করুন"), sec);
+mk("h2", "", T("Combining moves: feel the solve", "একাধিক move জুড়ে দেওয়া: solving-টা অনুভব করুন"), sec);
 mk("p", "fill", T("Formulas are not separate islands. When you see how moves add up and cancel, you make fewer moves and start to understand the cube instead of only remembering it.", "Formula-গুলো আলাদা আলাদা দ্বীপ না। চালগুলো কীভাবে যোগ হয় আর কাটাকাটি হয় সেটা বুঝলে move কম লাগে, আর cube শুধু মুখস্থ না থেকে বোঝা হয়ে যায়।"), sec);
 const rule = (title, text, from, to) => { mk("h3", "", T(...title), sec); const c = mk("div", "card rule", `<p>${T(...text)}</p><div class="seq">${chips(from)} <b>=</b> ${chips(to)}</div>`, sec);
   const b = mk("button", "cta", T("Watch on the cube", "Cube-এ দেখুন"), c); b.type = "button"; b.onclick = () => { load(from); stage.classList.add("open"); }; };
@@ -46,18 +46,40 @@ mk("h3", "", T("9. Growing from beginner to advanced", "৯. Beginner থেক�
  ["#a56a00", ["Level 2: Intermediate", "ধাপ ২: Intermediate"], ["Think one formula ahead", "এক formula আগে ভাবা"], [["While your hands finish one formula, let your eyes find the next piece.", "হাত যখন একটা formula শেষ করছে, চোখ তখন পরের piece খুঁজবে।"], ["Turn U the short way: never U U U, always U'.", "U ছোট পথে ঘোরান: U U U নয়, সবসময় U'।"], ["Turn the face you need instead of turning the whole cube: y R y' is just B.", "পুরো cube না ঘুরিয়ে দরকারি পাশ ঘোরান: y R y' আসলে শুধু B।"]], "y R y'"],
  ["#7040b8", ["Level 3: Advanced", "ধাপ ৩: Advanced"], ["Design the solve", "Solve আগে থেকে সাজানো"], [["Plan the whole white cross before the first turn.", "প্রথম চালের আগেই পুরো white cross ভেবে নিন।"], ["Place a corner and its middle edge together as one pair.", "Corner আর তার মাঝের edge-কে জোড়া বানিয়ে একসাথে বসান।"], ["Pick the formula that leaves the easiest next case, then learn last-layer formulas a few at a time.", "এমন formula বাছুন যাতে পরের case সহজ হয়, তারপর শেষ layer-এর formula অল্প অল্প করে শিখুন।"]], "R U R' U R U2 R'"]].forEach(([colour, name, aim, steps, seq]) => { const c = card(`<strong>${T(...name)}</strong><em>${T(...aim)}</em><ul>${steps.map(x => `<li>${T(...x)}</li>`).join("")}</ul>${flow(seq)}`, "level"); c.style.setProperty("--m", colour); btn(c, T("Watch", "দেখুন"), fresh(seq)); });
 mk("h3", "", T("10. Play: build any sequence and watch it shrink", "১০. নিজে চেষ্টা করুন: চাল বসান, ছোট হতে দেখুন"), sec);
-const tool = mk("div", "card tool", "", sec), view = mk("div", "", "", tool), bank = mk("div", "toolbank", "", tool); let seq = [];
-const paint = () => { const s = simplifyMoves(seq); view.innerHTML = seq.length ? `<p>${T("Your moves", "আপনার চাল")} (${seq.length})</p><div class="seq">${chips(seq.join(" "))}</div><p>${T("Shortest form", "ছোট করে")} (${s.length})</p><div class="seq">${chips(s.join(" "))}</div>` : `<p>${T("Tap moves below. Try R U U R' or U D U'.", "নিচের চাল চাপুন। যেমন R U U R' বা U D U'।")}</p>`; };
-["R","R'","U","U'","F","F'","L","L'","D","D'","B","B'", "⌫", "✕"].forEach(m => { const b = mk("button", "", m, bank); b.type = "button"; b.onclick = () => { m === "⌫" ? seq.pop() : m === "✕" ? seq = [] : seq.length < 24 && seq.push(m); paint(); }; }); paint();
+const inv = m => m.endsWith("2") ? m : m.endsWith("'") ? m[0] : m + "'", plain = m => !m.endsWith("2") && "URFDLB".includes(m[0]);
+// a four-move trigger a b a' b' does nothing after 6 rounds, so 4 or 5 rounds are shorter done backwards
+function trigger(list) { for (let i = 0; i + 16 <= list.length; i++) { const [a, b, c, d] = list.slice(i, i + 4);
+    if (!plain(a) || !plain(b) || AXIS(a) === AXIS(b) || c !== inv(a) || d !== inv(b)) continue;
+    let n = 1; while (list.slice(i + 4*n, i + 4*n + 4).join(" ") === [a, b, c, d].join(" ")) n++;
+    if (n % 6 === 0 || n % 6 > 3) return { at:i, length:4*n, rounds:n, block:[a, b, c, d].join(" "), by:n % 6 ? Array(6 - n % 6).fill([b, a, d, c]).flat() : [] }; } return null; }
+const shorten = list => { let out = simplifyMoves(list); const used = []; for (let k = 0, f; k < 5 && (f = trigger(out)); k++) { used.push(f); out = simplifyMoves([...out.slice(0, f.at), ...f.by, ...out.slice(f.at + f.length)]); } return { out, used }; };
+const tool = mk("div", "card tool", "", sec), view = mk("div", "", "", tool), keys = mk("div", "kb", "", tool); let seq = [];
+const key = (parent, label, run, cls = "mini") => { const b = mk("button", cls, label, parent); b.type = "button"; b.onclick = () => { run(); paint(); }; };
+const paint = () => {
+  const { out, used } = shorten(seq), faces = out.length > 4 && out.every(m => "URFDLB".includes(m[0]));
+  view.innerHTML = seq.length ? `<p>${T("Your moves", "আপনার চাল")} (${seq.length})</p><div class="seq">${chips(seq.join(" "))}</div><p><b>${T("Shortest form found", "যত ছোট করা গেল")} (${out.length})</b></p><div class="seq">${chips(out.join(" "))}</div>
+    ${used.map(f => `<p class="same">${T(`${f.block} was repeated ${f.rounds} times. Six rounds do nothing, so ${f.by.length ? `it equals ${f.by.length / 4} round(s) done the reverse way.` : "it all disappears."}`, `${f.block} ${f.rounds} বার করা হয়েছে। ৬ বারে cube আগের মতো হয়, তাই ${f.by.length ? `এটি উল্টো দিক থেকে ${f.by.length / 4} বার করার সমান।` : "পুরোটাই কেটে যায়।"}`)}</p>`).join("")}` : `<p>${T("Tap moves below. Try R U U R', U D U', or R' D' R D four times.", "নিচের চাল চাপুন। যেমন R U U R', U D U', বা R' D' R D চারবার।")}</p>`;
+  if (!seq.length) return;
+  const actions = mk("div", "toolrun", "", view), watch = (label, alg) => { const b = mk("button", "cta", label, actions); b.type = "button"; b.onclick = () => { load(alg.join(" "), "y y'"); stage.classList.add("open"); }; };
+  watch(T("Watch your moves", "আপনার চাল দেখুন"), seq); if (out.length) watch(T("Watch the short form", "ছোটটা দেখুন"), out);
+  if (faces) { const b = mk("button", "cta", T("Ask the computer for a shorter way", "Computer দিয়ে আরও ছোট খুঁজুন"), actions); b.type = "button"; b.onclick = () => { b.disabled = true; b.innerHTML = T("Searching…", "খোঁজা হচ্ছে…"); setTimeout(() => {
+    const same = CubeShort(CubeSolver.run(CubeSolver.solvedLabels(), out.join(" "))).reverse().map(inv), better = same.length < out.length;
+    b.replaceWith(mk("div", "same", better ? `${T(`The same cube in ${same.length} moves (it may look very different):`, `একই cube হবে ${same.length} চালে (দেখতে একদম আলাদা হতে পারে):`)}<div class="seq">${chips(same.join(" "))}</div>` : T("The computer found nothing shorter.", "Computer আরও ছোট কিছু পায়নি।"))); }, 40); }; }
+};
+[["Faces", "পাশ", "U D R L F B"], ["Whole cube", "পুরো cube", "x y z"], ["Middle layers", "মাঝের layer", "M E S"], ["Two layers together", "দুই layer একসাথে", "u d r l f b"]].forEach(([en, bn, list]) => { const g = mk("div", "pggroup", `<small>${T(en, bn)}</small>`, keys), row = mk("div", "toolbank", "", g); list.split(" ").forEach(m => key(row, m, () => seq.length < 60 && seq.push(m))); });
+const mods = mk("div", "toolbank", "", keys), change = end => () => { if (!seq.length) return; const last = seq.pop(); seq.push(last[0] + (last.endsWith(end) ? "" : end)); };
+key(mods, "′ Prime", change("'")); key(mods, "×2", change("2")); key(mods, "⌫", () => seq.pop(), "danger"); key(mods, "✕", () => seq = [], "danger");
+key(mods, T("Load R' D' R D ×4", "R' D' R D ×4 বসান"), () => seq = Array(4).fill(["R'", "D'", "R", "D"]).flat());
+paint();
 
 // ---------- place it in Unit 1 ----------
-const link = mk("a", "has-bn", T("Combining moves", "Move জোড়া লাগানো")); link.href = "#s17"; link.style.setProperty("--u", "#1f5fd0");
+const link = mk("a", "has-bn", T("Combining moves", "একাধিক move জুড়ে দেওয়া")); link.href = "#s17"; link.style.setProperty("--u", "#1f5fd0");
 toc.querySelector('a[href="#s3"]').after(link);
 const go = s => { showTab(s); scrollTo(0, 0); }; link.onclick = e => { e.preventDefault(); go(sec); };
 const next = (from, to) => { let b = from.querySelector(":scope > .upnext"); if (!b) { b = mk("button", "upnext", "", from); b.type = "button"; } b.innerHTML = `<small>${T("Up next", "এরপর")}</small><span class="has-bn">${to.querySelector(":scope > h2").innerHTML}</span>`; b.onclick = () => go(to); };
 next(document.querySelector("#s3"), sec); next(sec, document.querySelector("#s4"));
 const map = document.querySelector(".coursemap details.mapunit");
-if (map) { const b = mk("button", "", `<i class="plain"></i>${T("Combining moves", "Move জোড়া লাগানো")}`, map); b.type = "button"; b.onclick = () => go(sec); }
+if (map) { const b = mk("button", "", `<i class="plain"></i>${T("Combining moves", "একাধিক move জুড়ে দেওয়া")}`, map); b.type = "button"; b.onclick = () => go(sec); }
 sec.prepend(mk("p", "crumb", T("Unit 1: Know your cube, lesson 4 of 17", "ইউনিট ১: Cube চিনুন, পাঠ ৪/১৭")));
 const all = [...guide.querySelectorAll(":scope > section")];
 all.forEach((s, k) => { const c = s.querySelector(":scope > .crumb"); if (c) c.innerHTML = c.innerHTML.replace(/lesson \d+ of \d+/, `lesson ${k + 1} of ${all.length}`).replace(/পাঠ [০-৯]+\/[০-৯]+/, `পাঠ ${(k + 1).toLocaleString("bn-BD")}/${all.length.toLocaleString("bn-BD")}`); });
