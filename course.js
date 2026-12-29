@@ -128,7 +128,7 @@ const sync = async () => {
 };
 const watch = new MutationObserver(sync);
 [stage, document.body].forEach(el => watch.observe(el, { attributes:true, attributeFilter:["class"] }));
-new MutationObserver(sync).observe(document.body, { attributes:true, attributeFilter:["hidden"], childList:true, subtree:true });
+new MutationObserver(sync).observe(document.body, { attributes:true, attributeFilter:["hidden"], subtree:true });
 document.addEventListener("visibilitychange", sync); // the phone drops the lock when you switch apps
 document.addEventListener("pointerup", sync);
 })();

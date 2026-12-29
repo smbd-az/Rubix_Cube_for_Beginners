@@ -70,7 +70,7 @@ looks("s5", [goal("Show the goal", "লক্ষ্য দেখুন", ["The g
 looks("s6", [goal("Show the goal", "লক্ষ্য দেখুন", ["The goal: the first two layers are complete: the white layer and all 4 middle edges.", "লক্ষ্য: প্রথম দুই layer সম্পূর্ণ: white layer আর মাঝের ৪ (চার)টি edge।"], s => s.p[1] >= 0 && size(s) >= 2),
   [["Which edge do I pick?", "কোন্ edge নেব?"], ["Pick this edge: neither of its stickers is yellow.", "এই edge-টি নিন: এর কোনো sticker-ই yellow নয়।"], RIGHT, s => at(s, "1,0,1"), false, null, null, false, OK],
   [["Which edges do I NOT pick?", "কোন্ edge নেব না?"], ["Do not pick these: every one of them has a yellow sticker.", "এগুলো নেবেন না: প্রতিটিতেই yellow sticker আছে।"], RIGHT, s => s.p[1] === -1 && size(s) === 2, false, null, null, false, NO],
-  [["The upside-down T", "উল্টো T"], ["The upside-down T can be on any of the four sides. Watch the cube turn and find it on each one, then hold that side in front.", "উল্টো T চার পাশের যেকোনোটিতে হতে পারে। Cube ঘুরে প্রতিটি পাশ দেখাবে; যে পাশে পাবেন সেটি সামনে ধরুন।"], "", s => s.n[1] === 0 && (s.p[1] === 1 || (s.p[1] === 0 && size(s) === 1) || (s.p[1] === -1 && size(s) === 2)), false, null, null, false, { force: true, mark: "ok", paint: TP, orbit: true }],
+  [["The upside-down T", "উল্টো T"], ["The upside-down T may form on any of the four sides, or may not form at all. Only the side of the edge you are placing matters here.", "উল্টো T চার পাশের যেকোনোটিতেই তৈরি হতে পারে, আবার তৈরি নাও হতে পারে। শুধু যে edge-টি বসাচ্ছেন তার পাশটিই দরকার; এই ধাপে বাকিগুলো নিয়ে আলাদা কিছু করতে হবে না।"], "", s => s.n[1] === 0 && (s.p[1] === 1 || (s.p[1] === 0 && size(s) === 1) || (s.p[1] === -1 && size(s) === 2)), false, null, null, false, { force: true, mark: "ok", paint: TP, orbit: true }],
   [["Matches the RIGHT centre", "ডান center-এর সঙ্গে মেলে"], ["The top sticker has the colour of the right centre: use 3A.", "উপরের sticker-টি ডান center-এর রঙের: 3A করুন।"], RIGHT, s => at(s, "1,0,1") || at(s, "0,0,1") || at(s, "1,0,0"), false, null, null, false, OK],
   [["Matches the LEFT centre", "বাম center-এর সঙ্গে মেলে"], ["The top sticker has the colour of the left centre: use 3B.", "উপরের sticker-টি বাম center-এর রঙের: 3B করুন।"], LEFT, s => at(s, "-1,0,1") || at(s, "0,0,1") || at(s, "-1,0,0"), false, null, [-28, 35], false, OK]]);
 looks("s7", [goal("Show the goal", "লক্ষ্য দেখুন", ["The goal: the 4 yellow edges and the yellow centre make a cross on top.", "লক্ষ্য: উপরে yellow center আর ৪ (চার)টি yellow edge মিলে একটি cross।"], s => s.p[1] === -1 && s.n[1] === -1 && size(s) === 2)]);
@@ -79,8 +79,8 @@ looks("s8", [goal("Show the goal", "লক্ষ্য দেখুন", ["The g
   [["Which edges do NOT match?", "কোন্ edge মিলেনি?"], ["The front and left edges do not match the centres below them.", "সামনের আর বামের edge নিচের center-এর সঙ্গে মেলেনি।"], "R U R' U R U2 R' U", s => s.p[1] === -1 && size(s) === 2 && (s.p[2] === 1 || s.p[0] === -1), false, null, null, false, { force: true, mark: "no", after: true }]]);
 looks("s9", [goal("Show the goal", "লক্ষ্য দেখুন", ["The goal: all 4 yellow corners sit in their own homes, even if a yellow sticker faces sideways.", "লক্ষ্য: ৪ (চার)টি yellow corner-ই নিজের ঘরে, yellow sticker অন্য পাশমুখী হলেও।"], s => s.p[1] === -1 && size(s) === 3),
   [["What does ‘home’ look like?", "‘নিজের ঘরে’ থাকা কেমন দেখায়?"], ["This corner is home. Its three colours belong to these three centres, even though yellow faces sideways.", "এই corner নিজের ঘরে আছে। এর তিনটি রং এই তিন center-এর, yellow অন্য পাশমুখী হলেও।"], "", s => at(s, "1,-1,1"), false, ["1,-1,1", 1]],
-  [["What does NOT look ‘home’? (1)", "কেমন দেখালে ‘নিজের ঘরে’ নেই? (১)"], ["These three corners are not home. Each one sits between centres that are not its own colours.", "এই তিনটি corner নিজের ঘরে নেই। প্রতিটি এমন center-এর মাঝে বসে আছে যেগুলো তার নিজের রঙের নয়।"], "U R U' L' U R' U' L", s => true, false, null, null, true],
-  [["What does NOT look ‘home’? (2)", "কেমন দেখালে ‘নিজের ঘরে’ নেই? (২)"], ["Another example: a different set of three corners is out of place.", "আরেকটি উদাহরণ: অন্য তিনটি corner নিজের জায়গায় নেই।"], "U R U' L' U R' U' L U R U' L' U R' U' L", s => true, false, null, null, true]]);
+  [["The upside-down T", "উল্টো T"], ["The upside-down T will be there on all four sides.", "উল্টো T cube-এর চার পাশেই তৈরি হবে।"], "U R U' L' U R' U' L", s => s.n[1] === 0 && (s.p[1] === 1 || (s.p[1] === 0 && size(s) === 1) || (s.p[1] === -1 && size(s) === 2)), false, null, null, false, { force:true, mark:"ok", orbit:true }],
+  [["What does NOT look ‘home’?", "কেমন দেখালে ‘নিজের ঘরে’ নেই?"], ["These three corners are not home. Each one sits between centres that are not its own colours.", "এই তিনটি corner নিজের ঘরে নেই। প্রতিটি এমন center-এর মাঝে বসে আছে যেগুলো তার নিজের রঙের নয়।"], "U R U' L' U R' U' L", s => true, false, null, null, true]]);
 looks("s10", [goal("Show the goal", "লক্ষ্য দেখুন", ["The goal: every corner has its yellow sticker facing up. Then the whole cube is solved.", "লক্ষ্য: প্রতিটি corner-এর yellow sticker উপরমুখী। তখন পুরো cube সমাধান হয়ে যায়।"], s => s.p[1] === -1 && size(s) === 3 && s.n[1] === -1),
   ...[["Yellow faces Front", "Yellow সামনে", 2], ["Yellow faces Right", "Yellow ডানে", 1]].map(([en, bn, k]) => [[en, bn], ["Look only at the corner at the front-right-top.", "শুধু সামনে-ডান-উপরের corner-টি দেখুন।"], "", s => at(s, "1,-1,1"), false, ["1,-1,1", k]])]);
 
@@ -126,8 +126,6 @@ const ONLY = { "R U R' U' R U": lower, "U' R U R' U' y L' U' L U": lower, "F R U
  ["s7", "F U R U' R' F'", "U2 F U R U' R' F'", "Wrong L-shape angle: turn U2 first, so the L-shape sits at the back-left.", "L-shape-এর কোণ ভুল: আগে U2 করে L-shape পেছনে-বামে আনুন।"],
  ["s8", "R U R' U y R U2 R'", "R U R' U R U2 R'", "Turning the whole cube in the middle of a formula ruins it.", "Formula-র মাঝখানে পুরো cube ঘোরালে সব নষ্ট হয়।"],
  ["s9", "U R U' L' U R' U' L U", "U R U' L' U R' U' L", "Leaving U turned breaks the edges you already aligned.", "U ঘোরানো অবস্থায় রেখে দিলে আগে মেলানো edge নষ্ট হয়ে যায়।"],
- ["s10", "R' D' R D R' D' R U", "R' D' R D R' D' R D U", "Stopping before the last D leaves the cube scrambled. Finish every cycle.", "শেষ D না করে থেমে গেলে cube এলোমেলো থেকে যায়। প্রতিটি cycle শেষ করুন।"],
- ["s10", "R' D' R D R' D' R D y", "R' D' R D R' D' R D U", "Do not turn the whole cube. Turn only U.", "পুরো cube ঘোরাবেন না। শুধু U ঘোরান।"]
 ].forEach(([id, wrong, right, en, bn, white]) => button(sec(id), "formula bad", `<strong>❌ ${T("What not to do", "যা করবেন না")}</strong>${seqMark(wrong, right)}<span>${T(en, bn)}</span>`, () => load(wrong, right, white, [en, bn, ONLY[wrong]])));
 
 // Practice plan and possible last-layer journeys
@@ -168,13 +166,14 @@ let adv = false;
 // Demos that start from an exact real position, worked backwards from the solution
 const COL = { U:"#f7c81b", D:"#f4f5f2", F:"#1f5fd0", B:"#159a55", R:"#cf2f38", L:"#f07d16" };
 const LAST = "F R U R' U' F' U R U R' U R U2 R' U2 U R U' L' U R' U' L";
-const demo = (alg, ring, done, level) => {
-  alg = CubeSolver.tidy(alg.split(" ").map(m => [m])).map(x => x[0]).join(" ");
+const demo = (alg, ring, done, level, pre = "", parts) => {
+  const tagged = CubeSolver.tidy(parts ? parts.flatMap(([m, label]) => m.split(" ").map(x => [x, label])) : alg.split(" ").map(m => [m]));
+  alg = tagged.map(x => x[0]).join(" ");
   const C = CubeSolver, undo = alg.split(" ").reverse().map(m => m.endsWith("2") ? m : m.endsWith("'") ? m.slice(0, -1) : m + "'").join(" ");
-  const back = alg.split(" ").filter(m => m[0] === "y").join(" ") + " " + undo, arr = C.run(C.solvedLabels(), LAST + " " + back), map = {};
+  const back = alg.split(" ").filter(m => m[0] === "y").join(" ") + " " + undo, arr = C.run(C.solvedLabels(), LAST + " " + pre + " " + back), map = {};
   C.S.forEach(([p, n], i) => map[C.K(p, n)] = COL[arr[i]]);
   if (ring === "cross") { const at = C.run(C.S.map((_, i) => i), back); ring = [[0,1,1], [1,1,0], [0,1,-1], [-1,1,0]].map(g => String(C.S[at.indexOf(C.IDX[C.K(g, [0,1,0])])][0])); }
-  customStart({ ops: [], map, ring, done, level }); load(alg); stage.classList.add("open");
+  customStart({ ops: [], map, ring, done, level, solve: parts ? { phase: tagged.map(x => x[1][document.querySelector('[data-lang="bn"]') ? 1 : 0]), quiet:true } : null }); load(alg); stage.classList.add("open");
 };
 const h3 = (id, re) => [...sec(id).querySelectorAll("h3")].find(e => re.test(e.textContent));
 const walk = make("div", "card", `<strong>${T("Watch a whole white cross, edge by edge", "পুরো white cross দেখুন, একটি একটি edge")}</strong><ol>${[
@@ -188,6 +187,14 @@ const A = "U R U R' U' y L' U' L U", Bf = "U' L' U' L U y' R U R' U'";
  [/^Stuck 3/, `${A} U2 y' ${A}`, "Take the flipped edge out, then insert it the right way round.", "উল্টো edge-টি বের করুন, তারপর সোজা করে বসান।"]].forEach(([re, alg, en, bn]) => {
   let b = h3("s6", re).nextElementSibling; while (!b.classList.contains("formula")) b = b.nextElementSibling;
   b.querySelector(".go").innerHTML = T("Watch the whole fix", "পুরো সমাধান দেখুন");
-  b.onclick = () => { if (!busy) demo(alg, "1,0,1", ["The middle layer is now correct.", "মাঝের layer এখন ঠিক হয়েছে।"], 3); };
+  const P = { [A]:["Same as 3A", "এটা 3A formula-ই"], [Bf]:["Same as 3B", "এটা 3B formula-ই"] }, turn = ["Only turning to line up", "শুধু ঘুরিয়ে মেলানো"];
+  const parts = alg.split(/(U2 y'|U2 y2)/).map(x => x.trim()).filter(Boolean).map(x => [x, P[x] || turn]);
+  b.onclick = () => { if (!busy) demo(alg, "1,0,1", ["The middle layer is now correct.", "মাঝের layer এখন ঠিক হয়েছে।"], 3, "", parts); };
+});
+h3("s6", /^Stuck 1/).before(make("p", "same", T("The three “Stuck” animations look long, but they are not new formulas. They are only your 3A and 3B formulas, joined by a U or y turn. Do not memorise them separately.", "নিচের তিনটি “আটকে আছে” animation লম্বা দেখায়, কিন্তু এগুলো নতুন কোনো formula না। আপনার শেখা 3A আর 3B formula-ই, মাঝে শুধু U বা y ঘোরানো। আলাদা করে মুখস্থ করবেন না।")));
+[["R2 U F2", ["1,1,0", "-1,1,0", "0,1,-1"], "", ["The two finished edges stayed in their places.", "আগে বসানো edge দুটি নিজের জায়গাতেই আছে।"]],
+ ["D'", "1,1,0", "L2 B2 R2", ["This was the only white edge at the bottom, so turning D was safe.", "নিচে শুধু এই একটি white edge ছিল, তাই D ঘোরানো নিরাপদ।"]]].forEach(([alg, ring, pre, done]) => {
+  const b = [...sec("s4").querySelectorAll(".formula")].find(x => [...x.querySelectorAll(".m")].map(m => m.textContent).join(" ") === alg);
+  if (b) b.onclick = () => { if (!busy) demo(alg, ring, done, 1, pre); };
 });
 })();

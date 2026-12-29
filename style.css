@@ -458,3 +458,18 @@ button,#toc a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @media(prefers-reduced-motion:reduce){#guide>section:not([hidden]){animation:none}}
 .tool .kb{display:block;text-align:left}.tool .pggroup{margin-bottom:10px}.tool .pggroup small{display:block;font-weight:800}.tool .toolbank{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tool .toolbank button{min-width:46px;min-height:46px;padding:4px 10px;font-weight:800;color:var(--ink);background:var(--card);border:0;border-radius:10px}.tool .toolbank .danger{background:#c4343b;color:#fff}
 .toolrun{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0}.toolrun .cta{margin:0}.toolrun .same{flex-basis:100%}
+
+/* glowing highlights: same red and green pulse, drawn once and only faded, so turning stays smooth */
+#cube i.ring,#cube i.ok,#cube i.win,#cube i.no{box-shadow:none;animation:none;outline:3px solid #fff;outline-offset:-3px;--g:#e0262f;--g2:#ff5a5f}
+#cube i.no{outline-style:dashed}#cube i.ok,#cube i.win{--g:#18c76f;--g2:#3ddc84}
+#cube i.ring::before,#cube i.ok::before,#cube i.win::before,#cube i.no::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 3px var(--g),0 0 16px 6px var(--g2),inset 0 0 0 3px var(--g);pointer-events:none;animation:glowpulse 1.1s ease-in-out infinite alternate}
+#cube i.win::before{animation-duration:.5s;animation-iteration-count:24}
+@keyframes glowpulse{from{opacity:.6;transform:scale(1)}to{opacity:1;transform:scale(1.06)}}
+.stage #moves,.stage.solving #moves{position:relative;display:flex;flex-wrap:nowrap;justify-content:safe center;gap:6px;flex:none;max-height:none;min-height:0;overflow-x:auto;overflow-y:hidden;margin:0;padding:4px 2px;scrollbar-width:none}
+.stage #moves .group{display:flex;flex-wrap:nowrap;gap:6px;flex:none;margin:0}.stage #moves .group>.m{flex:none}
+.stage.static #moves{display:none}
+.pg>.pgview,.toolscreen{height:132px;overflow-y:auto;overscroll-behavior:contain}
+.toolscreen{padding:10px;border:2px solid var(--accent);border-radius:14px;text-align:center}.toolscreen p{margin:6px 0}.toolresult{min-height:300px}.kb>.load{grid-column:1/-1}
+.pair{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:12px 0}.pair figure{margin:0;width:min(40%,150px)}.pair svg{width:100%;max-width:120px}.pair figcaption{font-size:.8rem;font-weight:800;line-height:1.4}.verdictmark{font-weight:800;padding:4px 10px;border-radius:20px;color:#fff;background:#0f7a53}.verdictmark.no{background:#c4343b}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.pair figure{width:auto}.verdictmark{max-width:72px;font-size:.75rem;line-height:1.3;text-align:center;border-radius:12px}
+.stage #moves{-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
