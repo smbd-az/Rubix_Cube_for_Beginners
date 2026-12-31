@@ -140,3 +140,22 @@ fullInput(document.querySelector(".pg"), T("Your own formula", "নিজের 
 const clock = `<svg viewBox="-42 0 304 220"><circle cx="110" cy="110" r="82" fill="#fff" stroke="#1d2433" stroke-width="7"/>${[...Array(12)].map((_, k) => { const a = (k + 1) * Math.PI / 6, main = (k + 1) % 3 === 0; return `<text x="${110 + 66 * Math.sin(a)}" y="${110 - 66 * Math.cos(a) + (main ? 6 : 4)}" text-anchor="middle" font-size="${main ? 18 : 11}" font-weight="800" fill="${main ? "#c4343b" : "#1d2433"}">${k + 1}</text>`; }).join("")}${[...Array(9)].map((_, k) => `<rect x="${83 + (k % 3) * 18}" y="${83 + (k / 3 | 0) * 18}" width="17" height="17" rx="3" fill="${k === 4 ? "#f7c81b" : "#a3a9b4"}" stroke="#16181d" stroke-width="1.5"/>`).join("")}<path d="M110 110L78 91M110 110L156 84" stroke="#1d2433" stroke-width="3.5" stroke-linecap="round" opacity=".55"/><circle cx="110" cy="110" r="4.5" fill="#c4343b"/>${[["Back", 110, 17], ["Front", 110, 215], ["Left", -10, 115], ["Right", 231, 115]].map(([t, x, y]) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="15" font-weight="800" fill="currentColor">${t}</text>`).join("")}</svg>`;
 ["#s7", "#s8"].forEach(id => document.querySelector(`${id} .looks .br`)?.after(mk("figure", "o-clock", `${clock}<figcaption>${T("Look at the cube from above, like a clock: 12 is the back, 3 the right, 6 the front and 9 the left.", "Cube-টিকে উপর থেকে ঘড়ির মতো দেখুন: 12 মানে পেছনে, 3 মানে ডানে, 6 মানে সামনে আর 9 মানে বামে।")}</figcaption>`)));
 })();
+// Piece names tab: what each layer is called, shown on the cube
+(() => {
+const T = (en, bn) => `<span class="ui has-bn"><span class="en">${en}</span><span class="bn">${bn}</span></span>`;
+const mk = (tag, cls, html, parent) => { const el = document.createElement(tag); el.className = cls; el.innerHTML = html || ""; parent?.append(el); return el; };
+const page = document.querySelector("#s3"); if (!page) return;
+const box = mk("div", "card", `<h3>${T("Layer names", "Layer-এর নাম")}</h3><p>${T("A layer is a whole slice of pieces, not only the colours on one face. Tap a name to see it, then drag the cube to look around.", "Layer মানে শুধু এক পাশের রং না, পুরো এক স্তর piece। নাম চাপুন, তারপর cube টেনে চারপাশ থেকে দেখুন।")}</p>`);
+page.querySelector(":scope > .check, :scope > details.why, :scope > .upnext") ? page.querySelector(":scope > .check, :scope > details.why, :scope > .upnext").before(box) : page.append(box);
+const nine = ["9 pieces: 1 centre, 4 edges, 4 corners.", "৯টি piece: ১টি center, ৪টি edge, ৪টি corner।"], slice = ["4 edges and 4 centres, no corners.", "৪টি edge আর ৪টি center, কোনো corner নেই।"];
+[[["By the letters used for moves", "চালের অক্ষর অনুযায়ী"], [["U: Top", "U: উপরের", 1, -1, nine], ["D: Bottom", "D: নিচের", 1, 1, nine, [32, -20]], ["R: Right", "R: ডানের", 0, 1, nine, [-28, -40]], ["L: Left", "L: বামের", 0, -1, nine, [-28, 45]], ["F: Front", "F: সামনের", 2, 1, nine], ["B: Back", "B: পেছনের", 2, -1, nine, [-28, 155]]]],
+ [["Middle slices", "মাঝের slice"], [["M: between L and R", "M: L আর R-এর মাঝে", 0, 0, slice], ["E: between U and D", "E: U আর D-এর মাঝে", 1, 0, slice], ["S: between F and B", "S: F আর B-এর মাঝে", 2, 0, slice]]],
+ [["As this course solves them", "এই course যে ক্রমে মেলায়"], [["First layer", "প্রথম layer", 1, 1, ["The white layer, at the bottom (Steps 1 and 2).", "নিচের white layer (ধাপ ১ ও ২)।"], [-18, -30]], ["Middle layer", "মাঝের layer", 1, 0, ["The layer between white and yellow (Step 3).", "White আর yellow-এর মাঝের layer (ধাপ ৩)।"]], ["Last layer", "শেষ layer", 1, -1, ["The yellow layer, on top (Steps 4 to 7).", "উপরের yellow layer (ধাপ ৪ থেকে ৭)।"]]]]
+].forEach(([title, list]) => {
+  mk("p", "", `<b>${T(...title)}</b>`, box); const row = mk("div", "layers", "", box);
+  list.forEach(([en, bn, axis, at, info, view]) => { const b = mk("button", "", T(en, bn), row); b.type = "button"; b.onclick = () => { if (busy) return; document.querySelectorAll("#guide button.on").forEach(x => x.classList.remove("on")); b.classList.add("on");
+    const inside = s => s.p[axis] === at;
+    look("", inside, [`${en}. ${info[0]}`, `${bn}। ${info[1]}`], 0, false, null, view, false, { force:true });
+    stickers.forEach(s => s.dim = !inside(s)); draw(); stage.classList.add("open"); }; });
+});
+})();

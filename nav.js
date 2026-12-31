@@ -45,6 +45,12 @@ const group = (title, ...els) => make("div", "row2", "", make("div", "", `<small
 group(T("Language", "ভাষা"), ...bar.querySelectorAll("[data-l]"));
 group(T("Font", "ফন্ট"), $("#font"));
 group(T("Colour theme", "রঙের থিম"), $(".swatches"));
+// How the cube marks the pieces to watch
+const styles = make("div", "hlpick"), picks = [["rim", "Soft rim", "নরম rim"], ["dot", "Centre beacon", "মাঝের বিন্দু"], ["frame", "Steady frame", "স্থির frame"], ["classic", "Classic glow", "আগের glow"]].map(([k, en, bn]) => { const b = make("button", "hlb", `<i class="ring"></i><span>${T(en, bn)}</span>`, styles); b.type = "button"; b.dataset.hl = k; b.onclick = () => useStyle(k); return b; });
+function useStyle(k) { if (!picks.some(b => b.dataset.hl === k)) k = "rim"; document.body.dataset.hl = k; picks.forEach(b => b.setAttribute("aria-pressed", b.dataset.hl === k)); try { localStorage.setItem("cube-hl", k); } catch {} }
+let style = "rim"; try { style = localStorage.getItem("cube-hl") || style; } catch {}
+useStyle(style);
+group(T("Highlight style", "হাইলাইট style"), styles);
 bar.hidden = true;
 make("button", "", "<i>⚙</i><small>" + T("Settings","সেটিংস") + "</small>", dock).onclick = () => panel.hidden = !panel.hidden;
 
