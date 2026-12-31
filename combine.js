@@ -159,3 +159,13 @@ const nine = ["9 pieces: 1 centre, 4 edges, 4 corners.", "৯টি piece: ১�
     stickers.forEach(s => s.dim = !inside(s)); draw(); stage.classList.add("open"); }; });
 });
 })();
+
+// Step 3: the stuck cases come after 3A and 3B have been taught
+(() => {
+const page = document.querySelector("#s6"), from = page?.querySelector(":scope > p.same"), end = page?.querySelector(":scope > details.why");
+if (!from || !end) return;
+const kids = [...page.children], stop = kids.findIndex((e, k) => k > kids.indexOf(from) && e.tagName === "H3" && e.textContent.trim().startsWith("3A"));
+if (stop < 0) return;
+end.before(...kids.slice(kids.indexOf(from), stop));
+[...page.querySelectorAll(".outline button")].filter(b => b.textContent.trim().startsWith("Stuck")).forEach(b => b.parentElement.append(b));
+})();
