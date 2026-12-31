@@ -9,7 +9,7 @@ const BN = `
 - **ধাপ ৪ (চার):** yellow cross বানানো
 - **ধাপ ৫:** yellow edge মেলানো
 - **ধাপ ৬:** yellow corner-গুলো নিজের সঠিক স্থানে বসানো
-- **ধাপ ৭:** শেষ yellow corner-গুলো সঠিক স্থানে সঠিকভাবে বসানো
+- **ধাপ ৭:** yellow corner-গুলো সঠিক স্থানে সঠিকভাবে বসানো
 - আপনার দরকার শুধু **ছয়টি মূল move sequence**। প্রতিটির নাম Notation পাঠে বুঝিয়ে বলা আছে:
 - **Right-hand trigger**
 =

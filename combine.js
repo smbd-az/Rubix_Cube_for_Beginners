@@ -51,7 +51,7 @@ const card = (html, cls = "rule") => mk("div", "card " + cls, html, sec);
 mk("h3", "", T("7. Which layers never get in each other’s way?", "৭. কোন layer একে অপরকে বাধা দেয় না?"), sec);
 card(`<p>${T("Layers that turn around the same line share no pieces, so their order does not matter.", "যে layer-গুলো একই অক্ষ ধরে ঘোরে, তাদের কোনো piece common থাকে না। তাই কোনটা আগে দিলেন তাতে কিছু যায় আসে না।")}</p><div class="axes"><span>U, E, D</span><span>L, M, R</span><span>F, S, B</span></div><p>${T("Layers from different groups, such as R and D, share pieces. Their order can never be swapped.", "আলাদা দলের layer, যেমন R আর D, কিছু piece ভাগাভাগি করে। তাদের আগে-পরে বদলানো যায় না।")}</p>`);
 const shared = card(`<p><b>${T("See it", "নিজে দেখুন")}</b></p>`);
-btn(shared, T("U and D: nothing shared", "U আর D: common কিছু নেই"), () => look("", s => s.p[1] === -1 ? "ok" : s.p[1] === 1 ? "ring" : false, ["Green is the U layer and red is the D layer. No piece belongs to both.", "সবুজটা U layer, লালটা D layer। কোনো piece দুটোতেই নেই।"], 4, false, null, null, false, { force:true }));
+btn(shared, T("U and D: nothing shared", "U আর D: common কিছু নেই"), () => look("", s => s.p[1] === -1 ? "ok" : s.p[1] === 1 ? "ring" : false, ["Green is the U layer and red is the D layer. No piece belongs to both.", "সবুজটা U layer, লালটা D layer। কিন্তু এদের এমন কোনো কমন piece নেই যা দুটোতেই আছে।"], 4, false, null, null, false, { force:true }));
 btn(shared, T("R and D: 3 pieces shared", "R আর D: ৩টি piece common"), () => look("", s => s.p[0] === 1 && s.p[1] === 1 ? "no" : s.p[0] === 1 ? "ok" : s.p[1] === 1 ? "ring" : false, ["The pieces marked ✕ belong to both R and D, so these two moves affect each other.", "✕ দেওয়া piece-গুলো R আর D দুটোতেই আছে, তাই এই দুই চাল একে অপরকে প্রভাবিত করে।"], 4, false, null, null, false, { force:true }));
 const dd = card(`<p>${T("Worked example. D U2 U' D: first U2 U' becomes U, which leaves D U D. It is tempting to stop here. But U and D share nothing, so U can slide past D. Now the two D turns meet: D2 U.", "উদাহরণ: D U2 U' D। প্রথমে U2 U' মিলে U হয়, থাকে D U D। এখানেই থেমে যেতে ইচ্ছা হয়। কিন্তু U আর D-এর কিছু common নেই, তাই U-কে D-এর ওপাশে সরানো যায়। তখন দুটো D পাশাপাশি আসে: D2 U।")}</p>${flow("D U2 U' D")}<b>=</b>${flow("D2 U")}<p>${T("Watch both: they end in exactly the same cube.", "দুটোই চালিয়ে দেখুন: শেষে হুবহু একই cube।")}</p>`);
 proof(dd, "D U2 U' D", "D2 U");
@@ -91,7 +91,6 @@ const paint = () => {
 const mods = mk("div", "pgmods", `<small>${T("Then change the last letter", "তারপর শেষ অক্ষরটি বদলান")}</small>`, keys), change = end => () => { if (!seq.length) return; const last = seq.pop(); seq.push(last[0] + (last.endsWith(end) ? "" : end)); };
 key(mods, "′ Prime", change("'")); key(mods, "×2", change("2"));
 const acts = mk("div", "pgacts", "", keys); key(acts, T("⌫ Delete last", "⌫ শেষটি মুছুন"), () => seq.pop(), "danger"); key(acts, T("Clear all", "সব মুছুন"), () => seq = [], "danger solid");
-key(keys, T("Load R' D' R D ×4", "R' D' R D ×4 বসান"), () => seq = Array(4).fill(["R'", "D'", "R", "D"]).flat(), "mini load");
 paint();
 
 // ---------- place it in Unit 1 ----------
@@ -110,7 +109,34 @@ addTab(sec, link, 3);
 const note = document.querySelector("#s2"), folded = [...note.querySelectorAll("details.fold")].find(d => /Advanced/.test(d.querySelector("summary").textContent));
 (folded?.closest("details") || note.querySelector(":scope > .check"))?.before(mk("div", "card", SIMPLE));
 folded?.append(mk("div", "card", ADV));
-const sheet = document.querySelector(".cheat"); if (sheet) mk("div", "cheatdirs", SIMPLE + ADV, sheet);
+const sheet = document.querySelector(".cheat"); if (sheet) (sheet.querySelector(":scope > h3") || sheet.firstChild).before(mk("div", "cheatdirs", SIMPLE + ADV));
 const walk = [...document.querySelectorAll("#s4 > .card")].find(c => c.querySelector("ol"));
 walk?.querySelector("ol").after(mk("p", "same", T("Moves can join here: Edge 3 ends with L and Edge 4 begins with L2. Back to back they equal L', so the animation simply plays L'.", "এখানে চাল জোড়া লাগে: Edge ৩ শেষ হয় L দিয়ে, আর Edge ৪ শুরু হয় L2 দিয়ে। পাশাপাশি এ দুটো মিলে L' হয়, তাই animation-এ সরাসরি L' চলে।")));
+const example = mk("div", "card rule", `<p>${T("Example: put R' D' R D four times into the calculator above.", "উদাহরণ: উপরের input-এ R' D' R D চারবার বসিয়ে দেখুন।")}</p>`);
+tool.after(example);
+const fill = mk("button", "cta", T("Load R' D' R D ×4", "R' D' R D ×4 বসান"), example); fill.type = "button";
+fill.onclick = () => { seq = Array(4).fill(["R'", "D'", "R", "D"]).flat(); paint(); tool.scrollIntoView({ behavior:"smooth" }); };
+
+// full-screen input: what you typed, every key and every button on one screen that does not scroll
+const fullInput = (box, title) => {
+  if (!box) return;
+  const keys = box.querySelector(".kb"), rest = mk("div", "fullrest"); while (keys.nextSibling) rest.append(keys.nextSibling); keys.after(rest);
+  const bar = mk("div", "fullbar", `<b>${title}</b>`), close = mk("button", "", T("✕ Close", "✕ বন্ধ করুন"), bar); close.type = "button"; box.prepend(bar);
+  const open = mk("button", "fullopen", T("⛶ Full-screen input", "⛶ পুরো screen-এ input")); open.type = "button"; keys.before(open);
+  const set = on => { box.classList.toggle("full", on); document.body.classList.toggle("inputfull", on); if (on) fit(); else { box.classList.remove("spill"); box.style.removeProperty("--s"); box.scrollIntoView({ block:"nearest" }); } };
+  close.onclick = () => set(false);
+  box.addEventListener("click", e => { if (!box.classList.contains("full") && e.target.closest(".kb button, .fullopen")) set(true); });
+  // shrink just enough for everything to fit; scrolling comes back only if it cannot fit even with very small text
+  const fit = () => { if (!box.classList.contains("full")) return; let s = 1; box.classList.remove("spill"); box.style.setProperty("--s", s);
+    while (box.scrollHeight > box.clientHeight + 1 && s > .45) box.style.setProperty("--s", s = +(s - .05).toFixed(2));
+    box.classList.toggle("spill", box.scrollHeight > box.clientHeight + 1); };
+  new MutationObserver(fit).observe(box, { childList:true, subtree:true }); addEventListener("resize", fit); document.fonts?.ready.then(fit);
+  addEventListener("keydown", e => { if (e.key === "Escape" && box.classList.contains("full") && !stage.classList.contains("open")) set(false); });
+};
+fullInput(tool, T("Move calculator", "Move calculator"));
+fullInput(document.querySelector(".pg"), T("Your own formula", "নিজের formula"));
+
+// a real clock over the top face, so 3, 6, 9 and 12 o'clock are easy to read in Steps 4 and 5
+const clock = `<svg viewBox="-42 0 304 220"><circle cx="110" cy="110" r="82" fill="#fff" stroke="#1d2433" stroke-width="7"/>${[...Array(12)].map((_, k) => { const a = (k + 1) * Math.PI / 6, main = (k + 1) % 3 === 0; return `<text x="${110 + 66 * Math.sin(a)}" y="${110 - 66 * Math.cos(a) + (main ? 6 : 4)}" text-anchor="middle" font-size="${main ? 18 : 11}" font-weight="800" fill="${main ? "#c4343b" : "#1d2433"}">${k + 1}</text>`; }).join("")}${[...Array(9)].map((_, k) => `<rect x="${83 + (k % 3) * 18}" y="${83 + (k / 3 | 0) * 18}" width="17" height="17" rx="3" fill="${k === 4 ? "#f7c81b" : "#a3a9b4"}" stroke="#16181d" stroke-width="1.5"/>`).join("")}<path d="M110 110L78 91M110 110L156 84" stroke="#1d2433" stroke-width="3.5" stroke-linecap="round" opacity=".55"/><circle cx="110" cy="110" r="4.5" fill="#c4343b"/>${[["Back", 110, 17], ["Front", 110, 215], ["Left", -10, 115], ["Right", 231, 115]].map(([t, x, y]) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="15" font-weight="800" fill="currentColor">${t}</text>`).join("")}</svg>`;
+["#s7", "#s8"].forEach(id => document.querySelector(`${id} .looks .br`)?.after(mk("figure", "o-clock", `${clock}<figcaption>${T("Look at the cube from above, like a clock: 12 is the back, 3 the right, 6 the front and 9 the left.", "Cube-টিকে উপর থেকে ঘড়ির মতো দেখুন: 12 মানে পেছনে, 3 মানে ডানে, 6 মানে সামনে আর 9 মানে বামে।")}</figcaption>`)));
 })();

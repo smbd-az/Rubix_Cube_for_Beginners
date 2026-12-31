@@ -191,7 +191,7 @@ const A = "U R U R' U' y L' U' L U", Bf = "U' L' U' L U y' R U R' U'";
   const parts = alg.split(/(U2 y'|U2 y2)/).map(x => x.trim()).filter(Boolean).map(x => [x, P[x] || turn]);
   b.onclick = () => { if (!busy) demo(alg, "1,0,1", ["The middle layer is now correct.", "মাঝের layer এখন ঠিক হয়েছে।"], 3, "", parts); };
 });
-h3("s6", /^Stuck 1/).before(make("p", "same", T("The three “Stuck” animations look long, but they are not new formulas. They are only your 3A and 3B formulas, joined by a U or y turn. Do not memorise them separately.", "নিচের তিনটি “আটকে আছে” animation লম্বা দেখায়, কিন্তু এগুলো নতুন কোনো formula না। আপনার শেখা 3A আর 3B formula-ই, মাঝে শুধু U বা y ঘোরানো। আলাদা করে মুখস্থ করবেন না।")));
+h3("s6", /^Stuck 1/).before(make("p", "same", T("The three “Stuck” situations below have quite long formulas, but they are not new ones. They are almost entirely the main 3A and 3B formulas, so there is nothing new to memorise.", "নিচের তিনটি “আটকে আছে” situation এ formula বেশ লম্বা দেখায়, তবে এগুলো কিন্তু নতুন কোনো formula না। প্রায়, মূল 3A আর 3B formula-ই। তাই নতুন কোনো formula মুখস্থ করতে হচ্ছে না।")));
 [["R2 U F2", ["1,1,0", "-1,1,0", "0,1,-1"], "", ["The two finished edges stayed in their places.", "আগে বসানো edge দুটি নিজের জায়গাতেই আছে।"]],
  ["D'", "1,1,0", "L2 B2 R2", ["This was the only white edge at the bottom, so turning D was safe.", "নিচে শুধু এই একটি white edge ছিল, তাই D ঘোরানো নিরাপদ।"]]].forEach(([alg, ring, pre, done]) => {
   const b = [...sec("s4").querySelectorAll(".formula")].find(x => [...x.querySelectorAll(".m")].map(m => m.textContent).join(" ") === alg);

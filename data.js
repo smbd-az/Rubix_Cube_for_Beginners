@@ -151,11 +151,12 @@ Why the counts differ: each round of R U R' U' turns the corner a little, so the
 - **Check the middle layer too:** if an edge is stuck there, do the three Stuck cases first. **All three use the one 3A formula shown further down, so there is nothing new to memorise.** Their animations are only examples: the turns in between depend on your colours.
 ### Stuck 1: two middle edges need to swap
 First take one of the two wrong edges out with the 3A formula. Insert it where it belongs (this pushes the second edge up to the top). Then insert the second edge into its own place.
+= U R U R' U' y L' U' L U
 ### Stuck 2: wrong middle slot
-The edge belongs to a different slot, so its colours do not match the two centres beside it. Hold that slot at the front-right and do the formula with any top edge. The wrong edge comes out. Turn U until its front colour matches the centre, then insert it with 3A or 3B.
+The edge belongs to a different slot, so its colours do not match the two centres beside it. Hold that slot at the front-right and do the formula with any top edge. The wrong edge comes out. Turn U until its front colour matches the centre, then use 3A or 3B again, whichever is needed.
 = U R U R' U' y L' U' L U
 ### Stuck 3: right slot but flipped
-The edge is in the right slot, but its colours are the wrong way round. Hold that slot at the front-right and do the formula with any yellow edge on top. Your edge pops up into the top layer. Turn U until its front colour matches the centre, then insert it with 3A or 3B.
+The edge is in the right slot, but its colours are the wrong way round. Hold that slot at the front-right and do the formula with any yellow edge on top. Your edge pops up into the top layer. Turn U until its front colour matches the centre, then use 3A or 3B again, whichever is needed.
 = U R U R' U' y L' U' L U
 ### 3A. The edge piece must go to the RIGHT
 First, move the edge away from where it needs to go (U, top to the left). Do the right trigger. Turn the whole cube so the right face comes to the front (y). Then do the left trigger.
