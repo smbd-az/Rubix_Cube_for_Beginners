@@ -46,9 +46,9 @@ group(T("Language", "ভাষা"), ...bar.querySelectorAll("[data-l]"));
 group(T("Font", "ফন্ট"), $("#font"));
 group(T("Colour theme", "রঙের থিম"), $(".swatches"));
 // How the cube marks the pieces to watch
-const styles = make("div", "hlpick"), picks = [["aura", "Red and green aura"], ["gold", "Yellow and green aura"], ["fade", "Edge fade"], ["rim", "Soft rim"], ["dot", "Centre dot"], ["frame", "Still frame"], ["classic", "Glow with outline"]].map(([k, label]) => { const b = make("button", "hlb", `<i class="ring"></i>`, styles); b.type = "button"; b.dataset.hl = k; b.title = label; b.setAttribute("aria-label", label); b.onclick = () => { useStyle(k); try { localStorage.setItem("cube-hl2", k); } catch {} }; return b; });
-function useStyle(k) { if (!picks.some(b => b.dataset.hl === k)) k = "aura"; document.body.dataset.hl = k; picks.forEach(b => b.setAttribute("aria-pressed", b.dataset.hl === k)); }
-let style = "aura"; try { style = localStorage.getItem("cube-hl2") || style; } catch {}
+const styles = make("div", "hlpick"), picks = [["loop", "Red-green colour loop"], ["loopfade", "Red-green edge loop"], ["loopgold", "Yellow-red colour loop"], ["aura", "Red and green aura"], ["gold", "Yellow and green aura"], ["fade", "Edge fade"], ["rim", "Soft rim"], ["dot", "Centre dot"], ["frame", "Still frame"], ["classic", "Glow with outline"]].map(([k, label]) => { const b = make("button", "hlb", `<i class="ring"></i>`, styles); b.type = "button"; b.dataset.hl = k; b.title = label; b.setAttribute("aria-label", label); b.onclick = () => { useStyle(k); try { localStorage.setItem("cube-hl3", k); } catch {} }; return b; });
+function useStyle(k) { if (!picks.some(b => b.dataset.hl === k)) k = "loop"; document.body.dataset.hl = k; picks.forEach(b => b.setAttribute("aria-pressed", b.dataset.hl === k)); }
+let style = "loop"; try { style = localStorage.getItem("cube-hl3") || style; } catch {}
 useStyle(style);
 group(T("Highlight style", "হাইলাইট style"), styles);
 bar.hidden = true;
