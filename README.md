@@ -1,61 +1,64 @@
 # Rubik’s Cube Solve for Beginners
 
-**A visual, step-by-step course that takes a complete beginner to a solved 3×3 Rubik’s Cube — in English and বাংলা.**
+**A visual, step-by-step course that takes a complete beginner to a solved 3×3 Rubik’s Cube, in English and বাংলা.**
 
-[English](#english) · [বাংলা](#bangla)
+[**Open the live site**](https://smbd-az.github.io/Rubix_Cube_for_Beginners/) · [English](#english) · [বাংলা](#bangla) · [MIT License](LICENSE)
 
 ---
 
 <a id="english"></a>
 
-## Overview
+## Introduction
 
-The course explains each idea in plain language and shows it on an animated 3D cube. It is a static website built with plain HTML, CSS and JavaScript, with no account, server or installation.
+Welcome. This project teaches the beginner’s layer-by-layer method with plain explanations and an animated 3D cube, so that every instruction can be seen as well as read. It is a static website built with HTML, CSS and JavaScript. No account, installation or application server is required.
 
 ## Course outline
 
+The lessons are arranged to be followed in order, from the first look at the cube to regular practice.
+
 | Unit | Lessons | What you learn |
 |---|---|---|
-| Know your cube | Start here · Notation · Piece names · Combining moves | The pieces, the letters for each turn, and how moves cancel or add up |
+| Know your cube | Start here · Notation · Piece names · Combining moves | Pieces, layers, move letters, and how moves combine or cancel |
 | First layer | Step 1: White cross · Step 2: White corners | Solving by understanding, then the first formula |
 | Middle layer | Step 3: Middle layer edges | Placing the four side edges |
-| Last layer | Steps 4 – 7 | Yellow cross, yellow edges, then the yellow corners |
-| Extras | More useful things to know · Try your own formula · Solve from photos · Faster methods | Practice habits, free experimenting, help with your own cube, what comes next |
-| Quiz practice | Quiz practice · Analysis | Testing yourself and seeing your progress |
+| Last layer | Steps 4–7 | Yellow cross, yellow edges and yellow corners |
+| Extras | More useful things to know · Try your own formula · Solve from photos · Faster methods | Practice habits, experimenting, help with your own cube, and what comes next |
+| Quiz practice | Quiz practice · Analysis | Testing yourself and reviewing progress |
+| Keep going | Print sheet and keep practising | Printable sheets, a daily routine and next goals |
 
-Every step includes goal pictures, cases ordered from hardest to easiest, animated demonstrations, common mistakes, shortcuts, the reason it works and a self-check.
+## Features
 
-## Tools
+Alongside the lessons, the site provides tools for learning, checking and practising.
 
-### Animated 3D cube
-Play a formula or move through it one turn at a time, change the speed, drag to look around, and grey out the pieces that do not matter. Glowing outlines show which pieces to watch.
+- **Animated 3D cube:** play a formula or step through it, change the speed, turn the cube to view any side, and grey out unrelated pieces.
+- **Highlighting:** ten selectable styles, with a calm red–green loop as the default. Completed goals turn green, and wrong pieces are marked with a dashed outline and a ✕.
+- **Move calculator and formula playground:** enter notation, compare shorter forms and watch the result.
+- **Solve from photos:** capture the six faces, or enter the colours by hand, to receive a solution for your own cube.
+- **Quiz, analysis and timed practice:** explanations after every answer, progress history and backup export.
+- **Personal settings:** English, বাংলা or both, font, colour theme, day or night mode and highlight style.
 
-### Move calculator
-Type any notation and see the shortest form found, with real before-and-after cubes.
+## Printable solution sheets
 
-### Solve from photos
-Photograph the six sides, or choose the colours by hand, to get a solution for your own cube:
-- step by step with the formulas taught in the course, or as one continuous animation;
-- an alternative last layer using more advanced formulas;
-- a short computer solution, normally 20 moves or fewer (the search stops after about 25 seconds).
+For practice away from the screen, each two-page A4 sheet collects the move directions and the formulas for all seven steps.
 
-## Practice and review
+- [Download the English sheet (PDF)](rubiks-cube-sheet-en.pdf)
+- [বাংলা শিট ডাউনলোড করুন (PDF)](rubiks-cube-sheet-bn.pdf)
 
-- **Quiz practice:** notation and directions, cube pictures, layer names, formula building, formula names and uses, combining moves, cube knowledge and your most-missed questions. Six choices per question, optional timer, up to 100 questions, and an explanation after every answer. Questions you miss come back more often.
-- **Analysis:** accuracy and speed over time, a practice calendar, mistakes sorted by urgency, and mastery of each notation and formula.
-- **Practice solve:** a timed run through all seven steps on your real cube.
-- **Progress and cheatsheet:** always available from the top bar.
+## Privacy and camera use
 
-On-screen practice builds understanding. Speed and confidence come from practising with a real cube.
+We value your privacy. **Camera permission is requested only when it is genuinely needed:** that is, when you choose to start the camera in *Solve from photos*. It is optional, because you can always enter the colours by hand.
 
-## Languages and devices
-Visitors in Bangladesh start in Bangla and everyone else in English; the language can be changed in Settings. The layout adapts to phones, tablets and computers, including a phone’s “Desktop site” mode. Use an up-to-date Chrome, Edge, Firefox, Samsung Internet or Safari. The camera needs your permission and an HTTPS address.
+- Only video is requested; the microphone is never used.
+- Pictures are processed on your device. Only the sticker colour readings are kept for solving, and the picture is discarded. Nothing is uploaded.
+- The camera is released after the sixth face, or when you stop it, switch to manual entry or leave the section.
+- Progress, quiz history and preferences are stored in your own browser. The project has no accounts, advertising or analytics, and sets no cookies.
+- The page loads fonts from Google Fonts, so Google receives standard request information such as your IP address. Hosting by GitHub Pages is subject to GitHub’s privacy statement.
 
-## Privacy and your data
-- Progress and quiz history stay in your own browser.
-- Photos are read on your device and are never saved or uploaded.
-- The only outside request is for Google Fonts.
-- Browsers can clear stored data, so export a backup from **Progress** from time to time.
+Browsers may clear stored data, so please export a backup from **Progress** from time to time.
+
+## Running locally
+
+Download or clone the repository and open `index.html`. To use the camera locally, serve the folder instead, for example with `python3 -m http.server`, and visit `http://localhost:8000`. A current version of Chrome, Edge, Firefox, Samsung Internet or Safari is recommended.
 
 ## Project structure
 
@@ -64,12 +67,19 @@ Visitors in Bangladesh start in Bangla and everyone else in English; the languag
 | `index.html` · `style.css` | Page and design |
 | `app.js` · `player.js` | 3D cube and animation player |
 | `data.js` · `data-bn1.js` · `data-bn2.js` | Lesson text |
-| `lang.js` · `nav.js` · `course.js` | Language, navigation and course layout |
+| `lang.js` · `nav.js` · `course.js` | Language, navigation, settings and course layout |
 | `lessons.js` · `combine.js` · `methods.js` | Lesson visuals and additional lessons |
-| `playground.js` · `progress.js` · `extras.js` | Formula playground, progress, cheatsheet and settings |
+| `playground.js` · `progress.js` · `extras.js` | Formula playground, progress and cheatsheet |
 | `camera.js` · `solver.js` · `short.js` | Photo input and solving |
-| `quiz.js` | Quiz, analysis and backup |
+| `quiz.js` | Quiz, analysis, backup and the final practice lesson |
 | `desktop.js` | Phone layout in “Desktop site” mode |
+| `rubiks-cube-sheet-en.pdf` · `rubiks-cube-sheet-bn.pdf` | Printable sheets |
+
+## Closing note
+
+Thank you for taking the time to explore this project. Corrections and suggestions are welcome through [GitHub Issues](https://github.com/smbd-az/Rubix_Cube_for_Beginners/issues). We hope it helps you reach your first solved cube, and many more after it.
+
+Released under the [MIT License](LICENSE). *Rubik’s Cube is a trademark of its respective owner; this independent educational project is not affiliated with or endorsed by that owner.*
 
 ---
 
@@ -77,53 +87,30 @@ Visitors in Bangladesh start in Bangla and everyone else in English; the languag
 
 # নতুনদের জন্য Rubik’s Cube সমাধান
 
-**একদম নতুন কেউ যেন ধাপে ধাপে, চোখে দেখে 3×3 Rubik’s Cube মেলাতে শেখেন — English ও বাংলায়।**
+**একদম নতুন শিক্ষার্থীও যেন ধাপে ধাপে, চোখে দেখে 3×3 Rubik’s Cube মেলাতে শিখতে পারেন, English ও বাংলায়।**
 
-## পরিচিতি
-প্রতিটি বিষয় সহজ ভাষায় বোঝানো আর animated 3D cube-এ দেখানো হয়েছে। এটি সাধারণ HTML, CSS ও JavaScript দিয়ে বানানো static website; কোনো account, server বা install লাগে না।
+## ভূমিকা
 
-## Course-এর রূপরেখা
+স্বাগতম। এই project-এ layer-by-layer পদ্ধতি সহজ ভাষায় ব্যাখ্যা করা হয়েছে এবং animated 3D cube-এ দেখানো হয়েছে। এটি HTML, CSS ও JavaScript দিয়ে তৈরি একটি static website। কোনো account বা install প্রয়োজন হয় না।
 
-| Unit | পাঠ | যা শিখবেন |
-|---|---|---|
-| Cube চিনুন | এখান থেকে শুরু করুন · Notation · Piece-এর নাম · একাধিক move জুড়ে দেওয়া | Piece, প্রতিটি চালের অক্ষর, চাল কীভাবে কাটে বা যোগ হয় |
-| প্রথম layer | Step 1: White cross · Step 2: White corners | আগে বুঝে সমাধান, তারপর প্রথম formula |
-| মাঝের layer | Step 3: মাঝের layer-এর edge | চার পাশের edge বসানো |
-| শেষ layer | Step 4 – 7 | Yellow cross, yellow edge, তারপর yellow corner |
-| বাড়তি | আরও কিছু জেনে রাখুন · নিজের formula চেষ্টা করুন · ছবি তুলে সমাধান · দ্রুততর method | অনুশীলনের অভ্যাস, ইচ্ছামতো পরীক্ষা, নিজের cube-এ সাহায্য, এরপরের পথ |
-| কুইজ অনুশীলন | কুইজ অনুশীলন · বিশ্লেষণ | নিজেকে যাচাই করা আর অগ্রগতি দেখা |
+## যা যা রয়েছে
 
-প্রতিটি ধাপে আছে লক্ষ্যের ছবি, কঠিন থেকে সহজ ক্রমে case, animation, সাধারণ ভুল, shortcut, কেন কাজ করে তার ব্যাখ্যা আর নিজেকে যাচাই করার জায়গা।
+পাঠগুলো ক্রমানুসারে সাজানো: cube পরিচিতি, সাত ধাপের সমাধান, তারপর অনুশীলন। সাথে রয়েছে:
 
-## Tools
+- গতি নিয়ন্ত্রণসহ animated 3D cube এবং দশটি highlight style।
+- Move calculator, নিজের formula পরীক্ষা এবং ছবি তুলে বা হাতে রং বসিয়ে সমাধান।
+- কুইজ, বিশ্লেষণ, সময় মেপে অনুশীলন ও backup।
+- দুই পাতার প্রিন্ট শিট: [বাংলা (PDF)](rubiks-cube-sheet-bn.pdf) · [English (PDF)](rubiks-cube-sheet-en.pdf)
 
-### Animated 3D cube
-Formula চালিয়ে বা এক চাল করে দেখুন, গতি বদলান, টেনে সব পাশ দেখুন, আর অপ্রয়োজনীয় piece ধূসর করুন। জ্বলজ্বলে দাগ দেখায় কোন piece খেয়াল করতে হবে।
+## গোপনীয়তা ও camera ব্যবহার
 
-### Move calculator
-যেকোনো notation বসিয়ে দেখুন কত ছোট করা যায়, আর আসল cube-এর আগে-পরের ছবি মিলিয়ে নিন।
+আপনার গোপনীয়তা আমাদের কাছে গুরুত্বপূর্ণ। **একান্ত প্রয়োজন ছাড়া camera-র অনুমতি চাওয়া হয় না।** কেবল “ছবি তুলে সমাধান” অংশে আপনি নিজে camera চালু করলে অনুমতি চাওয়া হয়, এবং চাইলে camera ছাড়াই হাতে রং বসানো যায়।
 
-### ছবি তুলে সমাধান
-ছয় পাশের ছবি তুলে বা হাতে রং বেছে নিজের cube-এর সমাধান দেখুন:
-- course-এ শেখানো formula দিয়ে ধাপে ধাপে, অথবা একটানা animation-এ;
-- উন্নত formula দিয়ে শেষ layer-এর বিকল্প পথ;
-- computer-এর ছোট সমাধান, সাধারণত 20 চাল বা তার কম (প্রায় 25 সেকেন্ড পর খোঁজা থামে)।
+- শুধু video ব্যবহার হয়; microphone কখনো ব্যবহার হয় না।
+- ছবি আপনার device-এই পড়া হয়। সমাধানের জন্য শুধু রঙের তথ্য রাখা হয়, ছবিটি মুছে ফেলা হয়; কিছুই upload হয় না।
+- অগ্রগতি ও পছন্দগুলো আপনার browser-এই থাকে। কোনো account, বিজ্ঞাপন, analytics বা cookie নেই।
+- বাইরের Google Fonts ব্যবহার করা হয়; hosting হিসেবে GitHub Pages-এর ক্ষেত্রে GitHub-এর privacy statement প্রযোজ্য।
 
-## অনুশীলন ও পর্যালোচনা
-- **কুইজ অনুশীলন:** notation ও দিক, cube-এর ছবি, layer-এর নাম, formula সাজানো, formula-র নাম ও ব্যবহার, move জোড়া, cube সম্পর্কে জ্ঞান আর বারবার ভুল হওয়া প্রশ্ন। প্রতি প্রশ্নে 6টি option, ইচ্ছা হলে timer, 100টি পর্যন্ত প্রশ্ন, প্রতিটি উত্তরের পর ব্যাখ্যা। ভুল হওয়া প্রশ্ন বেশি ফিরে আসে।
-- **বিশ্লেষণ:** সময়ের সাথে সঠিকতা ও গতি, অনুশীলনের calendar, জরুরি অনুযায়ী সাজানো ভুল, আর প্রতিটি notation ও formula-য় দক্ষতা।
-- **অনুশীলন সমাধান:** আসল cube-এ সাত ধাপের সময় মাপা।
-- **অগ্রগতি ও চিটশীট:** উপরের বার থেকে সবসময় পাওয়া যায়।
+## সমাপনী
 
-Screen-এর অনুশীলন বোঝাটা তৈরি করে। গতি আর আত্মবিশ্বাস আসে আসল cube হাতে নিয়ে অনুশীলনে।
-
-## ভাষা ও device
-বাংলাদেশ থেকে খুললে প্রথমে বাংলা, বাকিদের English; সেটিংস থেকে বদলানো যায়। Phone, tablet ও computer-এ layout মানিয়ে নেয়, phone-এর “Desktop site” mode-এও। হালনাগাদ Chrome, Edge, Firefox, Samsung Internet বা Safari ব্যবহার করুন। Camera-র জন্য আপনার অনুমতি আর HTTPS ঠিকানা লাগে।
-
-## Privacy ও আপনার data
-- অগ্রগতি আর কুইজের ইতিহাস আপনার নিজের browser-এই থাকে।
-- ছবি আপনার device-এই পড়া হয়; কোথাও save বা upload হয় না।
-- বাইরে থেকে শুধু Google Fonts আনা হয়।
-- Browser নিজে থেকে data মুছতে পারে, তাই মাঝে মাঝে **অগ্রগতি** থেকে backup export করুন।
-
-প্রতিটি file-এর কাজ উপরে [Project structure](#project-structure) অংশে দেওয়া আছে।
+আমাদের project দেখার জন্য ধন্যবাদ। কোনো ভুল বা পরামর্শ থাকলে [GitHub Issues](https://github.com/smbd-az/Rubix_Cube_for_Beginners/issues)-এ জানাতে পারেন। আশা করি, প্রথমবার cube মেলানোর আনন্দটা আপনি খুব শিগগিরই পাবেন।
