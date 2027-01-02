@@ -161,6 +161,12 @@ draw = function () {
       : say("You now have a yellow L-shape, not the cross yet. Follow Shape 2.", "এখন yellow L-shape পেলেন, cross এখনো হয়নি। Shape 2 করুন।");
     stickers.forEach(s => { const on = s.n[1] === -1 && s.p[1] === -1 && s.p.filter(Boolean).length < 3 && s.el.style.background.includes("247, 200, 27"); s.el.classList.toggle("ring", on); if (!on) s.el.classList.remove("win"); });
   }
+  // success turns every marked piece green together; stepping back or restarting clears the green
+  const marks = stickers.map(s => s.el.classList);
+  if (marks.some(c => c.contains("win"))) {
+    if (i < steps.length) { marks.forEach(c => c.remove("win")); clearTimeout(winTimer); shown = false; }
+    else marks.forEach(c => { if (c.contains("ring") || c.contains("ok")) c.add("win"); });
+  }
   if (solving?.phase && steps.length) {
     const c = steps[Math.min(i, steps.length - 1)].c;
     hint.textContent = say("Hold your cube as in photo 1: yellow centre on top, blue centre facing you. Copy each move, one at a time. For y, turn the whole cube.", "ছবি ১-এর মতো ধরুন: yellow center উপরে, blue center আপনার দিকে। একটি একটি করে প্রতিটি চাল অনুকরণ করুন। y হলে পুরো cube ঘোরান।");
