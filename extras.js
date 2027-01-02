@@ -51,7 +51,6 @@ make("button", "", T("Practice solve","অনুশীলন সমাধান"
 const cheat = make("aside", "cheat", "", document.body); cheat.hidden = true; cheat.setAttribute("aria-label", "Notation cheatsheet");
 const toggleCheat = () => cheat.hidden = !cheat.hidden;
 const cheatbar = make("div", "cheatbar", `<b>${T("Cheatsheet","চিটশিট")}</b>`, cheat);
-[["en", "English", "Download the print sheet in English (PDF)"], ["bn", "বাংলা", "বাংলা প্রিন্ট শিট ডাউনলোড করুন (PDF)"]].forEach(([code, name, label]) => { const a = make("a", "cheatpdf", `PDF ${name}`, cheatbar); a.href = `rubiks-cube-sheet-${code}.pdf`; a.download = `rubiks-cube-sheet-${code}.pdf`; a.title = label; a.setAttribute("aria-label", label); });
 [["↑", "Go to top", () => cheat.scrollTo({ top:0, behavior:"smooth" })], ["↓", "Jump to bottom", () => cheat.scrollTo({ top:cheat.scrollHeight, behavior:"smooth" })], ["✕", "Close", toggleCheat]].forEach(([icon, label, run]) => { const b = make("button", "", icon, cheatbar); b.type = "button"; b.title = label; b.setAttribute("aria-label", label); b.onclick = run; });
 make("h3", "", T("Notation cheatsheet","চালের সংকেত"), cheat);
 make("p", "", T("R rises, L lowers. A prime (') reverses. 2 means twice.","R ওঠে, L নামে। প্রাইম (') থাকলে উল্টো। 2 মানে দুইবার।"), cheat);

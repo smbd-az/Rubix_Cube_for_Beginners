@@ -197,6 +197,14 @@ document.addEventListener("keydown", e => { if (scr.hidden) return; const b = e.
 const tab = (id, en, bn) => { const sec = document.createElement("section"); sec.id = id; sec.hidden = true; sec.innerHTML = `<h2>${T(en, bn)}</h2><div class="qbody"></div>`; guide.append(sec);
   const a = document.createElement("a"); a.href = "#" + id; a.className = "has-bn"; a.innerHTML = T(en, bn); a.onclick = e => { e.preventDefault(); showTab(sec); scrollTo(0, 0); }; toc.append(a); return [sec, a]; };
 const [quizSec, quizTab] = tab("s15", "Quiz practice", "কুইজ অনুশীলন"), [anaSec, anaTab] = tab("s16", "Analysis", "বিশ্লেষণ");
+const [endSec, endTab] = tab("s18", "Print sheet and keep practising", "প্রিন্ট শিট ও নিয়মিত অনুশীলন"), endBody = endSec.querySelector(".qbody");
+endBody.className = "finish"; endBody.innerHTML = `<div class="card"><p>${T("Well done! You have seen the whole method. Now the real work is doing it with a cube in your hands until your fingers remember it.", "অভিনন্দন! পুরো পদ্ধতিটা আপনি দেখে ফেলেছেন। এখন আসল কাজ হলো হাতে cube নিয়ে বারবার করা, যতদিন না formula-গুলো আঙুলে বসে যায়।")}</p></div>
+<div class="card"><h3>${T("Printable solution sheet (PDF)", "প্রিন্ট করার সমাধান শিট (PDF)")}</h3><p>${T("Two A4 pages: which way each move goes, and every step with its formulas. Print both sides to use one sheet of paper, and keep it beside your cube.", "A4 মাপের দুই পাতা: কোন চাল কোন দিকে, আর প্রতিটা ধাপের formula। দুই পিঠে প্রিন্ট করলে একটাই কাগজ লাগবে। Cube-এর পাশে রেখে অনুশীলন করুন।")}</p><div class="dl"><a href="rubiks-cube-sheet-bn.pdf" download>⬇ বাংলা শিট (PDF)</a><a href="rubiks-cube-sheet-en.pdf" download>⬇ English sheet (PDF)</a></div></div>
+<div class="card"><h3>${T("15 minutes a day", "প্রতিদিন ১৫ মিনিট")}</h3><ul><li>${T("2 minutes: refresh the move letters.", "২ মিনিট: চালের অক্ষরগুলো ঝালিয়ে নিন।")}</li><li>${T("8 minutes: solve the whole cube once. Where you get stuck, revisit only that step.", "৮ মিনিট: পুরো cube একবার মেলান। যেখানে আটকাবেন, শুধু সেই ধাপটা আবার দেখুন।")}</li><li>${T("5 minutes: do your weakest formula 10 times, slowly and correctly.", "৫ মিনিট: যে formula-টা সবচেয়ে কম পারেন, সেটা ধীরে ও ঠিকভাবে ১০ বার করুন।")}</li></ul></div>
+<div class="card"><h3>${T("Your next goals", "সামনের লক্ষ্য")}</h3><ul><li>${T("First: solve the cube while looking at the sheet.", "প্রথমে: শিট দেখে পুরো cube মেলানো।")}</li><li>${T("Then: solve the first two layers without it.", "তারপর: শিট না দেখে প্রথম দুই layer।")}</li><li>${T("Finally: solve it all from memory, and time yourself if you like.", "শেষে: পুরোটা মুখস্থ থেকে। চাইলে সময় ধরেও দেখতে পারেন।")}</li></ul><div class="dl"><button type="button" data-go="quiz">${T("Go to quiz practice", "কুইজ অনুশীলনে যান")}</button><button type="button" data-go="start">${T("Start again from the beginning", "শুরু থেকে আবার দেখুন")}</button></div></div>
+<div class="card"><p>${T("Mistakes are part of learning. It gets a little easier every time. Happy cubing!", "ভুল হওয়াটা শেখারই অংশ। প্রতিবার একটু একটু করে সহজ লাগবে। Happy cubing!")}</p></div>`;
+endBody.querySelector('[data-go="quiz"]').onclick = () => quizTab.click();
+endBody.querySelector('[data-go="start"]').onclick = () => toc.querySelector("a").click();
 const chips = (name, list, chosen) => `<div class="qchips" data-n="${name}">${list.map(([v, label]) => `<button type="button" data-v="${v}" aria-pressed="${chosen.includes(v)}">${label}</button>`).join("")}</div>`;
 function setup() {
   const p = store.pref, body = quizSec.querySelector(".qbody");
@@ -243,7 +251,7 @@ function analysis() {
 const render = () => { if (!quizSec.hidden) setup(); if (!anaSec.hidden) analysis(); };
 new MutationObserver(render).observe(quizSec, { attributes:true, attributeFilter:["hidden"] });
 new MutationObserver(render).observe(anaSec, { attributes:true, attributeFilter:["hidden"] });
-addTab(quizSec, quizTab); addTab(anaSec, anaTab); setup();
+addTab(quizSec, quizTab); addTab(anaSec, anaTab); addTab(endSec, endTab); setup();
 
 // ---------- history and backup inside "My progress" ----------
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
